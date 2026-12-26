@@ -99,7 +99,7 @@ public static partial class MailDocument
         if (header is not null) sb.Append("<title>").Append(WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(header.Subject) ? Loc.Get("Doc_NoSubject") : header.Subject)).Append("</title>");
         sb.Append("<style>");
         sb.Append(page);
-        sb.Append("html,body{margin:0;padding:0;}");
+        sb.Append("html{scrollbar-width:thin;}html,body{margin:0;padding:0;}");
         if (Math.Abs(zoom - 1) > 0.001) sb.Append("html{zoom:").Append(zoom.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)).Append(";}");
         sb.Append("body{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5;word-wrap:break-word;overflow-wrap:anywhere;padding:16px 20px;}");
         sb.Append("img{max-width:100%!important;height:auto!important;}table{max-width:100%!important;}");
@@ -158,7 +158,7 @@ public static partial class MailDocument
             sb.Append(dark
                 ? "html,body{background:#202020;color:#e6e6e6;} .mc-head{color:#c8c8c8;} .mc-head b{color:#ffffff;} .mc-sep{border-color:#3a3a3a;}"
                 : "html,body{background:#f7f7f7;color:#1b1b1b;} .mc-head{color:#5c5c5c;} .mc-head b{color:#1b1b1b;} .mc-sep{border-color:#e3e3e3;}");
-            sb.Append("html,body{margin:0;padding:0;}");
+            sb.Append("html{scrollbar-width:thin;}html,body{margin:0;padding:0;}");
             sb.Append("body{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5;word-wrap:break-word;overflow-wrap:anywhere;padding:20px 24px 32px;}");
             sb.Append("h1.mc-subject{font-family:'Segoe UI Variable Display','Segoe UI',sans-serif;font-size:22px;font-weight:600;margin:0 0 16px;}");
             sb.Append(".mc-msg{margin:0 0 18px;}");

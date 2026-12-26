@@ -585,6 +585,9 @@ internal sealed class ComposeEditor : Grid
              engine's own near-black. On body only, so that it covers the whole view. */
           body{background:#fff}
           body.dark{background:#2c2c2c;color:#f0f0f0;color-scheme:dark}
+          /* The page's scroll bar follows the root, not the body: without this it is white on dark. */
+          html{scrollbar-width:thin}
+          html:has(body.dark){color-scheme:dark}
           #wrap{padding:14px 18px 28px;box-sizing:border-box;min-height:100vh}
           #ed{outline:none;min-height:96px;word-wrap:break-word;overflow-wrap:anywhere;caret-color:#2f5fe8}
           body.dark #ed{caret-color:#8fabff}
