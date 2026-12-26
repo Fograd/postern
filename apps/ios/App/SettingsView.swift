@@ -210,7 +210,7 @@ struct SettingsView: View {
         Binding(get: { AppLock.shared.enabled }, set: { on in
             Task {
                 guard await AppLock.shared.change(to: on) else {
-                    toasts.show(String(localized: "App Lock needs a passcode on \(EngineHost.thisDevice)."))
+                    toasts.show(String(localized: "App Lock needs a passcode on this device."))
                     return
                 }
                 do {
@@ -233,7 +233,6 @@ struct SettingsView: View {
             if !session.isDemo, let plus = session.plus {
                 PlusAccountSection(status: plus)
             }
-            LanguageSettingsSection(model: model)
             Section {
                 NavigationLink {
                     MailboxSettingsList(model: model)
@@ -267,6 +266,8 @@ struct SettingsView: View {
                         Label("Out of Office", systemImage: "airplane")
                     }
                 }
+            }
+            Section {
                 NavigationLink {
                     NotificationSettings(model: model)
                 } label: {
@@ -280,14 +281,7 @@ struct SettingsView: View {
                 NavigationLink {
                     ReadingSettings(model: model, onDevice: session.engineEndpoint != nil)
                 } label: {
-                    Label("Reading and Writing", systemImage: "text.alignleft")
-                }
-                if model.store.has("ai") {
-                    NavigationLink {
-                        AISettings(model: model)
-                    } label: {
-                        Label("AI", systemImage: "sparkles")
-                    }
+                    Label("Reading", systemImage: "text.alignleft")
                 }
                 NavigationLink {
                     ComposeSettings(model: model)
@@ -304,17 +298,35 @@ struct SettingsView: View {
                 } label: {
                     Label("Swipe Actions", systemImage: "hand.draw")
                 }
-                if !session.isDemo {
+                if model.store.has("ai") {
                     NavigationLink {
-                        ImportExportSettings(model: model)
+                        AISettings(model: model)
                     } label: {
-                        Label("Import and Export", systemImage: "square.and.arrow.down.on.square")
+                        Label("AI", systemImage: "sparkles")
+                    }
+                }
+            }
+            Section {
+                NavigationLink {
+                    LanguageSettings(model: model)
+                } label: {
+                    LabeledContent {
+                        Text(LanguageSettings.current(model))
+                    } label: {
+                        Label("Language", systemImage: "globe")
                     }
                 }
                 NavigationLink {
                     DeviceSettingsList(model: model)
                 } label: {
                     Label("Devices", systemImage: "laptopcomputer.and.iphone")
+                }
+                if !session.isDemo {
+                    NavigationLink {
+                        ImportExportSettings(model: model)
+                    } label: {
+                        Label("Import and Export", systemImage: "square.and.arrow.down.on.square")
+                    }
                 }
                 if !session.isDemo, WatchConnection.shared.paired || WatchConnection.shared.deviceId != nil {
                     NavigationLink {
@@ -413,8 +425,8 @@ private struct ReadingSettings: View {
                     Toggle("Suggest following up on mail without a reply", isOn: model.binding(\.nudges, .nudges) { .bool($0) })
                 }
             }
-            Section("Reading") {
-                Picker("Mark as read", selection: model.binding(\.markReadOnOpen, .markReadOnOpen) { .string($0.rawValue) }) {
+            Section("Messages") {
+                ChoiceRow("Mark as read", selection: model.binding(\.markReadOnOpen, .markReadOnOpen) { .string($0.rawValue) }) {
                     Text("When opened").tag(SettingsAccount.MarkRead.immediately)
                     Text("After 2 seconds").tag(SettingsAccount.MarkRead.delay)
                     Text("Never").tag(SettingsAccount.MarkRead.never)
@@ -423,13 +435,13 @@ private struct ReadingSettings: View {
                     Text("Fold messages you’ve read")
                     Text("In a conversation, only the newest and unread messages open in full. Turn off to open every message.")
                 }
-                Picker("Remote pictures", selection: model.binding(\.remoteImages, .remoteImages) { .string($0.rawValue) }) {
+                ChoiceRow("Remote pictures", selection: model.binding(\.remoteImages, .remoteImages) { .string($0.rawValue) }) {
                     Text("Ask first").tag(SettingsAccount.RemoteImages.block)
                     Text("From known senders").tag(SettingsAccount.RemoteImages.known)
                     Text("Always").tag(SettingsAccount.RemoteImages.allow)
                 }
                 Toggle("Remove tracking from links", isOn: model.binding(\.stripLinkTracking, .stripLinkTracking) { .bool($0) })
-                Picker("After archiving", selection: model.binding(\.afterArchive, .afterArchive) { .string($0.rawValue) }) {
+                ChoiceRow("After archiving", selection: model.binding(\.afterArchive, .afterArchive) { .string($0.rawValue) }) {
                     Text("Next conversation").tag(SettingsAccount.AfterArchive.next)
                     Text("Previous conversation").tag(SettingsAccount.AfterArchive.previous)
                     Text("Back to the list").tag(SettingsAccount.AfterArchive.list)
@@ -455,12 +467,35 @@ private struct ReadingSettings: View {
                 Text("Microsoft mailboxes report to Microsoft. Other mail is moved to Spam and, if set, forwarded to this address.")
             }
             SnoozeTimesSection(model: model)
-            Section("Writing") {
-                Picker("Reply button", selection: model.binding(\.defaultReply, .defaultReply) { .string($0.rawValue) }) {
+        }
+        .navigationTitle("Reading")
+        .onDisappear(perform: saveReportTo)
+    }
+
+    private func saveReportTo() {
+        guard let typed = reportTo?.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
+        reportTo = nil
+        guard typed != model.account.phishingReportAddress else { return }
+        guard typed.isEmpty || SettingsEmail.isValid(typed) else {
+            model.report(String(localized: "That isn’t an email address."))
+            return
+        }
+        model.set(.phishingReportAddress, .string(typed))
+    }
+}
+
+/// Replying and sending, at the top of Composing.
+struct SendingSections: View {
+    let model: SettingsModel
+    private var store: MailStore { model.store }
+
+    var body: some View {
+            Section("Sending") {
+                ChoiceRow("Reply button", selection: model.binding(\.defaultReply, .defaultReply) { .string($0.rawValue) }) {
                     Text("Reply").tag(SettingsAccount.DefaultReply.reply)
                     Text("Reply all").tag(SettingsAccount.DefaultReply.replyAll)
                 }
-                Picker("Undo send", selection: model.binding(\.undoSendSeconds, .undoSendSeconds) { .number(Double($0)) }) {
+                ChoiceRow("Undo send", selection: model.binding(\.undoSendSeconds, .undoSendSeconds) { .number(Double($0)) }) {
                     ForEach([0, 5, 10, 20, 30], id: \.self) { s in
                         Text(s == 0 ? "Off" : "\(s) seconds").tag(s)
                     }
@@ -477,27 +512,13 @@ private struct ReadingSettings: View {
             }
             if store.can(MailCapability.readReceipts) {
                 Section {
-                    Picker("Read receipts", selection: model.binding(\.readReceipts, .readReceipts) { .string($0.rawValue) }) {
+                    ChoiceRow("Read receipts", selection: model.binding(\.readReceipts, .readReceipts) { .string($0.rawValue) }) {
                         Text("Ask me").tag(SettingsAccount.ReadReceipts.ask)
                         Text("Never send").tag(SettingsAccount.ReadReceipts.never)
                     }
                     Toggle("Request read receipts for new messages", isOn: model.binding(\.requestReadReceipts, .requestReadReceipts) { .bool($0) })
                 }
             }
-        }
-        .navigationTitle("Reading and Writing")
-        .onDisappear(perform: saveReportTo)
-    }
-
-    private func saveReportTo() {
-        guard let typed = reportTo?.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
-        reportTo = nil
-        guard typed != model.account.phishingReportAddress else { return }
-        guard typed.isEmpty || SettingsEmail.isValid(typed) else {
-            model.report(String(localized: "That isn’t an email address."))
-            return
-        }
-        model.set(.phishingReportAddress, .string(typed))
     }
 }
 
@@ -586,36 +607,45 @@ private struct DeviceSettingsList: View {
 
 /// The account's language (synced, every device) and this iPhone's own choice (Mac AccountPanes
 /// LanguageSection, web Settings → Account). iOS reads the app's language at launch.
-private struct LanguageSettingsSection: View {
+private struct LanguageSettings: View {
     let model: SettingsModel
     private let language = AppLanguage.shared
 
     var body: some View {
-        Section {
-            Picker("Language", selection: Binding(get: { model.account.language }, set: { v in
-                language.noteAccount(v)
-                model.set(.language, .string(v))
-            })) {
-                Text("System").tag(AppLanguageResolver.system)
-                Text(verbatim: "English").tag("en")
-                Text(verbatim: "Deutsch").tag("de")
-                if !Self.known.contains(model.account.language) {
-                    Text(verbatim: Self.name(model.account.language)).tag(model.account.language)
+        Form {
+            Section {
+                Picker("All Devices", selection: Binding(get: { model.account.language }, set: { v in
+                    language.noteAccount(v)
+                    model.set(.language, .string(v))
+                })) {
+                    Text("System").tag(AppLanguageResolver.system)
+                    Text(verbatim: "English").tag("en")
+                    Text(verbatim: "Deutsch").tag("de")
+                    if !Self.known.contains(model.account.language) {
+                        Text(verbatim: Self.name(model.account.language)).tag(model.account.language)
+                    }
+                }
+            } footer: {
+                if language.needsRestart { Text("Takes effect when you restart Postern.") }
+            }
+            Section {
+                Picker("This Device", selection: Binding(get: { language.local }, set: { language.setLocal($0) })) {
+                    Text("Same as your account").tag(AppLanguageResolver.followAccount)
+                    Text("System").tag(AppLanguageResolver.system)
+                    Text(verbatim: "English").tag("en")
+                    Text(verbatim: "Deutsch").tag("de")
                 }
             }
-            Picker("Language on this device", selection: Binding(get: { language.local }, set: { language.setLocal($0) })) {
-                Text("Same as your account").tag(AppLanguageResolver.followAccount)
-                Text("System").tag(AppLanguageResolver.system)
-                Text(verbatim: "English").tag("en")
-                Text(verbatim: "Deutsch").tag("de")
-            }
-        } footer: {
-            if language.needsRestart {
-                Text("Takes effect when you restart Postern.")
-            } else {
-                Text("For all your devices. This device can use another language.")
-            }
         }
+        .pickerStyle(.inline)
+        .navigationTitle("Language")
+    }
+
+    /// What this device shows, for the row in Settings.
+    static func current(_ model: SettingsModel) -> String {
+        let local = AppLanguage.shared.local
+        let tag = local == AppLanguageResolver.followAccount ? model.account.language : local
+        return tag == AppLanguageResolver.system ? String(localized: "System") : name(tag)
     }
 
     private static let known: Set<String> = [AppLanguageResolver.system, "en", "de"]
@@ -636,7 +666,7 @@ private struct SnoozeTimesSection: View {
         Section {
             clock("Morning", times.morningClock) { t, h, m in t.morning = SnoozeTimes.format(hour: h, minute: m) }
             clock("Evening", times.eveningClock) { t, h, m in t.evening = SnoozeTimes.format(hour: h, minute: m) }
-            Picker("Weekend starts on", selection: Binding(get: { times.weekend }, set: { d in save { $0.weekend = d } })) {
+            ChoiceRow("Weekend starts on", selection: Binding(get: { times.weekend }, set: { d in save { $0.weekend = d } })) {
                 Text("Saturday").tag(SnoozeTimes.Weekend.sat)
                 Text("Sunday").tag(SnoozeTimes.Weekend.sun)
             }

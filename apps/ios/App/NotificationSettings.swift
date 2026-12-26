@@ -68,7 +68,7 @@ struct NotificationSettings: View {
     var body: some View {
         List(selection: $picked) {
             Section {
-                Toggle("Notifications on \(EngineHost.thisDevice)", isOn: Binding(get: { here && push.status != .denied }, set: turn))
+                Toggle("Notifications on this device", isOn: Binding(get: { here && push.status != .denied }, set: turn))
                     .disabled(push.status == .denied)
                 Toggle("Sound", isOn: Binding(get: { model.store.deviceSettings.sound }, set: sound))
                     .disabled(!here || push.status == .denied)
@@ -82,7 +82,7 @@ struct NotificationSettings: View {
             .selectionDisabled()
 
             Section {
-                Picker("Notify me about", selection: model.binding(\.notifyMode, .notifyMode) { .string($0.rawValue) }) {
+                ChoiceRow("Notify me about", selection: model.binding(\.notifyMode, .notifyMode) { .string($0.rawValue) }) {
                     Text("All new mail").tag(SettingsAccount.NotifyMode.all)
                     Text("VIPs only").tag(SettingsAccount.NotifyMode.vip)
                     Text("People only").tag(SettingsAccount.NotifyMode.people)
@@ -96,7 +96,7 @@ struct NotificationSettings: View {
             }
             .selectionDisabled()
 
-            Section("Quiet hours") {
+            Section {
                 Toggle("Quiet hours", isOn: quiet(\.enabled))
                 if model.account.quietHours.enabled {
                     DatePicker("From", selection: time(\.start), displayedComponents: .hourAndMinute)
@@ -105,7 +105,7 @@ struct NotificationSettings: View {
             }
             .selectionDisabled()
 
-            Section("Per mailbox") {
+            Section {
                 ForEach(model.mailboxes) { m in
                     Menu {
                         choices([m.id], current: m.notify)
@@ -127,6 +127,18 @@ struct NotificationSettings: View {
                     .disabled(editMode == .active)
                     .tag(m.id)
                 }
+            } header: {
+                HStack {
+                    Text("Per mailbox")
+                    Spacer()
+                    // Beside the mailboxes it selects.
+                    if model.mailboxes.count > 1, editMode != .active {
+                        Button("Select") { withAnimation { editMode = .active } }
+                            .font(.subheadline)
+                            .buttonStyle(.borderless)
+                    }
+                }
+                .textCase(nil)
             }
 
             Section {
@@ -140,15 +152,13 @@ struct NotificationSettings: View {
         .task { await push.refreshStatus() }
         .navigationTitle(editMode == .active ? "\(picked.count) selected" : "Notifications")
         .toolbar {
-            if model.mailboxes.count > 1 {
+            if editMode == .active {
                 ToolbarItem(placement: .primaryAction) {
-                    Button(editMode == .active ? "Done" : "Select") {
+                    Button("Done", systemImage: "checkmark") {
                         picked = []
-                        withAnimation { editMode = editMode == .active ? .inactive : .active }
+                        withAnimation { editMode = .inactive }
                     }
                 }
-            }
-            if editMode == .active {
                 ToolbarItem(placement: .bottomBar) {
                     Button("All") { picked = picked.count == model.mailboxes.count ? [] : Set(model.mailboxes.map(\.id)) }
                 }

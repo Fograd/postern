@@ -10,6 +10,8 @@ struct MailboxesView: View {
     /// Edit: hidden folders show (with Show/Hide), favorites can be starred, and each mailbox
     /// offers New Folder.
     @State private var editing = false
+    /// The heading with the Edit button is on screen.
+    @State private var headerShown = false
     @State private var collapsed: Set<ID> = []
     @AppStorage(FolderPrefs.showHiddenKey) private var showHidden = false
     /// Folder notification switches changed here, until the Hub's copy says so too.
@@ -56,10 +58,9 @@ struct MailboxesView: View {
                 Button {
                     model.showingSubscriptions = true
                 } label: {
-                    Label("Subscriptions", systemImage: "newspaper")
+                    Label { Text("Subscriptions").foregroundStyle(Color.primary) } icon: { Image(systemName: "newspaper") }
                 }
-                .foregroundStyle(.primary)
-                AttachmentsMailboxRow(model: model)
+                AttachmentsMailboxRow(model: model, wide: wide)
             }
 
             let favorites = FolderModel.favorites(store.folders, mailboxes: visibleMailboxes, showHidden: showHidden || editing)
@@ -70,19 +71,23 @@ struct MailboxesView: View {
                     }
                 }
             }
-            SavedSearchesSection(model: model)
+            SavedSearchesSection(model: model, wide: wide)
 
             ForEach(visibleMailboxes) { mailbox in
                 Section {
                     link(.mailbox(mailbox.id), count: store.counts.mailboxes[mailbox.id] ?? 0) {
                         HStack(spacing: 12) {
-                            Circle().fill(Color(hex: mailbox.color)).frame(width: 10, height: 10)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(mailbox.title).lineLimit(1).truncationMode(.middle)
-                                Text(subtitle(mailbox))
-                                    .font(.footnote)
-                                    .foregroundStyle(mailbox.status == .authError ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
-                                    .lineLimit(1)
+                            // A label, so the address starts where the folder names below it do.
+                            Label {
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(mailbox.title).lineLimit(1).truncationMode(.middle)
+                                    Text(subtitle(mailbox))
+                                        .font(.footnote)
+                                        .foregroundStyle(mailbox.status == .authError ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
+                                        .lineLimit(1)
+                                }
+                            } icon: {
+                                Circle().fill(Color(hex: mailbox.color)).frame(width: 12, height: 12)
                             }
                             if mailbox.hasTrouble {
                                 Spacer(minLength: 0)
@@ -108,6 +113,8 @@ struct MailboxesView: View {
                             Label("New Folder", systemImage: "folder.badge.plus")
                         }
                     }
+                } header: {
+                    if mailbox.id == visibleMailboxes.first?.id { accountsHeader }
                 }
             }
 
@@ -133,6 +140,7 @@ struct MailboxesView: View {
         .listStyle(.insetGrouped)
         .focused($keyboardHere)
         .listSectionSpacing(wide ? .compact : .default)
+        .contentMargins(.top, wide ? 4 : nil, for: .scrollContent)
         .scrollContentBackground(wide ? .hidden : .automatic)
         .background { if wide { Color(uiColor: .systemBackground).ignoresSafeArea() } }
         .navigationTitle("Mailboxes")
@@ -142,9 +150,9 @@ struct MailboxesView: View {
             ToolbarItem(placement: .topBarLeading) {
                 Button("Settings", systemImage: "gearshape") { model.showingSettings = true }
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(editing ? "Done" : "Edit") { withAnimation { editing.toggle() } }
-                    .fontWeight(editing ? .semibold : .regular)
+            // The way out stays in reach while the list is scrolled.
+            if editing && !headerShown {
+                ToolbarItem(placement: .topBarTrailing) { editButton }
             }
             if !wide {
                 ToolbarItem(placement: .primaryAction) {
@@ -156,6 +164,33 @@ struct MailboxesView: View {
         .task {
             await store.refreshDrafts()
             await store.refreshOutbox()
+        }
+    }
+
+    /// Edit stands over the mailboxes, where what it changes is, not at the top of the screen.
+    private var accountsHeader: some View {
+        HStack {
+            Text("Accounts")
+            Spacer()
+            editButton
+                .labelStyle(.iconOnly)
+                .font(.body.weight(.medium))
+                .buttonStyle(.borderless)
+        }
+        .textCase(nil)
+        .onAppear { headerShown = true }
+        .onDisappear { headerShown = false }
+    }
+
+    private var editButton: some View {
+        // Not withAnimation: the list would fade the rows around the ones it adds. The rows' own
+        // ends and this symbol animate by themselves.
+        Button { editing.toggle() } label: {
+            Label(editing ? "Done" : "Edit Folders", systemImage: editing ? "checkmark" : "slider.horizontal.3")
+                .contentTransition(.symbolEffect(.replace))
+                .animation(.default, value: editing)
+                .frame(minWidth: 44, minHeight: 32, alignment: .trailing)
+                .contentShape(Rectangle())
         }
     }
 
@@ -226,20 +261,7 @@ struct MailboxesView: View {
     @ViewBuilder
     private func folderRow(_ f: Folder, depth: Int, hasChildren: Bool, mailboxName: Bool) -> some View {
         let label = HStack(spacing: 6) {
-            if depth > 0 { Color.clear.frame(width: CGFloat(depth) * 14, height: 1) }
-            if hasChildren {
-                Button {
-                    withAnimation { if collapsed.contains(f.id) { collapsed.remove(f.id) } else { collapsed.insert(f.id) } }
-                } label: {
-                    Image(systemName: collapsed.contains(f.id) ? "chevron.right" : "chevron.down")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 18, height: 28)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.borderless)
-                .accessibilityLabel(collapsed.contains(f.id) ? Text("Expand") : Text("Collapse"))
-            }
+            if depth > 0 { Color.clear.frame(width: CGFloat(depth) * 20, height: 1) }
             Label {
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 4) {
@@ -261,30 +283,34 @@ struct MailboxesView: View {
         .opacity(f.hidden ? 0.5 : 1)
         let count = [.sent, .drafts, .trash, .spam, .all, .archive].contains(f.role) ? 0 : f.unreadCount
         let takesThreads = f.selectable && ![.drafts, .sent, .all, .starred, .important].contains(f.role)
-        Group {
+        // One row in both modes, with only its end changing: two kinds of row would make every
+        // mailbox fade out and in again when Edit starts.
+        link(.folder(f.id), count: editing ? 0 : count) {
+            label
+        } end: {
             if editing {
-                HStack {
-                    label
-                    Spacer(minLength: 8)
-                    Button {
+                HStack(spacing: 0) {
+                    endButton(f.favorite ? "star.fill" : "star", f.favorite ? .star : .secondary, f.favorite ? "Remove from Favorites" : "Add to Favorites") {
                         model.setFolderPrefs(f, favorite: !f.favorite)
-                    } label: {
-                        Image(systemName: f.favorite ? "star.fill" : "star").foregroundStyle(f.favorite ? Color.star : .secondary)
                     }
-                    .buttonStyle(.borderless)
-                    .accessibilityLabel(f.favorite ? Text("Remove from Favorites") : Text("Add to Favorites"))
-                    Button {
+                    endButton(f.hidden ? "eye.slash" : "eye", .secondary, f.hidden ? "Show Folder" : "Hide Folder") {
                         model.setFolderPrefs(f, hidden: !f.hidden)
-                    } label: {
-                        Image(systemName: f.hidden ? "eye.slash" : "eye").foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.borderless)
-                    .accessibilityLabel(f.hidden ? Text("Show Folder") : Text("Hide Folder"))
                 }
-            } else {
-                link(.folder(f.id), count: count) { label }
+                .padding(.trailing, -8)
+                .transition(.opacity)
+            } else if hasChildren {
+                // At the end, in the place of the row's own chevron: before the name it pushed the
+                // folder further in than the folders inside it.
+                let shut = collapsed.contains(f.id)
+                endButton("chevron.down", .accentColor, shut ? "Expand" : "Collapse", small: true, turned: shut) {
+                    withAnimation { if shut { collapsed.remove(f.id) } else { collapsed.insert(f.id) } }
+                }
+                .padding(.trailing, -12)
             }
         }
+        .navigationLinkIndicatorVisibility(editing || hasChildren ? .hidden : .automatic)
+        .selectionDisabled(editing)
         .contextMenu {
             FolderMenu(model: model, folder: f)
             if f.offersNotifyToggle {
@@ -333,7 +359,21 @@ struct MailboxesView: View {
         }
     }
 
-    private func link(_ place: Place, count: Int, @ViewBuilder label: () -> some View) -> some View {
+    /// A button at a row's end: a wide target that doesn't make the row any taller.
+    private func endButton(_ symbol: String, _ color: Color, _ name: LocalizedStringKey, small: Bool = false, turned: Bool = false, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(small ? .footnote.weight(.semibold) : .body)
+                .foregroundStyle(color)
+                .rotationEffect(.degrees(turned ? -90 : 0))
+                .frame(width: small ? 32 : 40, height: 20)
+                .contentShape(Rectangle().inset(by: -10))
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(Text(name))
+    }
+
+    private func link(_ place: Place, count: Int, @ViewBuilder label: () -> some View, @ViewBuilder end: () -> some View = { EmptyView() }) -> some View {
         NavigationLink(value: place) {
             // Not .badge: it lands outside the chevron.
             // Not LabeledContent either: with a long address in a side column it puts the count below.
@@ -341,14 +381,27 @@ struct MailboxesView: View {
                 label()
                 Spacer(minLength: 8)
                 if count > 0 { Text(count, format: .number).monospacedDigit().foregroundStyle(.secondary).fixedSize() }
+                end()
             }
+            .animation(.easeOut(duration: 0.2), value: editing)
             .contentShape(Rectangle())
             // The list says nothing when the current place is tapped again. Only that row
             // listens, and only as a side column: elsewhere a gesture swallows the tap.
             .simultaneousGesture(TapGesture().onEnded { model.pickAgain() }, isEnabled: wide && model.place == place)
         }
-        .listRowBackground(wide ? AnyView(SidebarSelection(selected: model.place == place, focused: keyboardHere)) : nil)
+        .listRowBackground(MailboxSurface.of(place, model, wide: wide, focused: keyboardHere))
         // Conversations dragged here (iPad): moved, tagged, archived…
+    }
+}
+
+/// The surface under a row of Mailboxes.
+@MainActor
+enum MailboxSurface {
+    /// On a phone the open place keeps the plain card: the system's grey would otherwise still be
+    /// there after going back, and vanish a moment later.
+    static func of(_ place: Place, _ model: MailModel, wide: Bool, focused: Bool = false) -> AnyView? {
+        if wide { return AnyView(SidebarSelection(selected: model.place == place, focused: focused)) }
+        return model.place == place ? AnyView(Color(uiColor: .secondarySystemGroupedBackground)) : nil
     }
 }
 
@@ -367,14 +420,15 @@ private struct FlatSidebarRows: ViewModifier {
 }
 
 /// The selected place in a side column: a light accent fill, not the system's grey block.
-private struct SidebarSelection: View {
+struct SidebarSelection: View {
     let selected: Bool
     /// The keyboard is in the list: iOS draws the row's text white then, which needs the full accent.
     var focused = false
+    var inset: CGFloat = 8
     var body: some View {
         RoundedRectangle(cornerRadius: 10, style: .continuous)
             .fill(selected ? AnyShapeStyle(.tint.opacity(focused ? 1 : 0.15)) : AnyShapeStyle(Color.clear))
-            .padding(.horizontal, 8)
+            .padding(.horizontal, inset)
             .padding(.vertical, 1)
     }
 }

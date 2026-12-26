@@ -235,7 +235,7 @@ struct AddMailboxSheet: View {
                 ForEach(AccountsProviderPick.allCases) { p in
                     Button { provider = p } label: {
                         HStack(spacing: 10) {
-                            mark(p).frame(width: 30)
+                            ProviderMark(p).frame(width: 30)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(p.name).font(.headline)
                                 Text(p.examples).font(.caption).foregroundStyle(.secondary)
@@ -404,35 +404,6 @@ struct AddMailboxSheet: View {
     }
 
     // MARK: Actions
-
-    @ViewBuilder private func mark(_ p: AccountsProviderPick) -> some View {
-        switch p {
-        case .webde: word("WEB", Color(red: 1, green: 0.85, blue: 0), .black)
-        case .gmx: word("GMX", Color(red: 0.11, green: 0.27, blue: 0.61), .white)
-        case .yahoo: word("Y!", Color(red: 0.38, green: 0, blue: 0.82), .white)
-        case .fastmail: word("F", Color(red: 0, green: 0.4, blue: 0.73), .white)
-        default: Image(systemName: symbol(p)).font(.title2)
-        }
-    }
-
-    /// A provider's short name in its colour.
-    private func word(_ text: String, _ background: Color, _ foreground: Color) -> some View {
-        Text(verbatim: text)
-            .font(.system(size: text.count > 2 ? 10 : 14, weight: .bold))
-            .foregroundStyle(foreground)
-            .frame(width: 28, height: 22)
-            .background(background, in: RoundedRectangle(cornerRadius: 5))
-            .accessibilityHidden(true)
-    }
-
-    private func symbol(_ p: AccountsProviderPick) -> String {
-        switch p {
-        case .google: "g.circle.fill"
-        case .microsoft: "m.circle.fill"
-        case .icloud: "icloud.fill"
-        default: "envelope.fill"
-        }
-    }
 
     private func startOver() {
         step = .email

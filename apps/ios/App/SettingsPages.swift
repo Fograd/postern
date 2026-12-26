@@ -23,22 +23,24 @@ struct AppearanceSettings: View {
                 .labelsHidden()
             }
             Section {
-                Flow(spacing: 14) {
+                HStack(spacing: 0) {
                     ForEach(Self.accents, id: \.1) { name, hex in
+                        if hex != Self.accents.first?.1 { Spacer(minLength: 4) }
                         let on = model.account.accent.caseInsensitiveCompare(hex) == .orderedSame
                         Button {
                             model.set(.accent, .string(hex))
                         } label: {
                             Circle()
                                 .fill(Color(hex: hex))
-                                .frame(width: 36, height: 36)
-                                .overlay { if on { Image(systemName: "checkmark").font(.headline).foregroundStyle(.white) } }
+                                .frame(width: 30, height: 30)
+                                .overlay { if on { Image(systemName: "checkmark").font(.subheadline.weight(.bold)).foregroundStyle(.white) } }
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(name)
                         .accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
+                .frame(maxWidth: 420)
                 .padding(.vertical, 4)
             } header: {
                 Text("Accent color")
@@ -46,11 +48,11 @@ struct AppearanceSettings: View {
                 Text("Theme and accent color apply to Postern on all your devices.")
             }
             Section {
-                Picker("List density", selection: model.binding(\.density, .density) { .string($0.rawValue) }) {
+                ChoiceRow("List density", selection: model.binding(\.density, .density) { .string($0.rawValue) }) {
                     Text("Comfortable").tag(SettingsAccount.Density.comfortable)
                     Text("Compact").tag(SettingsAccount.Density.compact)
                 }
-                Picker("Time format", selection: model.binding(\.timeFormat, .timeFormat) { .string($0.rawValue) }) {
+                ChoiceRow("Time format", selection: model.binding(\.timeFormat, .timeFormat) { .string($0.rawValue) }) {
                     Text("Match system").tag(SettingsAccount.TimeFormat.system)
                     Text("12-hour").tag(SettingsAccount.TimeFormat.twelve)
                     Text("24-hour").tag(SettingsAccount.TimeFormat.twentyFour)
@@ -60,12 +62,12 @@ struct AppearanceSettings: View {
             }
             Section {
                 if ColumnList.available, model.store.has("listColumns") {
-                    Picker("Mail list", selection: model.binding(\.listLayout, .listLayout) { .string($0.rawValue) }) {
+                    ChoiceRow("Mail list", selection: model.binding(\.listLayout, .listLayout) { .string($0.rawValue) }) {
                         Text("Rows").tag(ListLayout.rows)
                         Text("Columns").tag(ListLayout.columns)
                     }
                     if model.account.listLayout == .columns {
-                        Picker("Reading pane", selection: model.binding(\.readingPane, .readingPane) { .string($0.rawValue) }) {
+                        ChoiceRow("Reading pane", selection: model.binding(\.readingPane, .readingPane) { .string($0.rawValue) }) {
                             Text("Right").tag(SettingsAccount.ReadingPane.right)
                             Text("Bottom").tag(SettingsAccount.ReadingPane.bottom)
                             Text("Off").tag(SettingsAccount.ReadingPane.off)
@@ -74,7 +76,7 @@ struct AppearanceSettings: View {
                 }
                 Toggle("Group messages into conversations", isOn: model.binding(\.conversationView, .conversationView) { .bool($0) })
                 Toggle("Group by date", isOn: model.binding(\.dateGroups, .dateGroups) { .bool($0) })
-                Picker("Preview lines", selection: model.binding(\.previewLines, .previewLines) { .number(Double($0)) }) {
+                ChoiceRow("Preview lines", selection: model.binding(\.previewLines, .previewLines) { .number(Double($0)) }) {
                     Text("None").tag(0)
                     ForEach(1...3, id: \.self) { n in Text(verbatim: "\(n)").tag(n) }
                 }
@@ -235,7 +237,7 @@ struct AboutScreen: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("Mail is loaded", value: onDevice ? String(localized: "On \(EngineHost.thisDevice)") : String(localized: "Through your Hub"))
+                LabeledContent("Mail is loaded", value: onDevice ? String(localized: "On this device") : String(localized: "Through your Hub"))
                 if onDevice, !store.hubOnline {
                     LabeledContent("Your Hub", value: String(localized: "Can’t be reached"))
                 }

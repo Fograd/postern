@@ -33,7 +33,7 @@ noch mehr laden lassen.
 
 Enthält deine Suche Wörter und findet mehr als eine Handvoll Unterhaltungen, kommen die besten
 Treffer zuerst als **Top-Treffer** (ein Treffer im Betreff zählt am meisten, dann die Personen,
-dann Text und Anhänge), danach **Alle Ergebnisse**, die neuesten zuerst.
+dann Text und Anhänge), danach **Alle Treffer**, die neuesten zuerst.
 
 ### Filter
 

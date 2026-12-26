@@ -11,6 +11,16 @@
         }
       }
     },
+    "Accounts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konten"
+          }
+        }
+      }
+    },
     "AI" : {
       "localizations" : {
         "de" : {
@@ -61,6 +71,16 @@
         }
       }
     },
+    "All Devices" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Geräte"
+          }
+        }
+      }
+    },
     "Already in Trash" : {
       "localizations" : {
         "de" : {
@@ -107,6 +127,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "API-Schlüssel"
+          }
+        }
+      }
+    },
+    "App Lock needs a passcode on this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App-Sperre braucht einen Code auf diesem Gerät."
           }
         }
       }
@@ -393,6 +423,16 @@
         }
       }
     },
+    "Edit Folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner bearbeiten"
+          }
+        }
+      }
+    },
     "Enter a web address that starts with https://" : {
       "localizations" : {
         "de" : {
@@ -549,6 +589,16 @@
         }
       }
     },
+    "Messages" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachrichten"
+          }
+        }
+      }
+    },
     "Model" : {
       "localizations" : {
         "de" : {
@@ -585,6 +635,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Newsletter"
+          }
+        }
+      }
+    },
+    "On this device" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Gerät"
           }
         }
       }
@@ -969,6 +1029,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Anmeldung für dieses Postfach funktioniert nicht mehr, deshalb kommt keine neue Mail an. Melde dich erneut an, um das zu beheben."
+          }
+        }
+      }
+    },
+    "This Device" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät"
           }
         }
       }
@@ -3529,16 +3599,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App-Sperre"
-          }
-        }
-      }
-    },
-    "App Lock needs a passcode on %@." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die App-Sperre braucht einen Code auf %@."
           }
         }
       }
@@ -7253,16 +7313,6 @@
         }
       }
     },
-    "For all your devices. This device can use another language." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für alle deine Geräte. Dieses Gerät kann eine andere Sprache nutzen."
-          }
-        }
-      }
-    },
     "Format" : {
       "localizations" : {
         "de" : {
@@ -8579,16 +8629,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sprache"
-          }
-        }
-      }
-    },
-    "Language on this device" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sprache auf diesem Gerät"
           }
         }
       }
@@ -10629,12 +10669,12 @@
         }
       }
     },
-    "Notifications on %@" : {
+    "Notifications on this device" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mitteilungen auf %@"
+            "value" : "Mitteilungen auf diesem Gerät"
           }
         }
       }
@@ -10765,16 +10805,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ein"
-          }
-        }
-      }
-    },
-    "On %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf %@"
           }
         }
       }
@@ -12285,16 +12315,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lesen"
-          }
-        }
-      }
-    },
-    "Reading and Writing" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lesen und Schreiben"
           }
         }
       }
@@ -18157,16 +18177,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schreib deine Signatur"
-          }
-        }
-      }
-    },
-    "Writing" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schreiben"
           }
         }
       }

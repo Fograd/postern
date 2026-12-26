@@ -2034,8 +2034,8 @@ export const de: Record<string, string> = {
   "Image": "Bild",
   "Name or address": "Name oder Adresse",
   // features/mail/SearchResults.tsx
-  "Top results": "Top-Ergebnisse",
-  "All results": "Alle Ergebnisse",
+  "Top results": "Top-Treffer",
+  "All results": "Alle Treffer",
   "Found on the server": "Auf dem Server gefunden",
   "Search on server": "Auf dem Server suchen",
   "Asking your mail providers…": "Frage deine Mail-Anbieter …",

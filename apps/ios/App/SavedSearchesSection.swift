@@ -5,6 +5,7 @@ import SwiftUI
 /// counts. Long-press to rename, edit the search, show it in the Inbox as a tab, or delete it.
 struct SavedSearchesSection: View {
     let model: MailModel
+    let wide: Bool
     @State private var editing: Editing?
     @State private var text = ""
     @State private var deleting: Split?
@@ -27,7 +28,7 @@ struct SavedSearchesSection: View {
         if store.hub?.has("savedSearches") == true, !saved.isEmpty {
             Section("Saved Searches") {
                 ForEach(saved) { s in
-                    MailboxRowLink(model: model, place: .saved(s.id), count: store.counts.splits[s.id]?.unread ?? 0) {
+                    MailboxRowLink(model: model, wide: wide, place: .saved(s.id), count: store.counts.splits[s.id]?.unread ?? 0) {
                         Label(s.name, systemImage: "magnifyingglass.circle")
                     }
                     .contextMenu { menu(s) }
@@ -79,10 +80,11 @@ struct SavedSearchesSection: View {
 /// Mailboxes ▸ Attachments: every file across the mailboxes (capability "attachmentList").
 struct AttachmentsMailboxRow: View {
     let model: MailModel
+    let wide: Bool
 
     var body: some View {
         if model.store.hub?.has("attachmentList") == true {
-            MailboxRowLink(model: model, place: .attachments, count: 0) {
+            MailboxRowLink(model: model, wide: wide, place: .attachments, count: 0) {
                 Label("Attachments", systemImage: "paperclip")
             }
         }
@@ -92,6 +94,7 @@ struct AttachmentsMailboxRow: View {
 /// A row of the Mailboxes list: label, count, chevron (like MailboxesView's own rows).
 struct MailboxRowLink<L: View>: View {
     let model: MailModel
+    let wide: Bool
     let place: Place
     let count: Int
     @ViewBuilder let label: () -> L
@@ -105,5 +108,6 @@ struct MailboxRowLink<L: View>: View {
             }
             .contentShape(Rectangle())
         }
+        .listRowBackground(MailboxSurface.of(place, model, wide: wide))
     }
 }

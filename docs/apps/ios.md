@@ -126,7 +126,7 @@ other names, including `.lan`; those Hubs need HTTPS. See [HTTPS](../reach/https
 
 ## Where your mail comes from
 
-**Settings → About** shows under **Your mail** whether mail is loaded **On this iPhone** (direct
+**Settings → About** shows under **Your mail** whether mail is loaded **On this device** (direct
 mode) or **Through your Hub**, and says when your Hub **Can't be reached**. It also lists your
 Hub's name, address and version, and the app's version and connection state, which helps when
 you ask someone for help. While the Hub is away, the mail list shows a small **Hub offline**
@@ -134,7 +134,7 @@ pill.
 
 ## Notifications
 
-Turn them on in **Settings → Notifications → Notifications on this iPhone** and allow them when
+Turn them on in **Settings → Notifications → Notifications on this device** and allow them when
 iOS asks. The same screen has **Sound**, **Notify me about** (**All new mail**, **VIPs only**,
 **People only**, **Off**), **Show sender and subject**, **Quiet hours** and a choice for each
 mailbox. If you denied the permission, it says so; **Open iOS notification settings** takes you
@@ -165,6 +165,13 @@ Postern. It is a per-device setting and off by default.
 - If you remove the device passcode, App Lock turns itself off: without a passcode it could never
   unlock again.
 - A request to connect a new device waits until you unlock the app.
+
+## Folders in Mailboxes
+
+Tap the sliders next to **Accounts**, right above your mailboxes, to arrange their folders: the
+star puts a folder into **Favorites**, the eye hides or shows it, and **New Folder** adds one. The
+check mark in the same place ends it. The arrow at the end of a folder shows or hides the folders
+inside it.
 
 ## Swipe actions
 

@@ -190,6 +190,73 @@ struct FilterChip: View {
     }
 }
 
+/// The one button that moves a form on (Continue, Connect): filled, as wide as the form, with the
+/// progress in it. As a plain row it looks like another, greyed-out field.
+struct FormMainButton: View {
+    private let title: LocalizedStringKey
+    private let busy: Bool
+    private let action: () -> Void
+
+    init(_ title: LocalizedStringKey, busy: Bool = false, action: @escaping () -> Void) {
+        self.title = title
+        self.busy = busy
+        self.action = action
+    }
+
+    var body: some View {
+        Section {
+            Button(action: action) {
+                Text(title)
+                    .fontWeight(.semibold)
+                    .opacity(busy ? 0 : 1)
+                    .overlay { if busy { ProgressView() } }
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+        }
+    }
+}
+
+/// A setting with a menu of choices. The value stands at the end of the row; when both don't fit
+/// on one line it goes below, starting where the title does (a plain Picker in a form indents it).
+struct ChoiceRow<Value: Hashable, Options: View>: View {
+    private let title: LocalizedStringKey
+    @Binding private var selection: Value
+    private let options: Options
+
+    init(_ title: LocalizedStringKey, selection: Binding<Value>, @ViewBuilder options: () -> Options) {
+        self.title = title
+        _selection = selection
+        self.options = options()
+    }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                Text(title).lineLimit(1).accessibilityHidden(true)
+                Spacer(minLength: 0)
+                menu.fixedSize().padding(.trailing, -2)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).accessibilityHidden(true)
+                // Less the button's own padding, so its text starts where the title does.
+                menu.padding(.leading, -12)
+            }
+        }
+    }
+
+    private var menu: some View {
+        Picker(title, selection: $selection) { options }
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .padding(.vertical, -7)
+    }
+}
+
 /// A coloured dot for a menu. Menus draw symbols in the tint colour, whatever their style says,
 /// so the colour has to be part of the picture.
 struct MenuDot: View {

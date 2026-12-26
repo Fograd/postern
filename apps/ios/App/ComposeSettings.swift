@@ -1,7 +1,7 @@
 import PosternKit
 import SwiftUI
 
-/// Settings ▸ Composing: the font and size new mail starts in, for each address you send from.
+/// Settings ▸ Composing: how replies and new mail go out, and the font and size new mail starts in, for each address you send from.
 /// It lives on the Hub, so every device writes in the same font (COMPOSE-HTML.md §5).
 struct ComposeSettings: View {
     let model: SettingsModel
@@ -10,6 +10,7 @@ struct ComposeSettings: View {
 
     var body: some View {
         Form {
+            SendingSections(model: model)
             ForEach(groups, id: \.title) { group in
                 Section {
                     ForEach(group.identities) { identity in
@@ -25,9 +26,6 @@ struct ComposeSettings: View {
                 Text("Add a mailbox to choose the font you write in.")
                     .foregroundStyle(.secondary)
             }
-        }
-        .overlay {
-            if !loaded { ProgressView() }
         }
         .navigationTitle("Composing")
         .task { await load() }

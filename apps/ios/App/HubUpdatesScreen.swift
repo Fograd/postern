@@ -100,7 +100,7 @@ struct HubUpdatesScreen: View {
                     }))
                     .disabled(!st.canInstall || busy)
                 }
-                Picker("Channel", selection: Binding(get: { st.channel }, set: { c in
+                ChoiceRow("Channel", selection: Binding(get: { st.channel }, set: { c in
                     run(String(localized: "That wasn’t saved")) { try await model.store.api.adminSetUpdates(channel: c) }
                 })) {
                     Text("Stable").tag("stable")

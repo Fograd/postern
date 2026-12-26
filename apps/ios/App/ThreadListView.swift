@@ -173,9 +173,13 @@ struct ThreadListView: View {
         }
         let loadAt = list.threads.suffix(5).first?.rowKey
         if !top.isEmpty {
+            // The best matches first, then the others: no conversation twice.
+            let topIds = Set(top.map(\.id))
+            let rest = list.threads.filter { !topIds.contains($0.id) }
             Section("Top Results") { ForEach(top, id: \.rowKey) { row($0, loadAt: nil) } }
+            if !rest.isEmpty { Section("All Results") { ForEach(rest, id: \.rowKey) { row($0, loadAt: loadAt) } } }
         }
-        ForEach(sections) { section in
+        ForEach(top.isEmpty ? sections : []) { section in
             if let title = section.title {
                 Section {
                     ForEach(section.rows, id: \.rowKey) { row($0, loadAt: loadAt) }
@@ -196,6 +200,17 @@ struct ThreadListView: View {
     /// The search's words, marked in the rows.
     private var highlightTerms: [String] { model.search.map(SearchQuery.highlightTerms) ?? [] }
 
+    /// A coloured conversation's tint. On a phone the open one keeps the plain background, so no
+    /// grey row is left standing for a moment after going back to the list.
+    private func surface(_ thread: ThreadSummary) -> AnyView? {
+        let selected = selection.wrappedValue.contains(thread.rowKey)
+        if let color = thread.color { return AnyView(RowTint(color: color, selected: selected && (wide || selecting))) }
+        guard selected else { return nil }
+        // Beside other columns the selection looks as in Mailboxes, not the system's grey block.
+        if wide { return AnyView(SidebarSelection(selected: true, inset: 4).background(Color(uiColor: .systemBackground))) }
+        return selecting ? nil : AnyView(Color(uiColor: .systemBackground))
+    }
+
     private func row(_ thread: ThreadSummary, loadAt: ID?) -> some View {
         let right = swipes(right: true), left = swipes(right: false)
         let columns = columns
@@ -206,10 +221,12 @@ struct ThreadListView: View {
                 ThreadRow(thread: thread, store: store, view: model.view, sort: list.query.effectiveSort, highlight: highlightTerms)
             }
         }
+            // The selection is light, so its text stays dark with the keyboard in the list too.
+            .environment(\.backgroundProminence, .standard)
             .tag(thread.rowKey)
             .listRowInsets(columns == nil ? EdgeInsets(top: 10, leading: 6, bottom: 10, trailing: 16)
                                           : EdgeInsets(top: 0, leading: ColumnList.inset, bottom: 0, trailing: ColumnList.inset))
-            .listRowBackground(thread.color.map { RowTint(color: $0, selected: selection.wrappedValue.contains(thread.rowKey)) })
+            .listRowBackground(surface(thread))
             // A full swipe does the long action; a shorter one shows both buttons when they differ.
             .swipeActions(edge: .trailing, allowsFullSwipe: left.long != "none") { swipeButtons(left, thread) }
             .swipeActions(edge: .leading, allowsFullSwipe: right.long != "none") { swipeButtons(right, thread) }

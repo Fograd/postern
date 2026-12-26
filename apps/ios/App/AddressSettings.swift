@@ -210,7 +210,7 @@ private struct IdentitySettingsPage: View {
                 Text("Use")
             }
             Section {
-                Picker("In replies, put the signature", selection: $set.placement) {
+                ChoiceRow("In replies, put the signature", selection: $set.placement) {
                     Text("Above the quoted text").tag(SignaturePlacement.above)
                     Text("Below the quoted text").tag(SignaturePlacement.below)
                 }
@@ -252,7 +252,7 @@ private struct IdentitySettingsPage: View {
     }
 
     private func signaturePicker(_ title: String, _ selection: Binding<String>) -> some View {
-        Picker(title, selection: selection) {
+        ChoiceRow(LocalizedStringKey(title), selection: selection) {
             Text("None").tag("")
             ForEach(set.signatures) { s in
                 Text(s.name.isEmpty ? String(localized: "Signature") : s.name).tag(s.id)

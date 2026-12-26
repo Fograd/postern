@@ -316,7 +316,7 @@ struct RuleImportScreen: View {
             }
             Section {
                 Button(file?.name ?? String(localized: "Choose File…"), systemImage: "doc") { picking = true }
-                Picker("For mailbox", selection: $mailboxId) {
+                ChoiceRow("For mailbox", selection: $mailboxId) {
                     Text("Pick a mailbox").tag("")
                     ForEach(model.mailboxes) { m in Text(m.email).tag(m.id) }
                 }

@@ -121,12 +121,12 @@ struct RuleEditorScreen: View {
 
     private var whenSection: some View {
         Section {
-            Picker("Runs", selection: Binding(get: { d.trigger }, set: { t in edit { $0.setTrigger(t) } })) {
+            ChoiceRow("Runs", selection: Binding(get: { d.trigger }, set: { t in edit { $0.setTrigger(t) } })) {
                 ForEach(RuleTrigger.allCases, id: \.self) { Text(RuleWords.triggerChoice($0)).tag($0) }
             }
             switch d.trigger {
             case .periodic:
-                Picker("Every", selection: bind(\.intervalMinutes)) {
+                ChoiceRow("Every", selection: bind(\.intervalMinutes)) {
                     ForEach(RuleDraft.intervals, id: \.self) { Text(RuleWords.interval($0)).tag($0) }
                     if !RuleDraft.intervals.contains(d.intervalMinutes) { Text(RuleWords.interval(d.intervalMinutes)).tag(d.intervalMinutes) }
                 }
@@ -145,7 +145,7 @@ struct RuleEditorScreen: View {
                     Picker("Icon", selection: Binding(get: { q.icon ?? .bolt }, set: { v in edit { $0.quickStep?.icon = v } })) {
                         ForEach(QuickStepIcon.allCases, id: \.self) { i in Label(i.rawValue, systemImage: i.symbol).labelStyle(.iconOnly).tag(i) }
                     }
-                    Picker("Keyboard shortcut", selection: Binding(get: { q.shortcut ?? 0 }, set: { v in edit { $0.quickStep?.shortcut = v == 0 ? nil : v } })) {
+                    ChoiceRow("Keyboard shortcut", selection: Binding(get: { q.shortcut ?? 0 }, set: { v in edit { $0.quickStep?.shortcut = v == 0 ? nil : v } })) {
                         Text("None").tag(0)
                         ForEach(1...9, id: \.self) { n in Text("⌃⌘\(n)").tag(n) }
                     }

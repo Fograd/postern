@@ -113,7 +113,7 @@ HTTPS. Siehe [HTTPS](../reach/https.md).
 
 ## Woher deine Mails kommen
 
-**Einstellungen → Info** zeigt unter **Deine Mails**, ob Mails **auf diesem iPhone** (direkter
+**Einstellungen → Info** zeigt unter **Deine Mails**, ob Mails **Auf diesem Gerät** (direkter
 Modus) oder **über deinen Hub** geladen werden, und sagt, wenn dein Hub **nicht erreichbar** ist.
 Dort stehen auch Name, Adresse und Version deines Hubs sowie Version und Verbindungsstatus der
 App, was hilft, wenn du jemanden um Hilfe bittest. Solange der Hub weg ist, zeigt die Mailliste
@@ -121,7 +121,7 @@ eine kleine Anzeige **Hub offline**.
 
 ## Mitteilungen
 
-Schalte sie unter **Einstellungen → Mitteilungen → Mitteilungen auf diesem iPhone** ein und
+Schalte sie unter **Einstellungen → Mitteilungen → Mitteilungen auf diesem Gerät** ein und
 erlaube sie, wenn iOS fragt. Im selben Bildschirm stehen **Ton**, **Mitteilen bei** (**Alle neuen
 E-Mails**, **Nur VIPs**, **Nur Personen**, **Aus**), **Absender und Betreff anzeigen**,
 **Ruhezeiten** und eine Wahl je Postfach. Hast du die Erlaubnis verweigert, steht das dort, und
@@ -149,6 +149,13 @@ von dort kommst du in die Mitteilungseinstellungen von iOS.
 - Tippe nach einer abgebrochenen Abfrage auf **Entsperren**. Erkennt dich Face ID oder Touch ID nicht, bietet iOS deinen Code an; schlägt das Entsperren fehl, steht dort „Das hat nicht geklappt. Versuche es noch einmal."
 - Entfernst du den Gerätecode, schaltet sich die App-Sperre selbst aus: Ohne Code ließe sie sich nie wieder entsperren.
 - Eine Anfrage, ein neues Gerät zu verbinden, wartet, bis du die App entsperrst.
+
+## Ordner unter Postfächer
+
+Tippe auf die Regler neben **Konten**, direkt über deinen Postfächern, um deren Ordner zu ordnen:
+Der Stern legt einen Ordner zu den **Favoriten**, das Auge blendet ihn aus oder ein, und **Neuer
+Ordner** fügt einen hinzu. Das Häkchen an derselben Stelle beendet das Bearbeiten. Der Pfeil am
+Ende eines Ordners zeigt oder verbirgt die Ordner darin.
 
 ## Wischaktionen
 

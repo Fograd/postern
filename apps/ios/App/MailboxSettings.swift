@@ -13,14 +13,15 @@ struct MailboxSettingsList: View {
                 NavigationLink {
                     MailboxDetail(model: model, id: m.id)
                 } label: {
-                    HStack(spacing: 12) {
-                        Circle().fill(Color(hex: m.color)).frame(width: 10, height: 10)
+                    Label {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(m.email).lineLimit(1)
                             Text(m.status == .authError ? m.statusMessage ?? String(localized: "Sign in again") : m.status == .degraded ? m.statusText.text : model.sharedSubtitle(m) ?? m.providerLabel)
                                 .font(.footnote)
                                 .foregroundStyle(m.status == .authError ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
                         }
+                    } icon: {
+                        Circle().fill(Color(hex: m.color)).frame(width: 12, height: 12)
                     }
                 }
             }
@@ -52,11 +53,15 @@ struct MailboxDetail: View {
                     LabeledContent("Address", value: m.email)
                     LabeledContent("Provider", value: m.providerLabel)
                     if let shared = model.sharedSubtitle(m) { Text(shared).foregroundStyle(.secondary) }
-                    TextField("Name", text: $name)
-                        .onSubmit { Task { await model.rename(id, name) } }
+                    LabeledContent("Name") {
+                        TextField("Name", text: $name)
+                            .multilineTextAlignment(.trailing)
+                            .submitLabel(.done)
+                            .onSubmit(saveName)
+                    }
                 }
                 Section {
-                    LabeledContent("Mail", value: m.statusText.text)
+                    LabeledContent("Status", value: m.statusText.text)
                     if let d = m.lastSyncAt { LabeledContent("Last updated", value: MailDate.long(d)) }
                     // A shared mailbox opens with its parent's sign-in.
                     if m.status == .authError && m.sharedVia == nil { Button("Sign In Again", systemImage: "key") { signingIn = true } }
@@ -76,10 +81,10 @@ struct MailboxDetail: View {
                     Text("While paused, no new mail is fetched. Everything already here stays.")
                 }
                 Section {
-                    Picker("Notifications", selection: Binding(get: { m.notify }, set: { model.setNotify([id], $0) })) {
+                    ChoiceRow("Notifications", selection: Binding(get: { m.notify }, set: { model.setNotify([id], $0) })) {
                         ForEach(AccountsMailbox.Notify.allCases, id: \.self) { Text($0.choiceLabel).tag($0) }
                     }
-                    Picker("Sound", selection: Binding(get: { m.sound }, set: { model.setSound(id, $0) })) {
+                    ChoiceRow("Sound", selection: Binding(get: { m.sound }, set: { model.setSound(id, $0) })) {
                         ForEach(AccountsMailbox.Sound.allCases, id: \.self) { Text($0.choiceLabel).tag($0) }
                     }
                 } footer: {
@@ -103,10 +108,16 @@ struct MailboxDetail: View {
         }
         .navigationTitle(mailbox?.title ?? String(localized: "Mailbox"))
         .onAppear { name = mailbox?.displayName ?? "" }
+        // Going back keeps a name that was typed without pressing Return.
+        .onDisappear(perform: saveName)
         .sheet(item: $consent, onDismiss: { Task { await model.load(); await model.store.pull() } }) { SafariView(url: $0).ignoresSafeArea() }
         .sheet(isPresented: $signingIn, onDismiss: { Task { await model.store.pull(); await model.load() } }) {
             AddMailboxView(store: model.store, again: mailbox)
         }
+    }
+    private func saveName() {
+        guard let m = mailbox, name != m.displayName else { return }
+        Task { await model.rename(id, name) }
     }
 }
 
@@ -201,6 +212,10 @@ struct AddMailboxView: View {
     }
 
     @State private var step = Step.provider
+    /// What was picked in the list, for the way back.
+    @State private var pick: AccountsProviderPick?
+    private enum Field { case email, secret }
+    @FocusState private var focus: Field?
     @State private var email = ""
     @State private var password = ""
     @State private var token = ""
@@ -222,12 +237,15 @@ struct AddMailboxView: View {
                 }
             }
             .disabled(busy)
-            .overlay { if busy { ProgressView().controlSize(.large) } }
             .navigationTitle(again == nil ? "Add Mailbox" : "Sign In Again")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark") { dismiss() }
+                    if canGoBack {
+                        Button("Back", systemImage: "chevron.backward", action: back)
+                    } else {
+                        Button("Close", systemImage: "xmark") { dismiss() }
+                    }
                 }
             }
         }
@@ -239,37 +257,69 @@ struct AddMailboxView: View {
         }
     }
 
+    private var canGoBack: Bool {
+        guard again == nil else { return false }
+        switch step {
+        case .provider, .done: return false
+        default: return true
+        }
+    }
+
+    /// One step back: from the address to the list, from the sign-in to the address.
+    private func back() {
+        problem = nil
+        password = ""
+        token = ""
+        if case .email = step { step = .provider } else { step = pick.map(Step.email) ?? .provider }
+    }
+
     @ViewBuilder
     private var content: some View {
         switch step {
         case .provider where again != nil:
             // Looking the address up; a problem shows below.
-            Section { Button("Try Again") { Task { await discover(nil) } }.disabled(busy) }
+            FormMainButton("Try Again", busy: busy) { Task { await discover(nil) } }
         case .provider:
             Section("Where does your mail live?") {
                 ForEach(AccountsProviderPick.allCases) { p in
                     Button {
+                        pick = p
                         step = .email(p)
                     } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(p.name).font(.headline).foregroundStyle(.primary)
-                            Text(p.examples).font(.footnote).foregroundStyle(.secondary)
+                        HStack(spacing: 14) {
+                            ProviderMark(p)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(p.name).font(.headline).foregroundStyle(.primary)
+                                Text(p.examples).font(.footnote).foregroundStyle(.secondary)
+                            }
+                            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
                         }
+                        .contentShape(Rectangle())
                     }
                     // On the label, "primary" would still mean the button's blue.
                     .foregroundStyle(.primary)
                 }
             }
         case .email(let p):
-            Section(p.field) {
+            Section {
                 TextField(p.placeholder, text: $email)
+                    .focused($focus, equals: .email)
+                    .submitLabel(.continue)
                     .keyboardType(.emailAddress)
                     .textContentType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .onSubmit { Task { await discover(p) } }
+                    .onSubmit { if email.contains("@") { Task { await discover(p) } } }
+                    .task { focus = .email }
+            } header: {
+                HStack(spacing: 10) {
+                    ProviderMark(p)
+                    Text(p.field)
+                }
             }
-            Button("Continue") { Task { await discover(p) } }
+            FormMainButton("Continue", busy: busy) { Task { await discover(p) } }
                 .disabled(!email.contains("@"))
         case .method(let d):
             Section {
@@ -284,12 +334,14 @@ struct AddMailboxView: View {
             Section {
                 if let help = d.help { Text(help).foregroundStyle(.secondary) }
                 SecureField("API token", text: $token)
+                    .focused($focus, equals: .secret)
+                    .task { focus = .secret }
                 TextField("Your name on outgoing mail (optional)", text: $displayName)
                 TextField("JMAP session URL", text: $sessionUrl)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
             }
-            Button("Connect") {
+            FormMainButton("Connect", busy: busy) {
                 if let again { return signIn(again.id, token: token) }
                 connect(.jmap(email: d.email, displayName: displayName, sessionUrl: sessionUrl, token: token))
             }
@@ -316,8 +368,8 @@ struct AddMailboxView: View {
             Section {
                 Label("\(email) is connected", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
                 Text(again == nil ? "Your mail is downloading. It appears on your other devices too." : "Mail picks up where it stopped.").foregroundStyle(.secondary)
-                Button("Done") { dismiss() }
             }
+            FormMainButton("Done") { dismiss() }
         }
     }
 
@@ -350,6 +402,7 @@ struct AddMailboxView: View {
         }
         Section {
             SecureField(d.appPasswordUrl != nil ? "App password" : "Password", text: $password)
+                .submitLabel(.next)
             if again == nil { TextField("Your name on outgoing mail (optional)", text: $displayName) }
         }
         if again == nil { Section {
@@ -361,7 +414,7 @@ struct AddMailboxView: View {
                 server("SMTP", $smtp)
             }
         } }
-        Button("Connect") {
+        FormMainButton("Connect", busy: busy) {
             if let again { return signIn(again.id, password: password) }
             connect(.password(email: d.email, displayName: displayName, username: username, password: password, imap: imap, smtp: smtp))
         }
@@ -378,7 +431,7 @@ struct AddMailboxView: View {
                 TextField("Port", value: v.port, format: .number.grouping(.never))
                     .keyboardType(.numberPad)
                     .frame(width: 80)
-                Picker("Security", selection: v.security) {
+                ChoiceRow("Security", selection: v.security) {
                     Text("SSL/TLS").tag(AccountsServerConfig.Security.tls)
                     Text("STARTTLS").tag(AccountsServerConfig.Security.starttls)
                     Text("None").tag(AccountsServerConfig.Security.none)
