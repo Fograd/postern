@@ -15,10 +15,13 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="{x:Bind Label}" VerticalAlignment="Bottom" Margin="0,0,0,2" Style="{StaticResource CaptionTextBlockStyle}"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{x:Bind Label, Mode=OneWay}" Visibility="{x:Bind LabelVisibility, Mode=OneWay}" VerticalAlignment="Bottom" Margin="0,0,0,2"
+                           Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <!-- In the icon rail a section is a short line. -->
+                <Rectangle Height="1" Width="20" HorizontalAlignment="Left" Margin="4,0,0,4" VerticalAlignment="Bottom" Visibility="{x:Bind RailVisibility, Mode=OneWay}"
+                           Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
                 <!-- "+" after Mailboxes: add a mailbox (web Sidebar nav-heading-action). -->
-                <Button Grid.Column="1" Visibility="{x:Bind SectionActionVisibility}" Click="OnNavSectionAction" Width="26" Height="24" Padding="0"
+                <Button Grid.Column="1" Visibility="{x:Bind SectionActionVisibility, Mode=OneWay}" Click="OnNavSectionAction" Width="26" Height="24" Padding="0"
                         Background="Transparent" BorderThickness="0" AutomationProperties.Name="{x:Bind SectionAction}"
                         AutomationProperties.AutomationId="NavAddMailbox" ToolTipService.ToolTip="{x:Bind SectionAction}">
                     <FontIcon Glyph="&#xE710;" FontSize="11" />
@@ -27,7 +30,7 @@
         </DataTemplate>
 
         <DataTemplate x:Key="NavItemTemplate" x:DataType="local:NavItem">
-            <Grid Height="34" Padding="{x:Bind Indent}" ColumnSpacing="10" AutomationProperties.Name="{x:Bind AutomationName, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Tip, Mode=OneWay}"
+            <Grid Height="34" Padding="{x:Bind RowPadding, Mode=OneWay}" ColumnSpacing="10" AutomationProperties.Name="{x:Bind AutomationName, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind RowTip, Mode=OneWay}"
                   Opacity="{x:Bind RowOpacity, Mode=OneWay}" Background="Transparent">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="20" />
@@ -39,8 +42,13 @@
                 <!-- A folder with a colour of its own: its icon in that colour (web FolderMenu Color). -->
                 <FontIcon Glyph="{x:Bind Glyph, Mode=OneWay}" FontSize="15" Foreground="{x:Bind Tint, Mode=OneWay}" Visibility="{x:Bind TintVisibility, Mode=OneWay}" />
                 <Ellipse Width="10" Height="10" Fill="{x:Bind Marker, Mode=OneWay}" Visibility="{x:Bind MarkerVisibility}" />
-                <TextBlock Grid.Column="1" Text="{x:Bind Label, Mode=OneWay}" FontWeight="{x:Bind Weight}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Grid.Column="1" Text="{x:Bind Label, Mode=OneWay}" Visibility="{x:Bind LabelVisibility, Mode=OneWay}" FontWeight="{x:Bind Weight}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <!-- The icon rail's badge: unread mail (accent), or a mailbox or sending that needs you (red). -->
+                <Ellipse Width="8" Height="8" Margin="0,4,-4,0" HorizontalAlignment="Right" VerticalAlignment="Top" Fill="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                         Visibility="{x:Bind UnreadBadge, Mode=OneWay}" />
+                <Ellipse Width="8" Height="8" Margin="0,4,-4,0" HorizontalAlignment="Right" VerticalAlignment="Top" Fill="{ThemeResource SystemFillColorCriticalBrush}"
+                         Visibility="{x:Bind ProblemBadge, Mode=OneWay}" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Visibility="{x:Bind LabelVisibility, Mode=OneWay}">
                     <!-- "!" on a mailbox that isn't working: hovering says what is wrong, a click offers the fix. -->
                     <Button Visibility="{x:Bind ProblemVisibility, Mode=OneWay}" Click="OnNavProblem" Width="26" Height="26" Padding="0" Margin="0,0,4,0"
                             Background="Transparent" BorderThickness="0" AutomationProperties.AutomationId="NavProblem"
@@ -59,7 +67,7 @@
                     <TextBlock Text="{x:Bind FailedText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}"
                                Foreground="{ThemeResource SystemFillColorCriticalBrush}" FontWeight="SemiBold" />
                 </StackPanel>
-                <Button Grid.Column="3" Visibility="{x:Bind ChevronVisibility}" Click="OnToggleMailbox"
+                <Button Grid.Column="3" Visibility="{x:Bind ChevronVisibility, Mode=OneWay}" Click="OnToggleMailbox"
                         Width="28" Height="28" Padding="0" Background="Transparent" BorderThickness="0"
                         x:Uid="MailPage_NavToggle">
                     <FontIcon Glyph="{x:Bind Chevron, Mode=OneWay}" FontSize="10" />
@@ -489,13 +497,22 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <Button x:Name="NewMessageButton" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" Margin="4,0,4,8" Padding="12,7"
-                    Click="OnNewMessage" AutomationProperties.AutomationId="NewMessageButton" x:Uid="MailPage_NewMessage">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon Glyph="&#xE932;" FontSize="14" />
-                    <TextBlock x:Uid="MailPage_NewMessageText" />
-                </StackPanel>
-            </Button>
+            <!-- The sidebar's own background while it lies over the list (narrow window). -->
+            <Border x:Name="NavOverlayBack" Grid.RowSpan="6" Margin="-8,0,-4,-8" Visibility="Collapsed" CornerRadius="0,8,8,0" BorderThickness="0,1,1,1"
+                    Background="{ThemeResource SolidBackgroundFillColorTertiaryBrush}" BorderBrush="{ThemeResource SurfaceStrokeColorFlyoutBrush}" />
+            <StackPanel>
+                <Button x:Name="SidebarButton" Visibility="Collapsed" Click="OnSidebarButton" Width="40" Height="36" Padding="0" Margin="2,0,0,6"
+                        HorizontalAlignment="Left" Background="Transparent" BorderThickness="0" AutomationProperties.AutomationId="SidebarButton">
+                    <FontIcon Glyph="&#xE700;" FontSize="15" />
+                </Button>
+                <Button x:Name="NewMessageButton" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" Margin="4,0,4,8" Padding="12,7"
+                        Click="OnNewMessage" AutomationProperties.AutomationId="NewMessageButton" x:Uid="MailPage_NewMessage">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE932;" FontSize="14" />
+                        <TextBlock x:Name="NewMessageText" x:Uid="MailPage_NewMessageText" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
             <ListView x:Name="NavList" Grid.Row="1" SelectionMode="Single" ItemTemplateSelector="{StaticResource NavSelector}"
                       SelectionChanged="OnNavSelectionChanged" x:Uid="MailPage_NavList" AutomationProperties.AutomationId="NavList"
                       AllowDrop="True" DragOver="OnNavDragOver" Drop="OnNavDrop"
@@ -503,6 +520,7 @@
                 <ListView.ItemContainerStyle>
                     <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
                         <Setter Property="MinHeight" Value="30" />
+                        <Setter Property="MinWidth" Value="0" />
                         <Setter Property="Padding" Value="8,0,4,0" />
                     </Style>
                 </ListView.ItemContainerStyle>
@@ -518,7 +536,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <FontIcon Glyph="&#xE7BA;" FontSize="15" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
-                    <TextBlock x:Uid="MailPage_RuleQueueText" Grid.Column="1" Foreground="{ThemeResource SystemFillColorCautionBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock x:Name="RuleQueueText" x:Uid="MailPage_RuleQueueText" Grid.Column="1" Foreground="{ThemeResource SystemFillColorCautionBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     <TextBlock x:Name="RuleQueueCount" Grid.Column="2" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" VerticalAlignment="Center"
                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                 </Grid>
@@ -533,7 +551,7 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <FontIcon Glyph="&#xE777;" FontSize="15" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                    <TextBlock x:Uid="MailPage_UpdateText" Grid.Column="1" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock x:Name="UpdateText" x:Uid="MailPage_UpdateText" Grid.Column="1" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                 </Grid>
             </Button>
             <!-- Mail still downloading (a new mailbox, the first sync): how far along, as on the Mac and the web. -->
@@ -566,7 +584,7 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <local:AvatarView x:Name="AccountAvatar" Size="26" VerticalAlignment="Center" />
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <StackPanel x:Name="AccountText" Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock x:Name="AccountName" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
                         <TextBlock x:Name="AccountHub" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
                     </StackPanel>
@@ -590,6 +608,10 @@
                 </Button.Flyout>
             </Button>
         </Grid>
+
+        <!-- A click beside the open sidebar closes it (narrow window). -->
+        <Border x:Name="NavScrim" Grid.Row="1" Grid.RowSpan="2" Grid.ColumnSpan="3" Canvas.ZIndex="9" Visibility="Collapsed" Tapped="OnNavScrim"
+                Background="{ThemeResource SmokeFillColorDefaultBrush}" />
 
         <!-- Conversation list -->
         <Grid x:Name="ListPane" Grid.Row="1" Grid.Column="1" Margin="0,0,4,8" CornerRadius="8"
@@ -912,7 +934,7 @@
                                 <FontIcon Glyph="&#xE73E;" FontSize="8" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
                             </Border>
                         </Grid>
-                        <StackPanel Grid.Column="1">
+                        <StackPanel x:Name="MsgPeople" Grid.Column="1">
                             <TextBlock x:Name="MsgFrom" Style="{StaticResource BodyStrongTextBlockStyle}" IsTextSelectionEnabled="True" TextTrimming="CharacterEllipsis" />
                             <TextBlock x:Name="MsgTo" Style="{StaticResource CaptionTextBlockStyle}" IsTextSelectionEnabled="True" TextWrapping="Wrap"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" MaxLines="2" />
@@ -1087,7 +1109,7 @@
                             x:Uid="MailPage_ReplyBarForward" AutomationProperties.AutomationId="ReplyBarForward">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <FontIcon Glyph="&#xE72D;" FontSize="14" />
-                            <TextBlock x:Uid="MailPage_ReplyBarForwardText" />
+                            <TextBlock x:Name="ReplyBarForwardText" x:Uid="MailPage_ReplyBarForwardText" />
                         </StackPanel>
                     </Button>
                 </Grid>
@@ -1143,9 +1165,9 @@
                 </InfoBar>
             </StackPanel>
 
-            <StackPanel x:Name="ReaderEmpty" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10">
+            <StackPanel x:Name="ReaderEmpty" VerticalAlignment="Center" Padding="16,0" Spacing="10">
                 <Image Source="ms-appx:///Assets/Postern-256.png" Width="56" Height="56" Opacity="0.35" />
-                <TextBlock x:Name="ReaderEmptyText" x:Uid="MailPage_ReaderEmptyText" AutomationProperties.AutomationId="ReaderEmptyText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock x:Name="ReaderEmptyText" x:Uid="MailPage_ReaderEmptyText" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" AutomationProperties.AutomationId="ReaderEmptyText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>
         </Grid>
     </Grid>

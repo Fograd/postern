@@ -80,7 +80,7 @@ public sealed class NavItem : System.ComponentModel.INotifyPropertyChanged
     public void Take(NavItem o)
     {
         Label = o.Label; Title = o.Title; Glyph = o.Glyph; Marker = o.Marker; Unread = o.Unread; CountKind = o.CountKind;
-        Tip = o.Tip; Problem = o.Problem; ProblemIsError = o.ProblemIsError; Query = o.Query; Expanded = o.Expanded; Tint = o.Tint; Dimmed = o.Dimmed;
+        Tip = o.Tip; Problem = o.Problem; ProblemIsError = o.ProblemIsError; Query = o.Query; Expanded = o.Expanded; Tint = o.Tint; Dimmed = o.Dimmed; Compact = o.Compact;
         PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(string.Empty));
     }
 
@@ -121,10 +121,24 @@ public sealed class NavItem : System.ComponentModel.INotifyPropertyChanged
     public string? FolderId { get; init; }
     /// <summary>Tooltip (a favourite's path and mailbox); null for none.</summary>
     public string? Tip { get; set; }
-    public Visibility SectionActionVisibility => SectionAction is null ? Visibility.Collapsed : Visibility.Visible;
+    /// <summary>The narrow window's icon rail: the icon or dot only, its name in the tooltip.</summary>
+    public bool Compact { get; set; }
+    public void SetCompact(bool compact)
+    {
+        if (Compact == compact) return;
+        Compact = compact;
+        PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(string.Empty));
+    }
+    public Visibility LabelVisibility => Compact ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility RailVisibility => Compact ? Visibility.Visible : Visibility.Collapsed;
+    public Thickness RowPadding => Compact ? default : Indent;
+    public string? RowTip => !Compact ? Tip : Tip is null ? AutomationName : $"{AutomationName}\n{Tip}";
+    public Visibility UnreadBadge => Compact && Problem is null && CountKind == "unread" && Unread.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility ProblemBadge => Compact && (Problem is not null || CountKind == "failed" && Unread.Length > 0) ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility SectionActionVisibility => SectionAction is null || Compact ? Visibility.Collapsed : Visibility.Visible;
     /// <summary>A section header's button ("+" after Mailboxes): its accessible name.</summary>
     public string? SectionAction { get; init; }
-    public Visibility ChevronVisibility => Expandable ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility ChevronVisibility => Expandable && !Compact ? Visibility.Visible : Visibility.Collapsed;
     public string Chevron => Expanded ? "" : "";
     public FontWeight Weight => Kind == NavKind.Mailbox ? FontWeights.SemiBold : FontWeights.Normal;
     /// <summary>What the number means (web sidebarModel NavCount): unread (accent), items (quiet: Drafts, Scheduled), failed (red).</summary>
@@ -351,12 +365,36 @@ public sealed class ThreadCollection : ObservableCollection<ThreadItem>, ISuppor
     public IEnumerable<ThreadItem> Rows => this.Where(t => !t.IsHeader);
     public int RowCount => this.Count(t => !t.IsHeader);
 
+    private readonly HashSet<string> _hide = [], _hidden = [];
+
+    /// <summary>Leaves these conversations out, now and in what loads later (search: they are under "Top results").</summary>
+    public void Hide(IEnumerable<string> ids)
+    {
+        _hide.UnionWith(ids);
+        for (var i = Count - 1; i >= 0; i--)
+            if (!this[i].IsHeader && _hide.Contains(this[i].Id))
+            {
+                _hidden.Add(this[i].Key);
+                RemoveAt(i);
+            }
+    }
+
+    /// <summary>How many loaded rows are left out.</summary>
+    public int HiddenCount => _hidden.Count;
+
+    private bool Shows(ThreadItem t)
+    {
+        if (!_hide.Contains(t.Id)) return true;
+        _hidden.Add(t.Key);
+        return false;
+    }
+
     /// <summary>The first page (and, on refresh, the changes against what is shown, so the list keeps its scroll position).</summary>
     public async Task RefreshAsync(CancellationToken ct)
     {
         var page = await _load(null, ct);
         ct.ThrowIfCancellationRequested();
-        var fresh = page.Threads.Select(_wrap).ToList();
+        var fresh = page.Threads.Select(_wrap).Where(Shows).ToList();
         if (!Loaded || page.NextCursor is null || RowCount <= page.Threads.Count)
         {
             _next = page.NextCursor;
@@ -479,7 +517,9 @@ public sealed class ThreadCollection : ObservableCollection<ThreadItem>, ISuppor
                 foreach (var t in page.Threads)
                 {
                     if (!known.Add(t.RowKey)) continue;
-                    Add(_wrap(t));
+                    var row = _wrap(t);
+                    if (!Shows(row)) continue;
+                    Add(row);
                     added++;
                 }
                 _next = page.NextCursor;

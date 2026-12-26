@@ -37,6 +37,21 @@ public static class AppTheme
     private static void ApplyTo(Window w)
     {
         if (w.Content is FrameworkElement root) root.RequestedTheme = Requested;
+        // Minimise, maximise and close are drawn by Windows in its own theme: without this a dark
+        // Postern on a light Windows has dark buttons on its dark title bar.
+        try
+        {
+            w.AppWindow.TitleBar.PreferredTheme = Requested switch
+            {
+                ElementTheme.Light => Microsoft.UI.Windowing.TitleBarTheme.Light,
+                ElementTheme.Dark => Microsoft.UI.Windowing.TitleBarTheme.Dark,
+                _ => Microsoft.UI.Windowing.TitleBarTheme.UseDefaultAppMode,
+            };
+        }
+        catch (Exception e)
+        {
+            Log.Info("theme: title bar: " + e.Message);
+        }
     }
 
     /// <summary>

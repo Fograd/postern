@@ -69,6 +69,10 @@ public sealed partial class MailPage
     private void ApplyPaneMode(string mode)
     {
         if (mode is not ("right" or "bottom" or "off")) mode = "right";
+        _paneSetting = mode;
+        // Too narrow (or too low) for a useful second pane: the conversation takes the list's place.
+        // The stored setting stays, and comes back as the window grows.
+        mode = EffectivePane(mode);
         if (mode == _paneMode) return;
         _paneMode = mode;
         Log.Info("reading pane: " + mode);
@@ -95,6 +99,7 @@ public sealed partial class MailPage
         }
         ApplyColumnsPane();
         UpdatePaneVisibility();
+        UpdateListChrome();
     }
 
     private static void Place(FrameworkElement e, int row, int col, int span, Thickness margin)
@@ -108,17 +113,41 @@ public sealed partial class MailPage
     /// <summary>Reading pane off: the list, or the open conversation in its place with a back button.</summary>
     private void UpdatePaneVisibility()
     {
+        // "Back" goes away under the focus: the list takes it (see below).
+        var backFocused = XamlRoot is not null && ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), ReaderBack);
         if (_paneMode != "off")
         {
             ListPane.Visibility = Visibility.Visible;
             ReaderPane.Visibility = Visibility.Visible;
             ReaderBack.Visibility = Visibility.Collapsed;
+            if (backFocused) ThreadList.Focus(FocusState.Programmatic);
             return;
         }
         var reading = Reader.Visibility == Visibility.Visible || ReaderFailed.Visibility == Visibility.Visible;
+        var hadFocus = reading && ListPane.Visibility == Visibility.Visible && FocusInList();
         ListPane.Visibility = reading ? Visibility.Collapsed : Visibility.Visible;
         ReaderPane.Visibility = reading ? Visibility.Visible : Visibility.Collapsed;
         ReaderBack.Visibility = reading ? Visibility.Visible : Visibility.Collapsed;
+        if (!reading && backFocused)
+        {
+            ListPane.UpdateLayout();
+            ThreadList.Focus(FocusState.Programmatic);
+        }
+        // The focus goes with the eye. Left to itself Windows takes it from the hidden list to the
+        // search box, which then drops its suggestions over the message.
+        if (hadFocus)
+        {
+            ReaderPane.UpdateLayout();
+            ReaderBack.Focus(FocusState.Programmatic);
+        }
+    }
+
+    private bool FocusInList()
+    {
+        if (XamlRoot is null) return false;
+        for (var e = FocusManager.GetFocusedElement(XamlRoot) as DependencyObject; e is not null; e = VisualTreeHelper.GetParent(e))
+            if (e == ListPane) return true;
+        return false;
     }
 
     private void OnReaderBack(object sender, RoutedEventArgs e)
@@ -528,6 +557,8 @@ public sealed partial class MailPage
     {
         var q = typed.Trim();
         if (q.Length == 0) return;
+        // Suggestions still on their way must not open the list over the results.
+        _suggestCts?.Cancel();
         DesktopSettings.RecentSearches = SearchModel.Remember(DesktopSettings.RecentSearches, q);
         var fromView = _searchText is not null || allMail ? "search" : _query.View;
         var mailbox = allMail ? null : _searchText is not null ? _query.Mailbox

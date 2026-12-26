@@ -209,7 +209,7 @@ public sealed partial class MailPage
     private void UpdateSpectrum()
     {
         var mailboxes = SpaceMailboxes();
-        var show = _query.View == "inbox" && _query.Split is null && _searchText is null && mailboxes.Count > 1 && !IsSpecialView;
+        var show = _query.View == "inbox" && _query.Split is null && _searchText is null && mailboxes.Count > 1 && !IsSpecialView && !ShortList;
         Spectrum.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         if (!show) return;
         var active = _query.Mailbox;

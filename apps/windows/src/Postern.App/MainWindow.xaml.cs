@@ -54,11 +54,15 @@ public sealed partial class MainWindow : Window
         SetTitleBar(AppTitleBar);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "Postern.ico"));
-        AppWindow.Resize(new SizeInt32(1360, 860));
+        // Window sizes are physical pixels: at 150 % an unscaled minimum would be a third too small.
+        var dpi = GetDpiForWindow(Hwnd);
+        var scale = dpi > 0 ? dpi / 96.0 : 1;
+        var work = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        AppWindow.Resize(new SizeInt32(Math.Min((int)(1360 * scale), work.Width), Math.Min((int)(860 * scale), work.Height)));
         if (AppWindow.Presenter is OverlappedPresenter p)
         {
-            p.PreferredMinimumWidth = 760;
-            p.PreferredMinimumHeight = 480;
+            p.PreferredMinimumWidth = Math.Min((int)(760 * scale), work.Width);
+            p.PreferredMinimumHeight = Math.Min((int)(480 * scale), work.Height);
         }
         AppTitleBar.SizeChanged += (_, _) => UpdateTitleBarRegions();
         SearchBox.SizeChanged += (_, _) => UpdateTitleBarRegions();
@@ -143,6 +147,9 @@ public sealed partial class MainWindow : Window
     }
 
     public AutoSuggestBox Search => SearchBox;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(nint hwnd);
 
     private nint Hwnd => WinRT.Interop.WindowNative.GetWindowHandle(this);
 

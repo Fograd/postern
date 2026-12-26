@@ -118,6 +118,12 @@ public sealed class ConversationWindow : Window
         var dpi = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
         var scale = dpi > 0 ? dpi / 96.0 : 1;
         AppWindow.Resize(new SizeInt32((int)(900 * scale), (int)(760 * scale)));
+        if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter p)
+        {
+            // Narrower than this and the Print and PDF buttons leave the title no room.
+            p.PreferredMinimumWidth = (int)(560 * scale);
+            p.PreferredMinimumHeight = (int)(400 * scale);
+        }
 
         _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });

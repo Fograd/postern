@@ -561,10 +561,12 @@ public sealed partial class MailPage
         AutomationProperties.SetName(ReplyBarMain, ReplyBarText.Text);
         var keys = KeyHint(replyAll ? "thread.replyAll" : "thread.reply");
         ReplyBarKeysText.Text = keys;
-        ReplyBarKeys.Visibility = keys.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ReplyBarKeys.Visibility = keys.Length > 0 && !_slimReader ? Visibility.Visible : Visibility.Collapsed;
         ReplyBarAltText.Text = replyAll ? Loc.Get("MailRead_Reply") : Loc.Get("MailRead_ReplyAll");
         ReplyBarAltIcon.Glyph = replyAll ? Glyph.Reply : Glyph.ReplyAll;
         AutomationProperties.SetName(ReplyBarAlt, ReplyBarAltText.Text);
+        AutomationProperties.SetName(ReplyBarForward, ReplyBarForwardText.Text);
+        if (_slimReader) ToolTipService.SetToolTip(ReplyBarAlt, ReplyBarAltText.Text);
         ReplyBar.Visibility = Visibility.Visible;
     }
 

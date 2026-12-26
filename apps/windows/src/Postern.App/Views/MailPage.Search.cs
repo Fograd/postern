@@ -25,7 +25,9 @@ namespace Postern.App.Views;
 public sealed partial class MailPage
 {
     private StackPanel? _searchBar;
-    private WrapPanel? _chips;
+    private StackPanel? _chips;
+    private ScrollViewer? _chipScroll;
+    private Button? _chipsBack, _chipsOn;
     private StackPanel? _searchLinks;
     private HyperlinkButton? _allMailLink, _saveSearchLink;
     private StackPanel? _topPanel;
@@ -50,21 +52,50 @@ public sealed partial class MailPage
 
     private void InitSearchDepth()
     {
-        // Chips and links under the list's title, in a row of the header of their own.
-        _searchBar = new StackPanel { Spacing = 4, Margin = new Thickness(0, 8, 4, 0), Visibility = Visibility.Collapsed };
-        _chips = new WrapPanel { StretchLast = false, HorizontalSpacing = 6, VerticalSpacing = 6 };
-        AutomationProperties.SetName(_chips, Loc.Get("MailChips_Automation"));
-        AutomationProperties.SetAutomationId(_chips, "SearchChips");
-        _searchBar.Children.Add(_chips);
-        _searchLinks = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Margin = new Thickness(-8, 0, 0, 0) };
+        // The chips on one line under the list's title, whatever the width: they scroll sideways (wheel,
+        // the arrows at the edges, Tab), and the two links stay at the line's end as icons.
+        _searchBar = new StackPanel { Margin = new Thickness(0, 8, 4, 0), Visibility = Visibility.Collapsed };
+        _chips = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+        _chipScroll = new ScrollViewer
+        {
+            Content = _chips,
+            HorizontalScrollMode = ScrollMode.Enabled,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden,
+            VerticalScrollMode = ScrollMode.Disabled,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+        };
+        AutomationProperties.SetName(_chipScroll, Loc.Get("MailChips_Automation"));
+        AutomationProperties.SetAutomationId(_chipScroll, "SearchChips");
+        _chipScroll.ViewChanged += (_, _) => UpdateChipArrows();
+        _chipScroll.SizeChanged += (_, _) => UpdateChipArrows();
+        _chips.SizeChanged += (_, _) => UpdateChipArrows();
+        _chipScroll.PointerWheelChanged += (_, e) =>
+        {
+            var delta = e.GetCurrentPoint(_chipScroll).Properties.MouseWheelDelta;
+            if (_chipScroll.ScrollableWidth <= 0) return;
+            _chipScroll.ChangeView(_chipScroll.HorizontalOffset - delta, null, null);
+            e.Handled = true;
+        };
+        _chipsBack = ChipArrow("\uE76B", "ChipsBack", "MailChips_Earlier", -1);
+        _chipsOn = ChipArrow("\uE76C", "ChipsOn", "MailChips_More", 1);
+        _searchLinks = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Margin = new Thickness(4, 0, 0, 0) };
         _allMailLink = LinkButton(Loc.Get("MailSearch_AllMailInstead"), "SearchAllMail", "\uE721", OnSearchAllMail);
         _saveSearchLink = LinkButton(Loc.Get("MailSearch_Save"), "SaveSearch", "\uE74E", () => _ = SaveSearchAsync());
         _searchLinks.Children.Add(_allMailLink);
         _searchLinks.Children.Add(_saveSearchLink);
-        _searchBar.Children.Add(_searchLinks);
+        var line = new Grid();
+        foreach (var w in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto })
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = w });
+        var parts = new FrameworkElement[] { _chipsBack, _chipScroll, _chipsOn, _searchLinks };
+        for (var i = 0; i < parts.Length; i++)
+        {
+            Grid.SetColumn(parts[i], i);
+            line.Children.Add(parts[i]);
+        }
+        _searchBar.Children.Add(line);
         ListHeader.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         Grid.SetRow(_searchBar, ListHeader.RowDefinitions.Count - 1);
-        Grid.SetColumnSpan(_searchBar, 3);
+        Grid.SetColumnSpan(_searchBar, 6);
         ListHeader.Children.Add(_searchBar);
 
         // Top results above the list; the server's answer below it, after "Loading older conversations".
@@ -81,12 +112,32 @@ public sealed partial class MailPage
         ThreadList.Footer = footer;
     }
 
+    private Button ChipArrow(string glyph, string auto, string name, int direction)
+    {
+        var b = new Button
+        {
+            Content = new FontIcon { Glyph = glyph, FontSize = 10 }, Width = 22, Height = 26, MinWidth = 0, MinHeight = 0, Padding = new Thickness(0),
+            Background = Ui.Transparent, BorderThickness = new Thickness(0), Visibility = Visibility.Collapsed, IsTabStop = false,
+        };
+        AutomationProperties.SetAutomationId(b, auto);
+        AutomationProperties.SetName(b, Loc.Get(name));
+        ToolTipService.SetToolTip(b, Loc.Get(name));
+        b.Click += (_, _) => _chipScroll!.ChangeView(_chipScroll.HorizontalOffset + direction * Math.Max(60, _chipScroll.ViewportWidth * 0.8), null, null);
+        return b;
+    }
+
+    /// <summary>An arrow at each edge that hides chips.</summary>
+    private void UpdateChipArrows()
+    {
+        if (_chipScroll is not { } s || _chipsBack is null || _chipsOn is null) return;
+        _chipsBack.Visibility = s.HorizontalOffset > 1 ? Visibility.Visible : Visibility.Collapsed;
+        _chipsOn.Visibility = s.HorizontalOffset < s.ScrollableWidth - 1 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private static HyperlinkButton LinkButton(string text, string auto, string glyph, Action act)
     {
-        var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
-        content.Children.Add(new FontIcon { Glyph = glyph, FontSize = 12 });
-        content.Children.Add(new TextBlock { Text = text });
-        var b = new HyperlinkButton { Content = content, Padding = new Thickness(8, 3, 8, 4) };
+        var b = new HyperlinkButton { Content = new FontIcon { Glyph = glyph, FontSize = 14 }, Width = 30, Height = 28, Padding = new Thickness(0) };
+        ToolTipService.SetToolTip(b, text);
         AutomationProperties.SetName(b, text);
         AutomationProperties.SetAutomationId(b, auto);
         b.Click += (_, _) => act();
@@ -133,19 +184,22 @@ public sealed partial class MailPage
 
     private void BuildChips()
     {
-        var c = _chips!;
-        c.Children.Clear();
+        var c = new List<Button>();
         var q = _query.Q ?? "";
-        c.Children.Add(PersonChip("from", QueryEdit.From(q), "MailChips_From", "MailChips_FromValue", QueryEdit.WithFrom, "ChipFrom"));
-        c.Children.Add(PersonChip("to", QueryEdit.To(q), "MailChips_To", "MailChips_ToValue", QueryEdit.WithTo, "ChipTo"));
-        c.Children.Add(DateChip(q));
-        c.Children.Add(AttachmentChip(q));
+        c.Add(PersonChip("from", QueryEdit.From(q), "MailChips_From", "MailChips_FromValue", QueryEdit.WithFrom, "ChipFrom"));
+        c.Add(PersonChip("to", QueryEdit.To(q), "MailChips_To", "MailChips_ToValue", QueryEdit.WithTo, "ChipTo"));
+        c.Add(DateChip(q));
+        c.Add(AttachmentChip(q));
         var unread = QueryEdit.Unread(q);
         var u = Chip(Loc.Get("MailChips_Unread"), unread, "ChipUnread", chevron: false);
         u.Click += (_, _) => ApplyChipQuery(QueryEdit.WithUnread(_query.Q, !unread));
-        c.Children.Add(u);
-        c.Children.Add(FolderChip(q));
-        if (_s.State.Mailboxes.Count > 1) c.Children.Add(MailboxChip(q));
+        c.Add(u);
+        c.Add(FolderChip(q));
+        if (_s.State.Mailboxes.Count > 1) c.Add(MailboxChip(q));
+        // The filters that are on come first, where they are seen without scrolling.
+        _chips!.Children.Clear();
+        foreach (var chip in c.OrderByDescending(x => AutomationProperties.GetItemStatus(x).Length > 0)) _chips.Children.Add(chip);
+        _chipScroll!.ChangeView(0, null, null, true);
     }
 
     /// <summary>A chip: a rounded button, accent-coloured while its filter is in the query.</summary>
@@ -471,7 +525,8 @@ public sealed partial class MailPage
     {
         if (_topPanel is null) return;
         _topPanel.Children.Clear();
-        if (!IsSearching || _top.Count == 0)
+        // Only above a list longer than a handful (web TOP_MIN_LIST): under it the same mail would stand twice.
+        if (!IsSearching || _top.Count == 0 || _threads is not { Loaded: true } || _threads.Complete && _threads.RowCount + _threads.HiddenCount <= TopMinList)
         {
             _topPanel.Visibility = Visibility.Collapsed;
             return;
@@ -480,7 +535,11 @@ public sealed partial class MailPage
         foreach (var t in _top) _topPanel.Children.Add(ResultRow(t, "TopResult"));
         _topPanel.Children.Add(SectionLabel(Loc.Get("MailSearch_AllResults"), new Thickness(16, 10, 12, 2)));
         _topPanel.Visibility = Visibility.Visible;
+        // What is up there is left out of the list below (as on the Mac).
+        _threads.Hide(_top.Select(t => t.Id));
     }
+
+    private const int TopMinList = 5;
 
     private static TextBlock SectionLabel(string text, Thickness margin) => new()
     {

@@ -35,6 +35,20 @@ public partial class MailActionTests
         App.Keys(VirtualKeyShort.RETURN);
     }
 
+    /// <summary>The filters are one line that scrolls sideways: focus brings a chip into view.</summary>
+    private static AutomationElement Chip(App app, string id)
+    {
+        var chip = app.Find(id);
+        // The arrows at the line's edges bring what doesn't fit into view.
+        foreach (var arrow in new[] { "ChipsOn", "ChipsBack" })
+            for (var i = 0; i < 4 && !chip.TryGetClickablePoint(out _); i++)
+            {
+                app.TryFind(arrow, seconds: 1)?.Click();
+                App.Wait(600);
+            }
+        return chip;
+    }
+
     [Theory]
     [InlineData("light", "en")]
     [InlineData("dark", "de")]
@@ -54,17 +68,17 @@ public partial class MailActionTests
         var chips = app.Find("SearchChips", seconds: 20);
         WaitUntil(() => Shown(app.TryFind("ChipFrom", seconds: 1)), 20, "the chips");
         App.Wait(2500);
-        MoveReal(app.Find("ChipDate").BoundingRectangle.Center());
+        MoveReal(Chip(app, "ChipDate").BoundingRectangle.Center());
         App.Wait(800);
         app.Shot($"{tag}-results");
 
         // Date chip: the menu, then "Past month" writes after: into the query.
-        app.Find("ChipDate").Click();
+        Chip(app, "ChipDate").Click();
         App.Wait(800);
         app.Shot($"{tag}-date-menu");
         App.Keys(VirtualKeyShort.ESCAPE);
         App.Wait(400);
-        app.Find("ChipAttachment").Click();
+        Chip(app, "ChipAttachment").Click();
         App.Wait(800);
         app.Shot($"{tag}-attachment-menu");
         App.Keys(VirtualKeyShort.DOWN);
@@ -75,13 +89,13 @@ public partial class MailActionTests
         app.Shot($"{tag}-attachment-on");
 
         // Unread toggles is:unread; From opens its box.
-        app.Find("ChipUnread").Click();
+        Chip(app, "ChipUnread").Click();
         App.Wait(1500);
         q = app.Find("SearchBox").FindFirstDescendant(c => c.ByControlType(ControlType.Edit))?.Patterns.Value.PatternOrDefault?.Value.ValueOrDefault ?? "";
         Assert.Contains("is:unread", q);
-        app.Find("ChipUnread").Click();
+        Chip(app, "ChipUnread").Click();
         App.Wait(1500);
-        app.Find("ChipFrom").Click();
+        Chip(app, "ChipFrom").Click();
         App.Wait(800);
         App.Type("acme");
         App.Wait(1200);

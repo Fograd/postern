@@ -10294,4 +10294,13 @@ Klicken für die Vorschau · Rechtsklick zum Speichern · in einen Ordner ziehen
   <data name="Ai_DescriptionScreening" xml:space="preserve">
     <value>Optional. Du bringst deinen eigenen Schlüssel mit. Dein Hub spricht mit dem KI-Dienst, und es wird nichts gesendet, solange du nicht auf „Zusammenfassen“, „Mit KI entwerfen“ oder „Mit KI prüfen“ klickst oder unten die Betrugsprüfung einschaltest.</value>
   </data>
+  <data name="MailNav_SidebarToggle" xml:space="preserve">
+    <value>Seitenleiste ein- oder ausblenden</value>
+  </data>
+  <data name="MailChips_Earlier" xml:space="preserve">
+    <value>Vorherige Filter</value>
+  </data>
+  <data name="MailChips_More" xml:space="preserve">
+    <value>Weitere Filter</value>
+  </data>
 </root>

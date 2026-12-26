@@ -97,6 +97,7 @@ public sealed partial class MailPage : UserControl
 
         InitActions();
         InitReading();
+        InitAdaptive();
         InitFolderNotify();
         InitList();
         InitColumns();
@@ -305,6 +306,7 @@ public sealed partial class MailPage : UserControl
             }
         }
 
+        foreach (var i in items) i.Compact = Rail;
         if (ReferenceEquals(NavList.ItemsSource, _nav) && _nav.Select(i => i.Key).SequenceEqual(items.Select(i => i.Key)))
         {
             // Same rows, new counts or names: update them where they are, so the list doesn't redraw
@@ -327,6 +329,9 @@ public sealed partial class MailPage : UserControl
             if (scroll is not null && offset > 0)
                 DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => scroll.ChangeView(null, offset, null, true));
         }
+        // The row on screen as it is now: the header's "N unread" reads its count.
+        if (_currentNav is { } shownNav && _nav.FirstOrDefault(i => i.Key == shownNav.Key) is { } rebuilt) _currentNav = rebuilt;
+        UpdateListSubtitle();
         UpdateConnectionBar();
         UpdateAccountLine();
         AccountAvatar.Address = _s.State.User is { } me ? new Address { Name = me.Name, Email = me.Email } : null;
@@ -399,6 +404,7 @@ public sealed partial class MailPage : UserControl
             _suppressNav = false;
             return;
         }
+        CloseSidebar();
         if (_searchText is not null)
         {
             _searchText = null;
@@ -564,6 +570,7 @@ public sealed partial class MailPage : UserControl
                     ThreadList.Focus(FocusState.Programmatic);
                 }
             }
+            RenderTop();
             UpdateEmpty();
             UpdatePaging();
             UpdateEmptyViewButton();
@@ -705,6 +712,7 @@ public sealed partial class MailPage : UserControl
         Reader.Visibility = Visibility.Collapsed;
         ReaderEmpty.Visibility = Visibility.Visible;
         ReaderEmptyText.Text = Loc.Get("MailRead_SelectPrompt");
+        _selectionShown = false;
         OnThreadClosed();
         UpdatePaneVisibility();
     }

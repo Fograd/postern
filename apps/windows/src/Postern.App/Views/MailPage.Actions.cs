@@ -981,6 +981,8 @@ public sealed partial class MailPage : ICommandContext
         if (focused is not null && !ShownNow(focused)) ThreadList.Focus(FocusState.Programmatic);
         foreach (var c in BulkBar.PrimaryCommands.OfType<AppBarButton>()) c.IsEnabled = n > 0;
         if (n > 1) ShowReaderSelection(n);
+        // The selection is gone (or down to one, which opens): "2 conversations selected" must not stay.
+        else if (_selectionShown) ShowReaderEmpty();
     }
 
     private static bool ShownNow(DependencyObject d)
@@ -999,7 +1001,11 @@ public sealed partial class MailPage : ICommandContext
         Reader.Visibility = Visibility.Collapsed;
         ReaderEmpty.Visibility = Visibility.Visible;
         ReaderEmptyText.Text = Loc.Format("MailBulk_ReaderSelected", n);
+        _selectionShown = true;
+        UpdatePaneVisibility();
     }
+
+    private bool _selectionShown;
 
     private AppBarButton Bar(string label, string glyph, Func<Task>? act, string auto, string? shortcut = null, FlyoutBase? flyout = null)
     {
@@ -1452,6 +1458,20 @@ public sealed partial class MailPage : ICommandContext
                 return;
             }
         }
+        if (vk == VirtualKey.Escape && _sidebarOpen)
+        {
+            CloseSidebar();
+            SidebarButton.Focus(FocusState.Programmatic);
+            e.Handled = true;
+            return;
+        }
+        // Back to the list where the conversation is shown in its place.
+        if (vk == VirtualKey.Left && alt && !ctrl && !shift && _paneMode == "off" && _shownThreadId is not null)
+        {
+            OnReaderBack(this, new RoutedEventArgs());
+            e.Handled = true;
+            return;
+        }
         if (vk == VirtualKey.Escape && !typing)
         {
             if (ThreadList.SelectedItems.Count > 1 || ThreadList.SelectionMode == ListViewSelectionMode.Multiple)
@@ -1612,12 +1632,6 @@ public sealed partial class MailPage : ICommandContext
             : anchorId == "ReaderBar" ? ReaderBar
             : ReaderBar.PrimaryCommands.OfType<AppBarButton>().FirstOrDefault(b => AutomationProperties.GetAutomationId(b) == anchorId && b.IsInOverflow == false) as FrameworkElement;
         f.ShowAt(anchor ?? (FrameworkElement)ThreadList);
-    }
-
-    private void ToggleSidebar()
-    {
-        var col = RootGrid.ColumnDefinitions[0];
-        col.Width = col.Width.Value > 0 ? new GridLength(0) : new GridLength(264);
     }
 
     private bool? _compact;

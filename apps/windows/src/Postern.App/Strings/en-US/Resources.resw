@@ -10523,4 +10523,13 @@ Click to preview · right-click to save · drag to a folder</value>
   <data name="Ai_DescriptionScreening" xml:space="preserve">
     <value>Optional. You bring your own key. Your Hub talks to the AI service, and nothing is sent unless you click “Summarize”, “Draft with AI” or “Check with AI”, or switch on the scam check below.</value>
   </data>
+  <data name="MailNav_SidebarToggle" xml:space="preserve">
+    <value>Show or hide the sidebar</value>
+  </data>
+  <data name="MailChips_Earlier" xml:space="preserve">
+    <value>Earlier filters</value>
+  </data>
+  <data name="MailChips_More" xml:space="preserve">
+    <value>More filters</value>
+  </data>
 </root>

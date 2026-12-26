@@ -97,8 +97,17 @@ public sealed partial class MailPage
         var wide = _ls.ListLayout == "columns" && HasColumns && _paneMode == "right";
         if (_columnsPane == wide) return;
         _columnsPane = wide;
-        RootGrid.ColumnDefinitions[1].Width = wide ? new GridLength(5, GridUnitType.Star) : new GridLength(380);
-        RootGrid.ColumnDefinitions[2].Width = wide ? new GridLength(4, GridUnitType.Star) : new GridLength(1, GridUnitType.Star);
+        SizeListColumn();
+    }
+
+    /// <summary>The list's width: the usual 380, or for the table five ninths of what the sidebar leaves,
+    /// as long as the reading pane keeps a width that can be read.</summary>
+    private void SizeListColumn()
+    {
+        var width = 380.0;
+        var room = RootGrid.ActualWidth - RootGrid.ColumnDefinitions[0].Width.Value;
+        if (_columnsPane == true && room > 0) width = Math.Max(280, Math.Min(room * 5 / 9, room - MinReader));
+        RootGrid.ColumnDefinitions[1].Width = new GridLength(width);
     }
 
     /// <summary>Rows or columns (the setting, the capability and the room), then the positions.</summary>
