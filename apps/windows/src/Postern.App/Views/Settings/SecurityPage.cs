@@ -160,7 +160,7 @@ public sealed class SecurityPage : SettingsPage
                 failed = e;
             }
         }
-        var btn = (_totpCard.Content as Border)?.Child is Grid g ? g.Children.OfType<Button>().FirstOrDefault() : null;
+        var btn = (_totpCard.Content as Border)?.Child is Panel g ? g.Children.OfType<Button>().FirstOrDefault() : null;
         if (btn is not null) await AccountKit.Busy(btn, Fetch);
         else await Fetch();
         _busyTotp = false;

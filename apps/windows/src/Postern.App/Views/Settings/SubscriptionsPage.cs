@@ -84,17 +84,10 @@ public sealed class SubscriptionsPage : SettingsPage
         _bulk.Children.Add(SettingsUi.Button(Loc.Get("Subs_Block"), () => Block(Picked()), ButtonKind.Danger, Glyphs.Block, "subs-bulk-block"));
         _bulk.Children.Add(SettingsUi.Button(Loc.Get("Subs_ClearSelection"), () => { _picked.Clear(); RenderList(); }, ButtonKind.Subtle, id: "subs-bulk-clear"));
 
-        var tools = new Grid { ColumnSpacing = 12 };
-        tools.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        tools.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        tools.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        tools.Children.Add(_all);
-        var searchRow = SettingsUi.HStack(8, searchIcon, _search);
-        Grid.SetColumn(searchRow, 1);
-        tools.Children.Add(searchRow);
+        var searchRow = SettingsUi.HStack(8, _all, searchIcon, _search);
         var filterScroll = new ScrollViewer { Content = _filterBar, HorizontalScrollMode = ScrollMode.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollMode = ScrollMode.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
-        Grid.SetColumn(filterScroll, 2);
-        tools.Children.Add(filterScroll);
+        // The filters go under the search when there is no room beside it.
+        var tools = new SettingsRow(null, searchRow, filterScroll, stack: false);
         section.Children.Add(SettingsUi.CardBorder(SettingsUi.VStack(10, tools, _bulk)));
         section.Children.Add(_status);
         AutomationProperties.SetName(_list, Loc.Get("Subs_Title"));
@@ -198,6 +191,7 @@ public sealed class SubscriptionsPage : SettingsPage
         };
 
         var title = SettingsUi.Strong(name);
+        title.VerticalAlignment = VerticalAlignment.Center;
         var head = SettingsUi.HStack(8, tick, title);
         if (SubscriptionModel.Unsubscribed(s)) head.Children.Add(SettingsUi.Badge(Loc.Get("Subs_Unsubscribed"), Tone.Success));
         if (SubscriptionModel.Blocked(s)) head.Children.Add(SettingsUi.Badge(Loc.Get("Subs_Blocked"), Tone.Danger));

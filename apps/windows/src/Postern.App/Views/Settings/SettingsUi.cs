@@ -149,16 +149,11 @@ public static class SettingsUi
             Visibility = string.IsNullOrEmpty(description) ? Visibility.Collapsed : Visibility.Visible,
             Margin = new Thickness(0, 6, 0, 0),
         };
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Top };
-        var head = new Grid { ColumnSpacing = 16 };
-        head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var texts = new StackPanel();
-        texts.Children.Add(t);
-        texts.Children.Add(d);
-        head.Children.Add(texts);
-        Grid.SetColumn(actions, 1);
-        head.Children.Add(actions);
+        // The description takes the full width, under the title and its buttons.
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
+        t.VerticalAlignment = VerticalAlignment.Center;
+        // The buttons go under the title when beside it they would squeeze it.
+        var head = VStack(0, new SettingsRow(null, t, actions, stack: false), d);
         var outer = new StackPanel { Spacing = 24, MaxWidth = MaxContentWidth, Padding = new Thickness(40, 28, 40, 0) };
         outer.Children.Add(head);
         outer.Children.Add(body);
@@ -192,42 +187,23 @@ public static class SettingsUi
     /// </summary>
     public static Border Card(object header, object? description = null, UIElement? control = null, string? glyph = null, string? id = null, bool stack = false, bool danger = false)
     {
-        var grid = new Grid { ColumnSpacing = 16, RowSpacing = 10, MinHeight = 44 };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        FontIcon? icon = null;
         if (glyph is not null)
         {
-            var icon = Icon(glyph, 20);
+            icon = Icon(glyph, 20);
             icon.VerticalAlignment = VerticalAlignment.Center;
             icon.Margin = new Thickness(2, 0, 4, 0);
             if (danger) icon.Foreground = Res("SystemFillColorCriticalBrush");
-            grid.Children.Add(icon);
         }
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 1 };
         texts.Children.Add(header is UIElement he ? he : new TextBlock { Text = header?.ToString() ?? "", Style = StyleRes("BodyTextBlockStyle"), TextWrapping = TextWrapping.Wrap, Foreground = danger ? Res("SystemFillColorCriticalBrush") : Res("TextFillColorPrimaryBrush") });
         if (description is UIElement de) texts.Children.Add(de);
         else if (description is string ds && ds.Length > 0) texts.Children.Add(Caption(ds));
-        Grid.SetColumn(texts, 1);
-        grid.Children.Add(texts);
-        if (control is not null)
-        {
-            if (stack)
-            {
-                Grid.SetRow((FrameworkElement)control, 1);
-                Grid.SetColumn((FrameworkElement)control, 1);
-                Grid.SetColumnSpan((FrameworkElement)control, 2);
-                if (control is FrameworkElement fe && fe.HorizontalAlignment == HorizontalAlignment.Stretch) fe.HorizontalAlignment = HorizontalAlignment.Stretch;
-            }
-            else
-            {
-                Grid.SetColumn((FrameworkElement)control, 2);
-                if (control is FrameworkElement fe) fe.VerticalAlignment = VerticalAlignment.Center;
-            }
-            grid.Children.Add(control);
-        }
+        // A field as header or description has a set width: at the left, not centred under the title.
+        foreach (var field in texts.Children.OfType<Control>())
+            if (!double.IsNaN(field.Width)) field.HorizontalAlignment = HorizontalAlignment.Left;
+        if (!stack && control is FrameworkElement fe) fe.VerticalAlignment = VerticalAlignment.Center;
+        var grid = new SettingsRow(icon, texts, (FrameworkElement?)control, stack);
         var b = CardBorder(grid);
         if (id is not null) AutomationProperties.SetAutomationId(b, id);
         if (header is string hs) AutomationProperties.SetName(b, hs);

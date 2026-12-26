@@ -60,7 +60,8 @@ public sealed class RuleActivityPage : SettingsPage
             };
             chips.Children.Add(tb);
         }
-        var tools = SettingsUi.HStack(16, _rule, chips);
+        // The rule over the outcomes: side by side, the last outcomes were cut off in a narrow window.
+        var tools = SettingsUi.VStack(8, _rule, new ScrollViewer { Content = chips, HorizontalScrollMode = ScrollMode.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollMode = ScrollMode.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled });
         tools.Margin = new Thickness(0, 0, 0, 8);
         section.Children.Add(tools);
 

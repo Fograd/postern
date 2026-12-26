@@ -275,7 +275,7 @@ public sealed class RulesPage : SettingsPage, ISettingsTarget
 
     // ───────────────────────────── server filters ──
 
-    private readonly StackPanel _serverFilters = new() { Spacing = 4 };
+    private readonly StackPanel _serverFilters = new() { Spacing = 4, Visibility = Visibility.Collapsed };
     private int _filtersGeneration;
 
     /// <summary>"This mailbox also has 4 server filters (Gmail)": the rules that run at the provider before Postern sees the mail.</summary>
@@ -297,6 +297,7 @@ public sealed class RulesPage : SettingsPage, ISettingsTarget
         }));
         if (mine != _filtersGeneration) return;
         _serverFilters.Children.Clear();
+        _serverFilters.Visibility = Visibility.Collapsed;
         foreach (var (m, list) in results)
         {
             if (list is null || (list.Source == "none" && !list.NeedsPermission)) continue;
@@ -304,7 +305,10 @@ public sealed class RulesPage : SettingsPage, ISettingsTarget
             _serverFilters.Children.Add(ServerFiltersCard(m, list));
         }
         if (_serverFilters.Children.Count > 0)
+        {
             _serverFilters.Children.Insert(0, Caption(Loc.Get("Rules_ServerFiltersNote")));
+            _serverFilters.Visibility = Visibility.Visible;
+        }
     }
 
     private static string SourceName(string source) => source switch

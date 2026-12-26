@@ -69,14 +69,10 @@ public sealed class SendersPage : SettingsPage
             }
         };
 
-        var tools = new Grid { ColumnSpacing = 12 };
-        tools.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        tools.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         var searchRow = SettingsUi.HStack(8, searchIcon, _search);
-        tools.Children.Add(searchRow);
         var filterScroll = new ScrollViewer { Content = _filterBar, HorizontalScrollMode = ScrollMode.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollMode = ScrollMode.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
-        Grid.SetColumn(filterScroll, 1);
-        tools.Children.Add(filterScroll);
+        // The filters go under the search when there is no room beside it.
+        var tools = new SettingsRow(null, searchRow, filterScroll, stack: false);
         section.Children.Add(SettingsUi.CardBorder(tools));
         section.Children.Add(_status);
         AutomationProperties.SetName(_list, Loc.Get("Senders_Title"));

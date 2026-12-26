@@ -571,11 +571,11 @@ public sealed partial class IdentitiesPage : SettingsPage
 
     private FrameworkElement AddForm(Mailbox mb)
     {
-        var email = new TextBox { PlaceholderText = "alias@example.com", Width = 240, IsSpellCheckEnabled = false };
+        var email = new TextBox { PlaceholderText = "alias@example.com", IsSpellCheckEnabled = false };
         email.InputScope = new Microsoft.UI.Xaml.Input.InputScope { Names = { new Microsoft.UI.Xaml.Input.InputScopeName(Microsoft.UI.Xaml.Input.InputScopeNameValue.EmailSmtpAddress) } };
         AutomationProperties.SetName(email, Loc.Get("Identities_Address"));
         AutomationProperties.SetAutomationId(email, "identities-new-email");
-        var name = new TextBox { PlaceholderText = Loc.Get("Identities_NameOptional"), Width = 200 };
+        var name = new TextBox { PlaceholderText = Loc.Get("Identities_NameOptional") };
         AutomationProperties.SetName(name, Loc.Get("Identities_Name"));
         AutomationProperties.SetAutomationId(name, "identities-new-name");
         var cancel = SettingsUi.Button(Loc.Get("Identities_Cancel"), StopAdding, ButtonKind.Subtle, id: "identities-new-cancel");
@@ -590,7 +590,16 @@ public sealed partial class IdentitiesPage : SettingsPage
         SettingsUi.OnEnter(email, Submit);
         SettingsUi.OnEnter(name, Submit);
         email.Loaded += (_, _) => email.Focus(FocusState.Programmatic);
-        var row = SettingsUi.HStack(8, email, name, cancel, add);
+        // Two fields over the buttons: all four in one line don't fit a narrow window.
+        var fields = new Grid { ColumnSpacing = 8 };
+        fields.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        fields.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        Grid.SetColumn(name, 1);
+        fields.Children.Add(email);
+        fields.Children.Add(name);
+        var buttons = SettingsUi.HStack(8, cancel, add);
+        buttons.HorizontalAlignment = HorizontalAlignment.Right;
+        var row = SettingsUi.VStack(8, fields, buttons);
         var card = SettingsUi.CardBorder(row);
         AutomationProperties.SetAutomationId(card, "identities-new-form-" + mb.Id);
         AutomationProperties.SetName(card, Loc.Get("Identities_AddAddress"));

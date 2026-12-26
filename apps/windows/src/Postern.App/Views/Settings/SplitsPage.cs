@@ -39,7 +39,7 @@ public sealed class SplitsPage : SettingsPage
 
         _newName = new TextBox { PlaceholderText = Loc.Get("Splits_TabName"), MaxLength = 40, Width = 180 };
         SettingsUi.WithId(_newName, "splits-new-name", Loc.Get("Splits_TabName"));
-        _newQuery = new TextBox { PlaceholderText = "from:@client.com", FontFamily = new FontFamily("Cascadia Mono, Consolas"), IsSpellCheckEnabled = false, MinWidth = 240 };
+        _newQuery = new TextBox { PlaceholderText = "from:@client.com", FontFamily = new FontFamily("Cascadia Mono, Consolas"), IsSpellCheckEnabled = false, MinWidth = 120 };
         SettingsUi.WithId(_newQuery, "splits-new-query", Loc.Get("Splits_QueryHelp"));
         _add = SettingsUi.Button(Loc.Get("Splits_AddTab"), () => _ = AddAsync(), glyph: Glyphs.Add, id: "splits-add");
         _newName.TextChanged += (_, _) => SyncAdd();
@@ -66,7 +66,7 @@ public sealed class SplitsPage : SettingsPage
     private void SyncMaster()
     {
         SettingsUi.SetQuietly(_master, Ctx.ABool("splitInbox"));
-        if (_masterCard.Child is Grid g && g.Children.OfType<StackPanel>().FirstOrDefault() is { } texts && texts.Children.Count > 1 && texts.Children[1] is TextBlock d)
+        if (_masterCard.Child is Panel g && g.Children.OfType<StackPanel>().FirstOrDefault() is { } texts && texts.Children.Count > 1 && texts.Children[1] is TextBlock d)
             d.Text = MasterDescription();
     }
 

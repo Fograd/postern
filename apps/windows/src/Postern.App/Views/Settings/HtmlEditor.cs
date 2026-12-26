@@ -69,6 +69,7 @@ public sealed class HtmlEditor : UserControl
             ToolTipService.SetToolTip(draw, Loc.Get("HtmlEditor_DrawSignatureTip"));
             _removePicture = SettingsUi.Button(Loc.Get("HtmlEditor_RemovePicture"), () => Exec("removePic()"), ButtonKind.Subtle, Glyphs.Delete, id is null ? null : id + "-remove-picture");
             _removePicture.Visibility = Visibility.Collapsed;
+            ToolTipService.SetToolTip(_removePicture, Loc.Get("HtmlEditor_RemovePicture"));
             _pictureButtons.Add(add);
             _pictureButtons.Add(draw);
             bar.Children.Add(add);
@@ -85,6 +86,8 @@ public sealed class HtmlEditor : UserControl
             Child = _web,
         };
         Content = SettingsUi.VStack(4, bar, frame);
+        _bar = bar;
+        SizeChanged += (_, _) => FitBar();
         Loaded += async (_, _) => await InitAsync();
         ActualThemeChanged += (_, _) =>
         {
@@ -117,6 +120,18 @@ public sealed class HtmlEditor : UserControl
     // ───────────────────────────── pictures ──
 
     private bool _uploading;
+    private StackPanel? _bar;
+
+    /// <summary>A tool bar too narrow for the words (a narrow window) keeps the icons; the words are their tooltips.</summary>
+    private void FitBar()
+    {
+        if (_bar is null || ActualWidth <= 0) return;
+        var labels = _bar.Children.OfType<Button>().Select(b => (b.Content as StackPanel)?.Children.OfType<TextBlock>().FirstOrDefault()).OfType<TextBlock>().ToList();
+        foreach (var l in labels) l.Visibility = Visibility.Visible;
+        _bar.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        if (_bar.DesiredSize.Width <= ActualWidth) return;
+        foreach (var l in labels) l.Visibility = Visibility.Collapsed;
+    }
 
     private void SetUploading(bool on)
     {
@@ -257,7 +272,7 @@ public sealed class HtmlEditor : UserControl
                 else if (msg == "files") _ctx.Toast(_pictures ? Loc.Get("HtmlEditor_OnlyPictures") : FilesRefused, error: _pictures);
                 else if (msg == "tooLarge") _ctx.Toast(Loc.Get("SignaturePicture_FileTooLarge"), error: true);
                 else if (msg == "ready") _ready = true;
-                else if (msg == "picSel:1" || msg == "picSel:0") { if (_removePicture is not null) _removePicture.Visibility = msg == "picSel:1" ? Visibility.Visible : Visibility.Collapsed; }
+                else if (msg == "picSel:1" || msg == "picSel:0") { if (_removePicture is not null) _removePicture.Visibility = msg == "picSel:1" ? Visibility.Visible : Visibility.Collapsed; FitBar(); }
                 else if (msg.StartsWith("file:", StringComparison.Ordinal)) OnFile(msg[5..]);
             };
             var dark = ActualTheme == ElementTheme.Dark;

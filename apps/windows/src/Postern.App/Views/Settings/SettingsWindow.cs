@@ -85,11 +85,14 @@ public sealed class SettingsWindow : Window
         {
             // no icon in a bare build
         }
-        AppWindow.Resize(new SizeInt32(1180, 820));
+        // Window sizes are in pixels: unscaled, at 150 % the window opens and shrinks a third too small.
+        var dpi = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
+        var scale = dpi > 0 ? dpi / 96.0 : 1;
+        AppWindow.Resize(new SizeInt32((int)(1180 * scale), (int)(820 * scale)));
         if (AppWindow.Presenter is OverlappedPresenter p)
         {
-            p.PreferredMinimumWidth = 720;
-            p.PreferredMinimumHeight = 520;
+            p.PreferredMinimumWidth = (int)(720 * scale);
+            p.PreferredMinimumHeight = (int)(520 * scale);
         }
 
         // Title bar: icon and "Settings", like the Windows Settings app.
@@ -129,7 +132,8 @@ public sealed class SettingsWindow : Window
 
         _nav = new NavigationView
         {
-            PaneDisplayMode = NavigationViewPaneDisplayMode.Left,
+            // Auto: a narrow window keeps only the icons, so the page keeps its room.
+            PaneDisplayMode = NavigationViewPaneDisplayMode.Auto,
             IsSettingsVisible = false,
             IsBackButtonVisible = NavigationViewBackButtonVisible.Visible,
             IsBackEnabled = false,
@@ -148,6 +152,9 @@ public sealed class SettingsWindow : Window
             if (e.SelectedItemContainer?.Tag is string id) _ = ShowSectionAsync(id);
         };
         _nav.BackRequested += (_, _) => { _ = PopAsync(); };
+        _nav.PaneOpening += (_, _) => ShowFooter(true);
+        _nav.PaneClosing += (_, _) => ShowFooter(false);
+        _nav.DisplayModeChanged += (_, _) => ShowFooter(_nav.IsPaneOpen);
 
         var contentGrid = new Grid();
         contentGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -174,7 +181,11 @@ public sealed class SettingsWindow : Window
         AutomationProperties.SetAutomationId(_toast, "settings-toast");
         Grid.SetRow(_toast, 1);
         root.Children.Add(_toast);
-        root.KeyboardAccelerators.Add(Accel(VirtualKey.F, VirtualKeyModifiers.Control, () => _search.Focus(FocusState.Keyboard)));
+        root.KeyboardAccelerators.Add(Accel(VirtualKey.F, VirtualKeyModifiers.Control, () =>
+        {
+            _nav.IsPaneOpen = true;
+            DispatcherQueue.TryEnqueue(() => _search.Focus(FocusState.Keyboard));
+        }));
         root.KeyboardAccelerators.Add(Accel(VirtualKey.W, VirtualKeyModifiers.Control, Close));
         root.KeyboardAccelerators.Add(Accel(VirtualKey.Left, VirtualKeyModifiers.Menu, () => _ = PopAsync()));
         Content = root;
@@ -201,6 +212,9 @@ public sealed class SettingsWindow : Window
         };
         _ = LoadAsync();
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(nint hwnd);
 
     private static KeyboardAccelerator Accel(VirtualKey key, VirtualKeyModifiers mods, Action a)
     {
@@ -244,6 +258,13 @@ public sealed class SettingsWindow : Window
             _nav.MenuItems.Add(item);
         }
         _nav.PaneFooter = _ctx.IsEngine ? HubIndicator() : null;
+        ShowFooter(_nav.IsPaneOpen);
+    }
+
+    /// <summary>The Hub line needs the open pane: beside the icons alone it would be cut off.</summary>
+    private void ShowFooter(bool open)
+    {
+        if (_nav.PaneFooter is UIElement f) f.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>This device gets mail itself: whether its Hub is reachable (web: HubIndicator).</summary>
@@ -299,7 +320,9 @@ public sealed class SettingsWindow : Window
 
     private void OnConnectionChanged()
     {
-        if (_ctx.IsEngine) _nav.PaneFooter = HubIndicator();
+        if (!_ctx.IsEngine) return;
+        _nav.PaneFooter = HubIndicator();
+        ShowFooter(_nav.IsPaneOpen);
     }
 
     /// <summary>Shows a section (id or alias; "devices/pair" and "mailboxes/add" open their dialog too).</summary>

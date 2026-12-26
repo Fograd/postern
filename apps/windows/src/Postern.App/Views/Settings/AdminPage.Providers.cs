@@ -88,9 +88,9 @@ public sealed partial class AdminPage
             SettingsUi.VStack(0, SettingsUi.Text(Loc.Get("Admin_GoogleStepClient")), redirectBox),
             SettingsUi.Text(Loc.Get("Admin_GoogleStepPaste")));
 
-        var id = new TextBox { Text = _gId, PlaceholderText = Loc.Get("Admin_ClientId"), IsEnabled = !env, IsSpellCheckEnabled = false, MinWidth = 260 };
+        var id = new TextBox { Text = _gId, PlaceholderText = Loc.Get("Admin_ClientId"), IsEnabled = !env, IsSpellCheckEnabled = false, MinWidth = 120 };
         SettingsUi.WithId(id, "admin-google-client-id", Loc.Get("Admin_GoogleClientIdName"));
-        var secret = new PasswordBox { Password = _gSecret, PlaceholderText = RuleModel.Bool(g, "hasSecret", false) ? "••••••••" : Loc.Get("Admin_ClientSecret"), IsEnabled = !env, MinWidth = 220 };
+        var secret = new PasswordBox { Password = _gSecret, PlaceholderText = RuleModel.Bool(g, "hasSecret", false) ? "••••••••" : Loc.Get("Admin_ClientSecret"), IsEnabled = !env, MinWidth = 120 };
         SettingsUi.WithId(secret, "admin-google-client-secret", Loc.Get("Admin_GoogleClientSecretName"));
         Button save = null!;
         void Sync() => save.IsEnabled = _gId.Trim().Length > 0 && !env && _providerBusy != "google";
@@ -119,7 +119,7 @@ public sealed partial class AdminPage
             SettingsUi.Text(Loc.Get("Admin_MsStepPublic")),
             SettingsUi.Text(Loc.Get("Admin_MsStepPermissions")));
 
-        var id = new TextBox { Text = _msId, PlaceholderText = Loc.Get("Admin_MsClientIdPlaceholder"), IsEnabled = !env, IsSpellCheckEnabled = false, MinWidth = 260 };
+        var id = new TextBox { Text = _msId, PlaceholderText = Loc.Get("Admin_MsClientIdPlaceholder"), IsEnabled = !env, IsSpellCheckEnabled = false, MinWidth = 120 };
         SettingsUi.WithId(id, "admin-microsoft-client-id", Loc.Get("Admin_MsClientIdName"));
         var tenant = new TextBox { Text = _msTenant, PlaceholderText = "common", IsEnabled = !env, IsSpellCheckEnabled = false, Width = 160 };
         SettingsUi.WithId(tenant, "admin-microsoft-tenant", Loc.Get("Admin_Tenant"));

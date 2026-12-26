@@ -49,8 +49,18 @@ public sealed class ImportExportPage : SettingsPage
         AutomationProperties.SetAutomationId(_importResult, "import-result");
         AutomationProperties.SetAutomationId(_exportResult, "export-result");
         AutomationProperties.SetLiveSetting(_importStatus, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
+        CollapseWhenEmpty(_importStatus);
+        CollapseWhenEmpty(_exportStatus);
         Build();
         Unloaded += (_, _) => _exportCts?.Cancel();
+    }
+
+    /// <summary>An empty status line would still take its place (and its gap) in the card.</summary>
+    private static void CollapseWhenEmpty(TextBlock t)
+    {
+        void Sync() => t.Visibility = t.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        t.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) => Sync());
+        Sync();
     }
 
     private void Build()
@@ -72,16 +82,15 @@ public sealed class ImportExportPage : SettingsPage
         _filesText.Text = Loc.Get("ImportExport_NoFiles");
         AutomationProperties.SetAutomationId(_filesText, "import-files");
         import.Children.Add(SettingsUi.Card(Loc.Get("ImportExport_Files"), _filesText, choose, "\uE8A5", "import-files-card"));
-        var progress = new StackPanel { Spacing = 6, Children = { _importBar, _importStatus } };
         var actions = SettingsUi.HStack(8, _importButton, _cancelButton);
-        import.Children.Add(SettingsUi.CardBorder(new StackPanel { Spacing = 10, Children = { actions, progress } }));
+        import.Children.Add(SettingsUi.CardBorder(new StackPanel { Spacing = 10, VerticalAlignment = VerticalAlignment.Center, Children = { actions, _importBar, _importStatus } }));
         import.Children.Add(_importResult);
 
         // ── Export
         var export = SettingsUi.Section(_page.Body, Loc.Get("ImportExport_ExportTitle"), Loc.Get("ImportExport_ExportDescription"), id: "export-section");
         export.Children.Add(SettingsUi.Card(Loc.Get("ImportExport_FromFolder"), null,
             FolderPicker(mailboxes, id => { _exportFolder = id; Update(); }, "export"), "\uE8B7", "export-folder-card"));
-        export.Children.Add(SettingsUi.CardBorder(new StackPanel { Spacing = 10, Children = { _exportButton, _exportBar, _exportStatus } }));
+        export.Children.Add(SettingsUi.CardBorder(new StackPanel { Spacing = 10, VerticalAlignment = VerticalAlignment.Center, Children = { _exportButton, _exportBar, _exportStatus } }));
         export.Children.Add(_exportResult);
         Update();
     }

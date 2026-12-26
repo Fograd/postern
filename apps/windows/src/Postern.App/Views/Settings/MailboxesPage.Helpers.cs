@@ -170,6 +170,8 @@ internal static class SettingsKit
     public static StackPanel Field(string label, UIElement control, TextBlock? hint = null)
     {
         var l = SettingsUi.Text(label, "BodyStrongTextBlockStyle");
+        // A field with a set width stays under its label instead of floating in the middle.
+        if (control is Control c && !double.IsNaN(c.Width)) c.HorizontalAlignment = HorizontalAlignment.Left;
         return SettingsUi.VStack(6, l, control, hint);
     }
 

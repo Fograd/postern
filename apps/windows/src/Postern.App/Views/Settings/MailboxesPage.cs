@@ -331,14 +331,44 @@ public sealed partial class MailboxesPage : SettingsPage, ISettingsTarget
         var resync = SettingsUi.Button(Loc.Get("Mailboxes_DownloadAgain"), () => _ = ResyncAsync(id), ButtonKind.Subtle, Glyphs.Refresh, "mailboxes-resync-" + id);
         var signIn = SettingsUi.Button(Loc.Get("Mailboxes_UpdateSignIn"), () => _ = ReconnectAsync(id), ButtonKind.Subtle, Glyphs.Key, "mailboxes-update-signin-" + id);
         var remove = SettingsUi.Button(Loc.Get("Mailboxes_Remove"), () => _ = RemoveAsync(id), ButtonKind.Standard, Glyphs.Delete, "mailboxes-remove-" + id);
-        Button? more = count > 1
-            ? SettingsUi.MoreButton(Loc.Format("Mailboxes_MoreActions", mb.Email), "mailboxes-more-" + id,
-                new SettingsUi.MenuItem(Loc.Get("Mailboxes_MoveUp"), () => _ = MoveAsync(id, -1), Glyphs.ChevronUp, Enabled: index > 0, Id: "mailboxes-move-up-" + id),
-                new SettingsUi.MenuItem(Loc.Get("Mailboxes_MoveDown"), () => _ = MoveAsync(id, 1), Glyphs.ChevronDown, Enabled: index < count - 1, Id: "mailboxes-move-down-" + id))
-            : null;
+        SettingsUi.MenuItem?[] moves = count > 1
+            ?
+            [
+                new(Loc.Get("Mailboxes_MoveUp"), () => _ = MoveAsync(id, -1), Glyphs.ChevronUp, Enabled: index > 0, Id: "mailboxes-move-up-" + id),
+                new(Loc.Get("Mailboxes_MoveDown"), () => _ = MoveAsync(id, 1), Glyphs.ChevronDown, Enabled: index < count - 1, Id: "mailboxes-move-down-" + id),
+            ]
+            : [];
+        // What doesn't fit the line moves into "…" (a narrow window, German words); Remove stays.
+        (Button Button, SettingsUi.MenuItem Item)[] spill =
+        [
+            (resync, new(Loc.Get("Mailboxes_DownloadAgain"), () => _ = ResyncAsync(id), Glyphs.Refresh)),
+            (pause, new(paused ? Loc.Get("Mailboxes_Resume") : Loc.Get("Mailboxes_Pause"), () => _ = TogglePauseAsync(id), paused ? Glyphs.Play : Glyphs.Pause)),
+            (signIn, new(Loc.Get("Mailboxes_UpdateSignIn"), () => _ = ReconnectAsync(id), Glyphs.Key)),
+        ];
+        var more = SettingsUi.MoreButton(Loc.Format("Mailboxes_MoreActions", mb.Email), "mailboxes-more-" + id, [.. spill.Select(x => x.Item), .. moves]);
+        var menu = ((MenuFlyout)more.Flyout).Items;
         var row = SettingsKit.RightRow(4, pause, resync, signIn, remove, more);
         var b = SettingsUi.CardBorder(row, new Thickness(12, 8, 12, 8));
         b.MinHeight = 0;
+        b.SizeChanged += (_, e) =>
+        {
+            var room = e.NewSize.Width - b.Padding.Left - b.Padding.Right - 2;
+            for (var i = 0; i < spill.Length; i++) Show(i, false);
+            more.Visibility = Visibility.Visible;
+            for (var i = 0; i < spill.Length; i++)
+            {
+                row.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+                if (row.DesiredSize.Width <= room) break;
+                Show(i, true);
+            }
+            var menuNeeded = moves.Length > 0 || spill.Any(x => x.Button.Visibility == Visibility.Collapsed);
+            more.Visibility = menuNeeded ? Visibility.Visible : Visibility.Collapsed;
+        };
+        void Show(int i, bool inMenu)
+        {
+            spill[i].Button.Visibility = inMenu ? Visibility.Collapsed : Visibility.Visible;
+            menu[i].Visibility = inMenu ? Visibility.Visible : Visibility.Collapsed;
+        }
         AutomationProperties.SetAutomationId(b, "mailboxes-actions-" + id);
         return b;
     }
