@@ -243,6 +243,9 @@ func (d *Discoverer) Discover(ctx context.Context, email string) (provider.Disco
 	if d.opts.AllowPrivate && isDevDomain(addr.domain) {
 		return finalize(devResult(), addr), nil
 	}
+	if label := noAccess[addr.domain]; label != "" {
+		return provider.DiscoverResult{}, &UnsupportedError{Label: label}
+	}
 	if r, ok := builtinFor(addr.domain); ok {
 		return finalize(r, addr), nil
 	}
@@ -334,6 +337,9 @@ func (d *Discoverer) lookup(parent context.Context, domain string) (provider.Dis
 	// MX first: it is fast and recognizes hosted custom domains without
 	// sending anything to third-party web servers.
 	mxHosts := d.lookupMX(ctx, domain)
+	if label := unsupportedMX(mxHosts); label != "" {
+		return provider.DiscoverResult{}, 0, &UnsupportedError{Label: label}
+	}
 	if r, ok := mxProvider(mxHosts); ok {
 		return r, d.opts.CacheTTL, nil
 	}
@@ -374,7 +380,7 @@ func (d *Discoverer) lookup(parent context.Context, domain string) (provider.Dis
 
 	for _, o := range []outcome{ispdbDom, autoconf, ispdbMX, srvOutcome} {
 		if o.ok {
-			return o.res, d.opts.CacheTTL, nil
+			return applyKnown(o.res), d.opts.CacheTTL, nil
 		}
 	}
 	if err := parent.Err(); err != nil {
@@ -383,7 +389,7 @@ func (d *Discoverer) lookup(parent context.Context, domain string) (provider.Dis
 	}
 	if mxDomain != "" {
 		if r, ok := d.mxGuess(ctx, domain, mxDomain); ok {
-			return r, guessTTL(d.opts.CacheTTL), nil
+			return applyKnown(r), guessTTL(d.opts.CacheTTL), nil
 		}
 	}
 	return d.guess(ctx, domain), guessTTL(d.opts.CacheTTL), nil

@@ -5666,6 +5666,24 @@ Click to preview · right-click to save · drag to a folder</value>
   <data name="Provider_FieldGoogle" xml:space="preserve">
     <value>Your Google address</value>
   </data>
+  <data name="AddMailbox_Guide" xml:space="preserve">
+    <value>Step-by-step guide</value>
+  </data>
+  <data name="Provider_FastmailExamples" xml:space="preserve">
+    <value>Fastmail, your own domain</value>
+  </data>
+  <data name="Provider_FieldFastmail" xml:space="preserve">
+    <value>Your Fastmail address</value>
+  </data>
+  <data name="Provider_FieldGmx" xml:space="preserve">
+    <value>Your GMX address</value>
+  </data>
+  <data name="Provider_FieldWebDe" xml:space="preserve">
+    <value>Your WEB.DE address</value>
+  </data>
+  <data name="Provider_FieldYahoo" xml:space="preserve">
+    <value>Your Yahoo address</value>
+  </data>
   <data name="Provider_FieldICloud" xml:space="preserve">
     <value>Your iCloud address</value>
   </data>
@@ -5682,7 +5700,7 @@ Click to preview · right-click to save · drag to a folder</value>
     <value>Other</value>
   </data>
   <data name="Provider_OtherExamples" xml:space="preserve">
-    <value>Fastmail, Yahoo, any IMAP</value>
+    <value>T-Online, IONOS, any IMAP</value>
   </data>
   <data name="Reaction_Hint" xml:space="preserve">
     <value>Gmail shows this as a reaction; other apps show a short email.</value>

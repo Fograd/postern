@@ -39,7 +39,7 @@ Hilfe von Yahoo: <https://help.yahoo.com/kb/SLN15241.html>. Hilfe von AOL: <http
 
 ## 2. Postfach hinzufügen
 
-1. **Einstellungen → Postfächer → Postfach hinzufügen**, wähle **Andere**, gib deine Adresse ein und klicke auf **Weiter**.
+1. **Einstellungen → Postfächer → Postfach hinzufügen**, wähle **Yahoo** (für AOL: **Andere**), gib deine Adresse ein und klicke auf **Weiter**.
 2. Der Dialog springt direkt zum Passwortformular, mit dem Hinweis „Yahoo Mail braucht ein App-Passwort: Öffne in deinem Yahoo-Konto die Kontosicherheit und generiere ein App-Passwort." (AOL: dasselbe mit „AOL"). **App-Passwort erstellen** öffnet die Seite aus Schritt 1.
 3. Füge das App-Passwort bei **App-Passwort** ein, fülle optional **Dein Name auf ausgehenden E-Mails** aus und klicke auf **Verbinden**.
 

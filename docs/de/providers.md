@@ -17,10 +17,11 @@ Ein Postfach ist ein E-Mail-Konto, aus dem Postern liest und von dem aus es send
 | iCloud Mail (`@icloud.com`, `@me.com`, `@mac.com`, iCloud+-Domains) | App-spezifisches Passwort | | [iCloud](providers/icloud.md) |
 | Yahoo Mail und AOL | App-Passwort | | [Yahoo und AOL](providers/yahoo.md) |
 | Fastmail | API-Token (JMAP) | App-Passwort über IMAP | [Fastmail](providers/fastmail.md) |
-| GMX, WEB.DE, Posteo, mailbox.org, Zoho, Proton (Bridge), dein Hoster, dein eigener Server | Passwort oder App-Passwort über IMAP und SMTP | | [Beliebiger IMAP-Server](providers/imap.md) |
+| WEB.DE und GMX | Dein Passwort, mit Zwei-Faktor-Authentifizierung ein App-Passwort; der IMAP-Zugriff muss zuerst eingeschaltet werden | | [WEB.DE und GMX](providers/webde-gmx.md) |
+| T-Online, IONOS, STRATO, freenet, Vodafone, mail.com, Posteo, mailbox.org, Zoho, Proton (Bridge), dein Hoster, dein eigener Server | Passwort oder App-Passwort über IMAP und SMTP | | [Beliebiger IMAP-Server](providers/imap.md) |
 | Andere JMAP-Server | API-Token | | [JMAP](providers/jmap.md) |
 
-Postern unterstützt weder POP3 noch Exchange Web Services (EWS).
+Postern unterstützt weder POP3 noch Exchange Web Services (EWS). Tuta und HEY lassen keine anderen Mail-Apps zu, ihre Postfächer kannst du deshalb nicht hinzufügen.
 
 ## Postfach hinzufügen
 
@@ -35,7 +36,7 @@ In der iOS- und der Android-App öffnest du **Einstellungen → Postfächer → 
 
 Der Dialog stellt dir dann ein paar Fragen:
 
-1. **Wo liegt deine E-Mail?** Wähle **Google** (Gmail, Google Workspace), **Microsoft** (Outlook, Microsoft 365), **iCloud** (iCloud Mail, me.com) oder **Andere** (Fastmail, Yahoo, beliebiges IMAP).
+1. **Wo liegt deine E-Mail?** Wähle **Google** (Gmail, Google Workspace), **Microsoft** (Outlook, Microsoft 365), **iCloud** (iCloud Mail, me.com), **WEB.DE**, **GMX**, **Yahoo**, **Fastmail** oder **Andere** (T-Online, IONOS, beliebiges IMAP).
 2. **Deine E-Mail-Adresse.** Tippe die vollständige Adresse ein und klicke auf **Weiter** (bei Google und Microsoft heißt die Schaltfläche **Mit Google anmelden** oder **Mit Microsoft anmelden**).
 3. **So meldest du dich an.** Der Hub schlägt deine Adresse nach (siehe [automatische Erkennung](#automatische-erkennung)) und bietet die Wege an, die für diesen Anbieter *und* diesen Hub funktionieren. Der beste steht oben und ist mit **Empfohlen** markiert. Gibt es nur einen möglichen Weg, springt der Dialog direkt dorthin.
 4. **Anmelden.** Je nach gewähltem Weg: die Anmeldeseite von Google oder Microsoft, ein Code, den du auf der Seite von Microsoft eingibst, oder ein Passwortformular.

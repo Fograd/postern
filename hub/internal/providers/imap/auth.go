@@ -66,9 +66,21 @@ func (a *Adapter) authenticate(c *imapclient.Client) error {
 		return &provider.AuthError{Err: errors.New("imap: no credentials configured")}
 	}
 	if err == nil {
+		a.identify(c)
 		return nil
 	}
 	return mapAuthError(err)
+}
+
+// identify names the app to NetEase's servers (163.com, 126.com, yeah.net),
+// which refuse to open folders ("Unsafe Login") for apps that don't. Other
+// servers aren't told anything.
+func (a *Adapter) identify(c *imapclient.Client) {
+	h := strings.ToLower(a.cfg.IMAP.Host)
+	if !strings.HasSuffix(h, ".163.com") && !strings.HasSuffix(h, ".126.com") && !strings.HasSuffix(h, ".yeah.net") {
+		return
+	}
+	_, _ = c.ID(&goimap.IDData{Name: "Postern", Vendor: "Postern", Version: "1.0"}).Wait()
 }
 
 // Gmail can report its per-account connection limit as an ALERT instead of LIMIT.

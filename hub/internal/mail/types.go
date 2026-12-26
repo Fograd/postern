@@ -73,6 +73,7 @@ type DiscoverResult struct {
 	SMTP           *ServerConfig `json:"smtp,omitempty"`
 	JMAPSessionURL string        `json:"jmapSessionUrl,omitempty"`
 	AppPasswordURL string        `json:"appPasswordUrl,omitempty"`
+	GuideURL       string        `json:"guideUrl,omitempty"`
 	UsernameHint   string        `json:"usernameHint,omitempty"`
 	Help           string        `json:"help,omitempty"`
 }

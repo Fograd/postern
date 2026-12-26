@@ -72,6 +72,7 @@ var (
 		Source: "builtin",
 	}
 	resultICloudCustom = provider.DiscoverResult{
+		GuideURL:       guideICloud,
 		Kind:           provider.KindIMAP,
 		Label:          "iCloud",
 		AuthMethods:    authPassword,
@@ -125,7 +126,6 @@ var (
 		IMAP:         sc("imap.gmx.net", 993, provider.SecurityTLS),
 		SMTP:         sc("mail.gmx.net", 587, provider.SecurityStartTLS),
 		UsernameHint: phEmail,
-		Help:         "Enable POP3/IMAP access in the GMX web settings (E-Mail → POP3/IMAP) first.",
 		Source:       "builtin",
 	}
 	resultGMXIntl = provider.DiscoverResult{
@@ -135,7 +135,6 @@ var (
 		IMAP:         sc("imap.gmx.com", 993, provider.SecurityTLS),
 		SMTP:         sc("mail.gmx.com", 587, provider.SecurityStartTLS),
 		UsernameHint: phEmail,
-		Help:         "Enable POP3/IMAP access in the GMX web settings first.",
 		Source:       "builtin",
 	}
 	resultWebDE = provider.DiscoverResult{
@@ -145,7 +144,6 @@ var (
 		IMAP:         sc("imap.web.de", 993, provider.SecurityTLS),
 		SMTP:         sc("smtp.web.de", 587, provider.SecurityStartTLS),
 		UsernameHint: phEmail,
-		Help:         "Enable POP3/IMAP access in the WEB.DE web settings first.",
 		Source:       "builtin",
 	}
 	resultPosteo = provider.DiscoverResult{
@@ -272,12 +270,9 @@ var builtinPrefix = []struct {
 	{"live", fixed(resultOutlook)},
 	{"windowslive", fixed(resultOutlook)},
 	{"yahoo", func(domain string) (provider.DiscoverResult, bool) {
-		if domain == "yahoo.co.jp" { // Yahoo! JAPAN is a separate service (ISPDB knows it)
-			return provider.DiscoverResult{}, false
-		}
-		return resultYahoo, true
+		return applyKnown(resultYahoo), true // yahoo.co.jp, a separate service, is an exact entry
 	}},
-	{"gmx", fixed(resultGMX)}, // gmx.de, gmx.net, gmx.at, gmx.ch (international ones are exact entries)
+	{"gmx", func(string) (provider.DiscoverResult, bool) { return resultGMX, true }}, // gmx.de, gmx.net, gmx.at, gmx.ch (international ones are exact entries)
 	{"zoho", zohoByDomain},
 	{"zohomail", zohoByDomain},
 }
@@ -360,6 +355,9 @@ func mxProvider(hosts []string) (provider.DiscoverResult, bool) {
 		case h == "mail.protonmail.ch" || h == "mailsec.protonmail.ch" || strings.HasSuffix(h, ".protonmail.ch"):
 			r := resultProton
 			r.Source = "mx"
+			return r, true
+		}
+		if r, ok := hosterByMX(h); ok {
 			return r, true
 		}
 	}

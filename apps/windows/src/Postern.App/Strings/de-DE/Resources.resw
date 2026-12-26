@@ -5563,6 +5563,24 @@ Klicken für die Vorschau · Rechtsklick zum Speichern · in einen Ordner ziehen
   <data name="Provider_FieldGoogle" xml:space="preserve">
     <value>Deine Google-Adresse</value>
   </data>
+  <data name="AddMailbox_Guide" xml:space="preserve">
+    <value>Schritt-für-Schritt-Anleitung</value>
+  </data>
+  <data name="Provider_FastmailExamples" xml:space="preserve">
+    <value>Fastmail, eigene Domain</value>
+  </data>
+  <data name="Provider_FieldFastmail" xml:space="preserve">
+    <value>Deine Fastmail-Adresse</value>
+  </data>
+  <data name="Provider_FieldGmx" xml:space="preserve">
+    <value>Deine GMX-Adresse</value>
+  </data>
+  <data name="Provider_FieldWebDe" xml:space="preserve">
+    <value>Deine WEB.DE-Adresse</value>
+  </data>
+  <data name="Provider_FieldYahoo" xml:space="preserve">
+    <value>Deine Yahoo-Adresse</value>
+  </data>
   <data name="Provider_FieldICloud" xml:space="preserve">
     <value>Deine iCloud-Adresse</value>
   </data>
@@ -5579,7 +5597,7 @@ Klicken für die Vorschau · Rechtsklick zum Speichern · in einen Ordner ziehen
     <value>Andere</value>
   </data>
   <data name="Provider_OtherExamples" xml:space="preserve">
-    <value>Fastmail, Yahoo, jedes IMAP-Postfach</value>
+    <value>T-Online, IONOS, jedes IMAP-Postfach</value>
   </data>
   <data name="Reaction_Hint" xml:space="preserve">
     <value>Gmail zeigt das als Reaktion, andere Apps als kurze E-Mail.</value>

@@ -175,7 +175,6 @@ private extension AccountsMailbox {
 
 /// iCloud is the one people can't guess, so it gets its steps spelled out and a guide.
 private enum ICloud {
-    static let guide = URL(string: "https://docs.posternmail.app/providers/icloud/")!
     static let steps = [
         String(localized: "Tap “Create an app password” and sign in to your Apple Account."),
         String(localized: "Open Sign-In and Security → App-Specific Passwords, add one and name it Postern."),
@@ -345,8 +344,8 @@ struct AddMailboxView: View {
             if let s = d.appPasswordUrl, let url = URL(string: s) {
                 Button("Create an app password", systemImage: "arrow.up.forward.app") { openURL(url) }
             }
-            if d.providerLabel == "iCloud" {
-                Button("Step-by-step guide", systemImage: "book") { safari = ICloud.guide }
+            if let guide = d.guide {
+                Button("Step-by-step guide", systemImage: "book") { safari = guide }
             }
         }
         Section {

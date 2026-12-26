@@ -151,8 +151,8 @@ func bestServer(list []serverConfig, typ, domain string) (*provider.ServerConfig
 		}
 		host := strings.ToLower(strings.TrimSpace(strings.ReplaceAll(s.Hostname, phDomain, domain)))
 		host = strings.TrimSuffix(host, ".")
-		if !validServerHost(host) {
-			continue
+		if !validServerHost(host) || !strings.ContainsAny(host, ".:") {
+			continue // broken files name hosts like "imap"
 		}
 		sec, secScore, ok := socketSecurity(s.SocketType)
 		if !ok {
@@ -228,7 +228,7 @@ func usernameTemplate(s string) string {
 	if s == "" {
 		return phEmail
 	}
-	if len(s) > 254 || strings.ContainsFunc(s, unicode.IsControl) {
+	if len(s) > 254 || strings.ContainsFunc(s, unicode.IsControl) || strings.Contains(s, " ") {
 		return phEmail
 	}
 	return s
@@ -252,7 +252,7 @@ func cleanLabel(s, def string) string {
 		return r
 	}, strings.TrimSpace(s))
 	s = strings.Join(strings.Fields(s), " ")
-	if s == "" {
+	if s == "" || strings.ContainsAny(s, "@%") { // some files put the address or a placeholder here
 		return def
 	}
 	if r := []rune(s); len(r) > 64 {

@@ -2335,8 +2335,24 @@ export class FakeHub {
         smtp: { host: "smtp.mail.me.com", port: 587, security: "starttls" },
         appPasswordUrl: "https://account.apple.com/account/manage/section/security",
         usernameHint: email,
+        guideUrl: "https://docs.posternmail.app/providers/icloud/",
         help: "iCloud needs an app-specific password. Create one under Sign-In and Security → App-Specific Passwords.",
       };
+    if (/^(web|gmx)\.(de|net|at|ch)$/.test(domain)) {
+      const web = domain === "web.de";
+      const name = web ? "WEB.DE" : "GMX";
+      return {
+        email,
+        provider: "imap",
+        providerLabel: name,
+        authMethods: ["password"],
+        imap: { host: web ? "imap.web.de" : "imap.gmx.net", port: 993, security: "tls" },
+        smtp: { host: web ? "smtp.web.de" : "mail.gmx.net", port: 587, security: "starttls" },
+        guideUrl: web ? "https://hilfe.web.de/pop-imap/einschalten.html" : "https://hilfe.gmx.net/pop-imap/einschalten.html",
+        usernameHint: email,
+        help: `${name} only lets other mail apps in once you allow it: sign in at ${web ? "web.de" : "gmx.net"}, open E-Mail-Einstellungen → POP3/IMAP and switch on “POP3- und IMAP-Zugriff erlauben”; it only counts once you have solved the security question there. With two-factor authentication, also create an app password (Account verwalten → Login & Sicherheit → App-Passwörter) and use it here.`,
+      };
+    }
     if (/^yahoo\.[a-z.]+$/.test(domain))
       return {
         email,

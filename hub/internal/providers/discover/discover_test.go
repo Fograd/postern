@@ -311,7 +311,7 @@ func (f failRT) RoundTrip(r *http.Request) (*http.Response, error) {
 }
 
 func TestBuiltinPrefixNeedsPublicSuffix(t *testing.T) {
-	for _, dom := range []string{"live.example.org", "yahoo.mycompany.com", "outlook.internal.corp.net", "yahoo.co.jp"} {
+	for _, dom := range []string{"live.example.org", "yahoo.mycompany.com", "outlook.internal.corp.net"} {
 		if r, ok := builtinFor(dom); ok {
 			t.Errorf("%s matched built-in %s", dom, r.Label)
 		}
@@ -1054,5 +1054,66 @@ func TestRegistrableDomain(t *testing.T) {
 		if got := registrableDomain(in); got != want {
 			t.Errorf("registrableDomain(%s) = %q, want %q", in, got, want)
 		}
+	}
+}
+
+func TestKnownProviders(t *testing.T) {
+	r := newFakeResolver()
+	r.fail = func(kind, name string) { t.Errorf("built-in lookup must not use DNS (%s %s)", kind, name) }
+	d := New(Options{Resolver: r, HTTPClient: &http.Client{Transport: failRT{t}}})
+	for _, c := range []struct{ email, label, imap, user, help string }{
+		{"a@web.de", "WEB.DE", "imap.web.de", "a@web.de", "security question"},
+		{"a@email.de", "WEB.DE", "imap.web.de", "a@email.de", "app password"},
+		{"a@gmx.at", "GMX", "imap.gmx.net", "a@gmx.at", "security question"},
+		{"a@mail.com", "mail.com", "imap.mail.com", "a@mail.com", "Premium"},
+		{"a@t-online.de", "T-Online", "secureimap.t-online.de", "a@t-online.de", "separate password"},
+		{"a@chello.at", "Magenta", "mail.mymagenta.at", "a@chello.at", ""},
+		{"a@yahoo.co.jp", "Yahoo! JAPAN", "imap.mail.yahoo.co.jp", "a", "JAPAN ID"},
+	} {
+		res := mustDiscover(t, d, c.email)
+		if res.Label != c.label || res.IMAP.Host != c.imap || res.UsernameHint != c.user || !strings.Contains(res.Help, c.help) {
+			t.Errorf("%s: got %q %s %q %q", c.email, res.Label, res.IMAP.Host, res.UsernameHint, res.Help)
+		}
+	}
+	for _, dom := range []string{"web.de", "gmx.de", "gmx.com", "icloud.com", "yahoo.de"} {
+		if res := mustDiscover(t, d, "a@"+dom); !strings.HasPrefix(res.GuideURL, "https://") {
+			t.Errorf("%s: no guide", dom)
+		}
+	}
+	for _, e := range []string{"a@tuta.com", "a@hey.com"} {
+		var u *UnsupportedError
+		if _, err := d.Discover(context.Background(), e); !errors.As(err, &u) {
+			t.Errorf("%s: got %v, want UnsupportedError", e, err)
+		}
+	}
+}
+
+func TestHosterByMX(t *testing.T) {
+	for mx, want := range map[string]string{
+		"mx00.kundenserver.de": "IONOS imap.ionos.de", "smtpin.rzone.de": "STRATO imap.strato.de",
+		"w0123456.kasserver.com": "ALL-INKL w0123456.kasserver.com", "mx.mymagenta.at": "Magenta mail.mymagenta.at",
+		"mta-gw.infomaniak.ch": "Infomaniak mail.infomaniak.com", "mx1.privateemail.com": "Namecheap mail.privateemail.com",
+	} {
+		if r, ok := mxProvider([]string{mx}); !ok || r.Label+" "+r.IMAP.Host != want {
+			t.Errorf("%s: got %q, want %q", mx, r.Label, want)
+		}
+	}
+	if unsupportedMX([]string{"mail.tutanota.de"}) != "Tuta" || unsupportedMX([]string{"mail.example.com"}) != "" {
+		t.Error("unsupportedMX")
+	}
+}
+
+// Broken published files must not reach the form.
+func TestBrokenClientConfig(t *testing.T) {
+	cfg := func(host, name, user string) []byte {
+		return []byte(`<clientConfig><emailProvider id="x"><displayName>` + name + `</displayName><incomingServer type="imap"><hostname>` + host +
+			`</hostname><port>993</port><socketType>SSL</socketType><username>` + user + `</username></incomingServer></emailProvider></clientConfig>`)
+	}
+	if _, ok := parseClientConfig(cfg("imap", "X", ""), "example.org"); ok {
+		t.Error("a host without a domain was accepted")
+	}
+	r, ok := parseClientConfig(cfg("imap.example.org", "%EMAILADDRESS%", "Error: invalid email address"), "example.org")
+	if !ok || r.Label != "IMAP" || r.UsernameHint != phEmail {
+		t.Errorf("got %v %q %q", ok, r.Label, r.UsernameHint)
 	}
 }

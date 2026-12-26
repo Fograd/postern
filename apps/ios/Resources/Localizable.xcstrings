@@ -6893,16 +6893,6 @@
         }
       }
     },
-    "Fastmail, Yahoo, any IMAP" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fastmail, Yahoo, jeder IMAP-Anbieter"
-          }
-        }
-      }
-    },
     "Favorite" : {
       "localizations" : {
         "de" : {
@@ -19534,6 +19524,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schon auf einem anderen Gerät beantwortet"
+          }
+        }
+      }
+    },
+    "T-Online, IONOS, any IMAP" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T-Online, IONOS, jeder IMAP-Anbieter"
+          }
+        }
+      }
+    },
+    "Your WEB.DE address" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine WEB.DE-Adresse"
+          }
+        }
+      }
+    },
+    "Your GMX address" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine GMX-Adresse"
+          }
+        }
+      }
+    },
+    "Your Yahoo address" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Yahoo-Adresse"
+          }
+        }
+      }
+    },
+    "Your Fastmail address" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Fastmail-Adresse"
+          }
+        }
+      }
+    },
+    "Yahoo Mail, ymail.com" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yahoo Mail, ymail.com"
+          }
+        }
+      }
+    },
+    "Fastmail, your own domain" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fastmail, eigene Domain"
           }
         }
       }

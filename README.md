@@ -198,7 +198,7 @@ More in [docs/rules.md](docs/rules.md).
 └──────────────┼────────────────┘                             │ watches inboxes only
                │ connects directly                            │ (no copy of your mail)
                ▼                                              ▼
-     Gmail · Outlook · iCloud · Yahoo · Fastmail · any IMAP/SMTP (or JMAP)
+     Gmail · Outlook · iCloud · Yahoo · WEB.DE · GMX · any IMAP/SMTP (or JMAP)
 ```
 
 
@@ -304,6 +304,7 @@ Details: [docs/apps.md](docs/apps.md).
 | iCloud | App-specific password | [icloud.md](docs/providers/icloud.md) |
 | Yahoo / AOL | App password | [yahoo.md](docs/providers/yahoo.md) |
 | Fastmail | API token (JMAP) or app password | [fastmail.md](docs/providers/fastmail.md) |
+| WEB.DE / GMX | Password or app password, after switching on IMAP | [webde-gmx.md](docs/providers/webde-gmx.md) |
 | Any IMAP/SMTP | Password or app password | [imap.md](docs/providers/imap.md) |
 
 <br>

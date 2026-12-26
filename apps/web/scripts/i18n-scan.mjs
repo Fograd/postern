@@ -26,7 +26,7 @@ const TEXT_CALL_PROPS = new Set(["success", "error", "info", "warning", "message
 
 // Text that is the same in every language: brand and product names, key names, examples, formats.
 const SAME_EVERYWHERE = new Set([
-  "XXXX-XXXX-XXXX", "K7QF-2M9X", "XXXX-XXXX-XXXX-…", "Aa", "Tab", "imap.example.com", "TLS", "STARTTLS", "Google", "Microsoft", "Other",
+  "XXXX-XXXX-XXXX", "K7QF-2M9X", "XXXX-XXXX-XXXX-…", "Aa", "Tab", "imap.example.com", "TLS", "STARTTLS", "Google", "Microsoft", "Yahoo", "Fastmail", "Other",
   "Google (Gmail)", "Microsoft (Outlook, Microsoft 365)", "common", "Anthropic", "from:@client.com", ";thanks", "List-Id", "KB",
   "name@example.com, other@example.com", "https://example.com/hook", "from:@acme.com OR subject:invoice", "my-mail-alerts",
   "Android", "Mac", "Windows", "Linux", "iPhone", "English", "Deutsch", "Postern", "Postern+",

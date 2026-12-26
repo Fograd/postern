@@ -15,6 +15,7 @@ import (
 	"postern/hub/internal/ids"
 	"postern/hub/internal/mail/mailapi"
 	"postern/hub/internal/provider"
+	"postern/hub/internal/providers"
 	"postern/hub/internal/store"
 )
 
@@ -648,6 +649,12 @@ func (s *Service) setStatus(ctx context.Context, userID, mailboxID, status, mess
 			return err
 		}
 		email = m.Email
+		if message == msgAuthFailed && m.Config.IMAP != nil {
+			// Some providers switch access off by themselves: say where to look.
+			if help := providers.SignInHelp(m.Config.IMAP.Host); help != "" {
+				message = help
+			}
+		}
 		now := store.FormatTime(s.nowUTC())
 		if cause != nil {
 			if _, err := tx.Exec(`UPDATE mail_mailboxes SET last_error = ?, last_error_at = ? WHERE id = ?`, truncate(cause.Error(), 500), now, mailboxID); err != nil {

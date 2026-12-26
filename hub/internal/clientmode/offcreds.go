@@ -558,6 +558,9 @@ func (e *Engine) localDiscover(w http.ResponseWriter, r *http.Request, _ ctlRout
 		discover = providers.Discover
 	}
 	dr, err := discover(ctx, email)
+	if msg := providers.UnsupportedMessage(err); msg != "" {
+		return httpx.BadRequest("%s", msg)
+	}
 	if err != nil || dr.Kind == "" {
 		d := email[at+1:]
 		dr = provider.DiscoverResult{Email: email, Kind: provider.KindIMAP, Label: "IMAP", AuthMethods: []provider.AuthMethod{provider.AuthPassword},
@@ -599,7 +602,7 @@ func (e *Engine) localDiscover(w http.ResponseWriter, r *http.Request, _ ctlRout
 			out[k] = v
 		}
 	}
-	for k, v := range map[string]string{"jmapSessionUrl": dr.JMAPSessionURL, "appPasswordUrl": dr.AppPasswordURL,
+	for k, v := range map[string]string{"jmapSessionUrl": dr.JMAPSessionURL, "appPasswordUrl": dr.AppPasswordURL, "guideUrl": dr.GuideURL,
 		"usernameHint": dr.UsernameHint, "help": dr.Help} {
 		if v != "" {
 			out[k] = v

@@ -25,6 +25,10 @@ internal static class ProviderMarks
         new("google", "Google", "Gmail, Google Workspace", Loc.Get("Provider_FieldGoogle"), "you@gmail.com", ["oauth"]),
         new("microsoft", "Microsoft", "Outlook, Microsoft 365", Loc.Get("Provider_FieldMicrosoft"), "you@outlook.com", ["oauth", "oauth_device"]),
         new("icloud", "iCloud", "iCloud Mail, me.com", Loc.Get("Provider_FieldICloud"), "you@icloud.com", []),
+        new("webde", "WEB.DE", "web.de, email.de", Loc.Get("Provider_FieldWebDe"), "you@web.de", []),
+        new("gmx", "GMX", "gmx.de, gmx.net, gmx.at", Loc.Get("Provider_FieldGmx"), "you@gmx.de", []),
+        new("yahoo", "Yahoo", "Yahoo Mail, ymail.com", Loc.Get("Provider_FieldYahoo"), "you@yahoo.com", []),
+        new("fastmail", "Fastmail", Loc.Get("Provider_FastmailExamples"), Loc.Get("Provider_FieldFastmail"), "you@fastmail.com", []),
         new("other", Loc.Get("Provider_Other"), Loc.Get("Provider_OtherExamples"), Loc.Get("Provider_FieldOther"), "you@example.com", []),
     ];
 
@@ -91,6 +95,14 @@ internal static class ProviderMarks
                 i.Foreground = new SolidColorBrush(Color.FromArgb(255, 0x3d, 0x8e, 0xf7));
                 return i;
             }
+            case "webde":
+                return Word("WEB", Color.FromArgb(255, 0xff, 0xd8, 0x00), Color.FromArgb(255, 0x1a, 0x1a, 0x1a), size);
+            case "gmx":
+                return Word("GMX", Color.FromArgb(255, 0x1c, 0x44, 0x9b), Color.FromArgb(255, 255, 255, 255), size);
+            case "yahoo":
+                return Word("Y!", Color.FromArgb(255, 0x60, 0x01, 0xd2), Color.FromArgb(255, 255, 255, 255), size);
+            case "fastmail":
+                return Word("F", Color.FromArgb(255, 0x00, 0x67, 0xb9), Color.FromArgb(255, 255, 255, 255), size);
             default:
             {
                 var t = new TextBlock
@@ -106,6 +118,30 @@ internal static class ProviderMarks
                 return t;
             }
         }
+    }
+
+    /// <summary>A provider's short name in its colour.</summary>
+    private static FrameworkElement Word(string s, Color background, Color foreground, double size)
+    {
+        var b = new Border
+        {
+            Background = new SolidColorBrush(background),
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(3, 0, 3, 0),
+            MinWidth = size,
+            Height = size,
+            Child = new TextBlock
+            {
+                Text = s,
+                FontSize = size * (s.Length > 2 ? 0.45 : 0.62),
+                FontWeight = Microsoft.UI.Text.FontWeights.Bold,
+                Foreground = new SolidColorBrush(foreground),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            },
+        };
+        AutomationProperties.SetAccessibilityView(b, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
+        return b;
     }
 
     private static FrameworkElement Letter(string s, Color color, double size) => new TextBlock

@@ -449,8 +449,8 @@ export default function AddMailbox() {
                 </Text>
               </Pressable>
             ) : null}
-            {found.providerLabel === "iCloud" ? (
-              <Pressable onPress={() => void WebBrowser.openBrowserAsync(ICLOUD_GUIDE)} accessibilityRole="link" style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
+            {found.guideUrl || found.providerLabel === "iCloud" ? (
+              <Pressable onPress={() => void WebBrowser.openBrowserAsync(found.guideUrl ?? ICLOUD_GUIDE)} accessibilityRole="link" style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
                 <Icon name="openExternal" size={15} color={p.accent} />
                 <Text variant="subhead" tone="accent">
                   {t("Step-by-step guide")}

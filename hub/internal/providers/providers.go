@@ -11,6 +11,7 @@ package providers
 
 import (
 	"context"
+	"errors"
 
 	"postern/hub/internal/provider"
 	"postern/hub/internal/providers/discover"
@@ -36,6 +37,23 @@ func Registry() provider.Registry {
 func Discover(ctx context.Context, email string) (provider.DiscoverResult, error) {
 	return discover.Discover(ctx, email)
 }
+
+// UnsupportedMessage is what to tell someone whose provider lets no other mail
+// app in ("" when err is something else).
+func UnsupportedMessage(err error) string {
+	var u *discover.UnsupportedError
+	if !errors.As(err, &u) {
+		return ""
+	}
+	return u.Label + " doesn't let other mail apps in, so this mailbox can't be added. You could forward its mail to a mailbox that you have in Postern."
+}
+
+// HostLabel names the provider that runs an IMAP server ("" = not known).
+func HostLabel(imapHost string) string { return discover.HostLabel(imapHost) }
+
+// SignInHelp says what to check when the provider that runs an IMAP server
+// rejected the sign-in ("" = nothing special).
+func SignInHelp(imapHost string) string { return discover.SignInHelp(imapHost) }
 
 // GmailScopes are the OAuth scopes the Gmail adapter needs.
 var GmailScopes = gmail.Scopes

@@ -32,7 +32,7 @@ internal sealed class ServerCfg(string host, int port, string security)
 
 /// <summary>What POST /mailboxes/discover found out about an address (protocol DiscoverResult).</summary>
 internal sealed record Discover(string Email, string Provider, string ProviderLabel, List<string> AuthMethods, ServerCfg? Imap, ServerCfg? Smtp,
-    string? JmapSessionUrl, string? AppPasswordUrl, string? UsernameHint, string? Help)
+    string? JmapSessionUrl, string? AppPasswordUrl, string? UsernameHint, string? Help, string? GuideUrl = null)
 {
     public static Discover Parse(JsonNode? n, string email)
     {
@@ -48,7 +48,8 @@ internal sealed record Discover(string Email, string Provider, string ProviderLa
             ServerCfg.Str(o, "jmapSessionUrl"),
             ServerCfg.Str(o, "appPasswordUrl"),
             ServerCfg.Str(o, "usernameHint"),
-            ServerCfg.Str(o, "help"));
+            ServerCfg.Str(o, "help"),
+            ServerCfg.Str(o, "guideUrl"));
     }
 }
 
@@ -850,6 +851,9 @@ internal sealed class AddMailboxDialog
             var bar = SettingsUi.Info(null, d.Help, InfoBarSeverity.Informational, id: "add-mailbox-help", action: create);
             bar.IconSource = new FontIconSource { Glyph = Glyphs.Key };
             root.Children.Add(bar);
+            // Hubs before 0.11.2 name no guide, not even for iCloud.
+            if ((d.GuideUrl ?? (d.ProviderLabel == "iCloud" ? "https://docs.posternmail.app/providers/icloud/" : null)) is { Length: > 0 } guide)
+                root.Children.Add(SettingsUi.Button(Loc.Get("AddMailbox_Guide"), () => _ctx.OpenUrl(guide), glyph: Glyphs.OpenInNew, id: "add-mailbox-guide"));
         }
         var label = d.AppPasswordUrl is { Length: > 0 } ? Loc.Get("AddMailbox_AppPassword") : Loc.Get("AddMailbox_Password");
         var pw = new PasswordBox { Password = _password };

@@ -45,7 +45,7 @@ Yahoo's help: <https://help.yahoo.com/kb/SLN15241.html>. AOL's help:
 
 ## 2. Add the mailbox
 
-1. **Settings → Mailboxes → Add mailbox**, pick **Other**, type your address and click
+1. **Settings → Mailboxes → Add mailbox**, pick **Yahoo** (for AOL: **Other**), type your address and click
    **Continue**.
 2. The dialog goes straight to the password form, with the note "Yahoo Mail needs an app
    password: open Account Security in your Yahoo account and generate an app password." (AOL:

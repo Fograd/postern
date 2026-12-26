@@ -16,13 +16,27 @@ For these the Hub fills in everything and shows a note about what the provider n
 
 | Provider | Addresses | IMAP | SMTP | What you need |
 |---|---|---|---|---|
-| GMX (Germany, Austria, Switzerland) | `gmx.de`, `gmx.net`, `gmx.at`, `gmx.ch` | `imap.gmx.net:993` TLS | `mail.gmx.net:587` STARTTLS | Turn on POP3/IMAP access in the GMX web settings (**E-Mail → POP3/IMAP**). |
-| GMX (international) | `gmx.com`, `gmx.us`, `gmx.co.uk`, `gmx.fr`, `gmx.es`, `gmx.it`, `gmx.ca`, `gmx.co.in` | `imap.gmx.com:993` TLS | `mail.gmx.com:587` STARTTLS | Turn on POP3/IMAP access in the GMX web settings. |
-| WEB.DE | `web.de` | `imap.web.de:993` TLS | `smtp.web.de:587` STARTTLS | Turn on POP3/IMAP access in the WEB.DE web settings. |
+| GMX (Germany, Austria, Switzerland) | `gmx.de`, `gmx.net`, `gmx.at`, `gmx.ch` | `imap.gmx.net:993` TLS | `mail.gmx.net:587` STARTTLS | See [WEB.DE and GMX](webde-gmx.md). |
+| GMX (international) | `gmx.com`, `gmx.us`, `gmx.co.uk`, `gmx.fr`, `gmx.es`, `gmx.it`, `gmx.ca`, `gmx.co.in` | `imap.gmx.com:993` TLS | `mail.gmx.com:587` STARTTLS | See [WEB.DE and GMX](webde-gmx.md). |
+| WEB.DE | `web.de`, `email.de` | `imap.web.de:993` TLS | `smtp.web.de:587` STARTTLS | See [WEB.DE and GMX](webde-gmx.md). |
+| mail.com | `mail.com`, `email.com` | `imap.mail.com:993` TLS | `smtp.mail.com:465` TLS | A Premium account with **Settings → POP3 & IMAP** switched on. |
+| T-Online | `t-online.de`, `magenta.de` | `secureimap.t-online.de:993` TLS | `securesmtp.t-online.de:465` TLS | The separate **Passwort für E-Mail-Programme** from the Telekom Kundencenter, not the Telekom login. |
+| freenet | `freenet.de` | `mx.freenet.de:993` TLS | `mx.freenet.de:465` TLS | Switch on POP3/IMAP/SMTP in the freenet mail settings. |
+| Vodafone | `vodafone.de`, `vodafonemail.de`, `arcor.de`, `kabelmail.de` | `imap.vodafonemail.de:993` TLS | `smtp.vodafonemail.de:465` TLS | Your mail password. |
+| IONOS | `online.de`, `onlinehome.de`, custom domains hosted there | `imap.ionos.de:993` TLS (`.com` outside Germany) | `smtp.ionos.de:465` TLS | The mailbox password, not the customer login. |
+| STRATO | custom domains hosted there | `imap.strato.de:993` TLS | `smtp.strato.de:465` TLS | The mailbox password, not the customer login. |
+| ALL-INKL | custom domains hosted there | your own server, `w….kasserver.com:993` TLS | the same, port 465 TLS | The mailbox password. |
+| Magenta (Austria) | `chello.at`, `upcmail.at` | `mail.mymagenta.at:993` TLS | `mail.mymagenta.at:465` TLS | Your mail password. |
 | Posteo | `posteo.de` and Posteo's other domains | `posteo.de:993` TLS | `posteo.de:465` TLS | Your Posteo password. |
 | mailbox.org | `mailbox.org`, custom domains on mailbox.org | `imap.mailbox.org:993` TLS | `smtp.mailbox.org:465` TLS | Your mailbox.org password. |
 | Zoho Mail | `zoho.com`, `zohomail.com` and regional domains; custom domains on Zoho | `imap.zoho.com:993` TLS (regional: `.eu`, `.in`, `.com.au`, `.jp`, `.com.cn`; custom domains: `imappro.zoho.…`) | `smtp.zoho.com:465` TLS (custom domains: `smtppro.zoho.…`) | Enable IMAP in Zoho Mail (**Mail Accounts → IMAP**); with two-factor authentication, an app-specific password. |
 | Proton Mail | `proton.me`, `protonmail.com`, `protonmail.ch`, `pm.me`, custom domains on Proton | `127.0.0.1:1143` STARTTLS | `127.0.0.1:1025` STARTTLS | Proton Mail Bridge (paid plans), running where the Hub can reach it. |
+
+The Hub also knows what Yandex, Mail.ru, Naver, QQ Mail, NetEase (163, 126), Seznam, WP Poczta,
+Orange, Mailfence, AT&T and Yahoo! JAPAN ask for, and recognizes custom domains at Infomaniak,
+Migadu, Hostinger, Titan, Namecheap and Aruba. Many other providers are found through
+[autodetection](#what-autodetection-checks). Tuta and HEY let no other mail apps in; the dialog
+says so.
 
 Gmail, Microsoft, iCloud, Yahoo, AOL and Fastmail have their own pages: see
 [Connect mailboxes](../providers.md).
@@ -122,7 +136,8 @@ When you type your address, the Hub tries these in order and uses the first answ
 1. **Built-in list**: the providers in the table above, plus Gmail, Outlook.com, iCloud, Yahoo,
    AOL and Fastmail.
 2. **MX records** of your domain, to recognize domains hosted by Google Workspace,
-   Microsoft 365, iCloud+, Fastmail, Zoho, mailbox.org or Proton.
+   Microsoft 365, iCloud+, Fastmail, Zoho, mailbox.org, Proton, IONOS, STRATO, ALL-INKL and the
+   other hosts named above.
 3. **Published settings**, all fetched at once, each with a short timeout (4 seconds):
    - Mozilla's provider database for your domain (`https://autoconfig.thunderbird.net/v1.1/example.com`),
    - your domain's own autoconfig file at

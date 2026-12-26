@@ -16,6 +16,9 @@ import { BrandSignInButton, GoogleLogo, MicrosoftLogo, ProviderMark, providerInf
 
 const ICLOUD_GUIDE = "https://docs.posternmail.app/providers/icloud/";
 
+/** The provider's guide; Hubs before 0.11.2 name none, not even for iCloud. */
+const guideOf = (d: DiscoverResult) => d.guideUrl ?? (d.providerLabel === "iCloud" ? ICLOUD_GUIDE : undefined);
+
 type Step =
   | { kind: "email" }
   | { kind: "method"; d: DiscoverResult }
@@ -483,13 +486,15 @@ export function AddMailboxDialog() {
               <KeyRound />
               <div className="banner-body">
                 {step.d.help}
-                {step.d.appPasswordUrl && (
+                {(step.d.appPasswordUrl || guideOf(step.d)) && (
                   <div className="banner-actions">
+                    {step.d.appPasswordUrl && (
                     <a className="btn btn-sm" href={step.d.appPasswordUrl} target="_blank" rel="noopener noreferrer" onClick={externalClick(providerSignInInBrowser(engine), step.d.appPasswordUrl)}>
                       <ExternalLink /> {t("Create an app password")}
                     </a>
-                    {step.d.providerLabel === "iCloud" && (
-                      <a className="btn btn-sm" href={ICLOUD_GUIDE} target="_blank" rel="noopener noreferrer" onClick={externalClick(providerSignInInBrowser(engine), ICLOUD_GUIDE)}>
+                    )}
+                    {guideOf(step.d) && (
+                      <a className="btn btn-sm" href={guideOf(step.d)} target="_blank" rel="noopener noreferrer" onClick={externalClick(providerSignInInBrowser(engine), guideOf(step.d)!)}>
                         <ExternalLink /> {t("Step-by-step guide")}
                       </a>
                     )}

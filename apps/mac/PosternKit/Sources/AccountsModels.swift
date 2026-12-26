@@ -293,10 +293,12 @@ public struct AccountsDiscoverResult: Decodable, Sendable, Hashable {
     public var smtp: AccountsServerConfig?
     public var jmapSessionUrl: String?
     public var appPasswordUrl: String?
+    /// Step-by-step guide for what has to be done at the provider first.
+    public var guideUrl: String?
     public var usernameHint: String?
     public var help: String?
 
-    enum CodingKeys: String, CodingKey { case email, provider, providerLabel, authMethods, imap, smtp, jmapSessionUrl, appPasswordUrl, usernameHint, help }
+    enum CodingKeys: String, CodingKey { case email, provider, providerLabel, authMethods, imap, smtp, jmapSessionUrl, appPasswordUrl, guideUrl, usernameHint, help }
 
     public init(email: String, provider: String, providerLabel: String, authMethods: [AccountsAuthMethod], imap: AccountsServerConfig? = nil, smtp: AccountsServerConfig? = nil, help: String? = nil) {
         self.email = email
@@ -319,8 +321,14 @@ public struct AccountsDiscoverResult: Decodable, Sendable, Hashable {
         smtp = try c.decodeIfPresent(AccountsServerConfig.self, forKey: .smtp)
         jmapSessionUrl = try c.decodeIfPresent(String.self, forKey: .jmapSessionUrl)
         appPasswordUrl = try c.decodeIfPresent(String.self, forKey: .appPasswordUrl)
+        guideUrl = try c.decodeIfPresent(String.self, forKey: .guideUrl)
         usernameHint = try c.decodeIfPresent(String.self, forKey: .usernameHint)
         help = try c.decodeIfPresent(String.self, forKey: .help)
+    }
+
+    /// The guide to show. Hubs before 0.11.2 name none, not even for iCloud.
+    public var guide: URL? {
+        URL(string: guideUrl ?? (providerLabel == "iCloud" ? "https://docs.posternmail.app/providers/icloud/" : ""))
     }
 
     /// The web's methodLabel.
@@ -397,7 +405,7 @@ public enum AccountsAddMailbox: Encodable, Sendable {
 
 /// Where a new mailbox lives, picked before the address is typed (web PROVIDERS).
 public enum AccountsProviderPick: String, CaseIterable, Sendable, Identifiable {
-    case google, microsoft, icloud, other
+    case google, microsoft, icloud, webde, gmx, yahoo, fastmail, other
 
     public var id: String { rawValue }
     public var name: String {
@@ -405,6 +413,10 @@ public enum AccountsProviderPick: String, CaseIterable, Sendable, Identifiable {
         case .google: "Google"
         case .microsoft: "Microsoft"
         case .icloud: "iCloud"
+        case .webde: "WEB.DE"
+        case .gmx: "GMX"
+        case .yahoo: "Yahoo"
+        case .fastmail: "Fastmail"
         case .other: String(localized: "Other")
         }
     }
@@ -413,7 +425,11 @@ public enum AccountsProviderPick: String, CaseIterable, Sendable, Identifiable {
         case .google: String(localized: "Gmail, Google Workspace")
         case .microsoft: String(localized: "Outlook, Microsoft 365")
         case .icloud: String(localized: "iCloud Mail, me.com")
-        case .other: String(localized: "Fastmail, Yahoo, any IMAP")
+        case .webde: "web.de, email.de"
+        case .gmx: "gmx.de, gmx.net, gmx.at"
+        case .yahoo: String(localized: "Yahoo Mail, ymail.com")
+        case .fastmail: String(localized: "Fastmail, your own domain")
+        case .other: String(localized: "T-Online, IONOS, any IMAP")
         }
     }
     public var field: String {
@@ -421,6 +437,10 @@ public enum AccountsProviderPick: String, CaseIterable, Sendable, Identifiable {
         case .google: String(localized: "Your Google address")
         case .microsoft: String(localized: "Your Microsoft address")
         case .icloud: String(localized: "Your iCloud address")
+        case .webde: String(localized: "Your WEB.DE address")
+        case .gmx: String(localized: "Your GMX address")
+        case .yahoo: String(localized: "Your Yahoo address")
+        case .fastmail: String(localized: "Your Fastmail address")
         case .other: String(localized: "Email address")
         }
     }
@@ -429,6 +449,10 @@ public enum AccountsProviderPick: String, CaseIterable, Sendable, Identifiable {
         case .google: "you@gmail.com"
         case .microsoft: "you@outlook.com"
         case .icloud: "you@icloud.com"
+        case .webde: "you@web.de"
+        case .gmx: "you@gmx.de"
+        case .yahoo: "you@yahoo.com"
+        case .fastmail: "you@fastmail.com"
         case .other: "you@example.com"
         }
     }

@@ -5,7 +5,7 @@ import { cx } from "../../components/ui";
 import { N_, t } from "../../lib/i18n";
 
 /** Where a new mailbox lives, picked before the address is typed. */
-export type ProviderPick = "google" | "microsoft" | "icloud" | "other";
+export type ProviderPick = "google" | "microsoft" | "icloud" | "webde" | "gmx" | "yahoo" | "fastmail" | "other";
 
 /** Google's "G" in its four colours, as its sign-in branding asks for. */
 export function GoogleLogo({ size = 18 }: { size?: number }) {
@@ -31,10 +31,20 @@ export function MicrosoftLogo({ size = 18 }: { size?: number }) {
   );
 }
 
+/** Providers shown by a short name in their colour. */
+const WORDMARKS: Partial<Record<ProviderPick, { text: string; bg: string; fg: string }>> = {
+  webde: { text: "WEB", bg: "#ffd800", fg: "#1a1a1a" },
+  gmx: { text: "GMX", bg: "#1c449b", fg: "#ffffff" },
+  yahoo: { text: "Y!", bg: "#6001d2", fg: "#ffffff" },
+  fastmail: { text: "F", bg: "#0067b9", fg: "#ffffff" },
+};
+
 export function ProviderMark({ provider, size = 22 }: { provider: ProviderPick; size?: number }) {
   if (provider === "google") return <GoogleLogo size={size} />;
   if (provider === "microsoft") return <MicrosoftLogo size={size - 2} />;
   if (provider === "icloud") return <Cloud className="provider-glyph is-icloud" aria-hidden />;
+  const w = WORDMARKS[provider];
+  if (w) return <span className="provider-word" style={{ background: w.bg, color: w.fg, fontSize: Math.round(size * (w.text.length > 2 ? 0.42 : 0.62)), height: size, minWidth: size }} aria-hidden>{w.text}</span>;
   return <AtSign className="provider-glyph" aria-hidden />;
 }
 
@@ -53,7 +63,11 @@ export const PROVIDERS: readonly ProviderInfo[] = [
   { id: "google", name: "Google", examples: N_("Gmail, Google Workspace"), field: N_("Your Google address"), placeholder: "you@gmail.com", prefer: ["oauth"] },
   { id: "microsoft", name: "Microsoft", examples: N_("Outlook, Microsoft 365"), field: N_("Your Microsoft address"), placeholder: "you@outlook.com", prefer: ["oauth", "oauth_device"] },
   { id: "icloud", name: "iCloud", examples: N_("iCloud Mail, me.com"), field: N_("Your iCloud address"), placeholder: "you@icloud.com" },
-  { id: "other", name: "Other", examples: N_("Fastmail, Yahoo, any IMAP"), field: N_("Email address"), placeholder: "you@example.com" },
+  { id: "webde", name: "WEB.DE", examples: "web.de, email.de", field: N_("Your WEB.DE address"), placeholder: "you@web.de" },
+  { id: "gmx", name: "GMX", examples: "gmx.de, gmx.net, gmx.at", field: N_("Your GMX address"), placeholder: "you@gmx.de" },
+  { id: "yahoo", name: "Yahoo", examples: N_("Yahoo Mail, ymail.com"), field: N_("Your Yahoo address"), placeholder: "you@yahoo.com" },
+  { id: "fastmail", name: "Fastmail", examples: N_("Fastmail, your own domain"), field: N_("Your Fastmail address"), placeholder: "you@fastmail.com" },
+  { id: "other", name: "Other", examples: N_("T-Online, IONOS, any IMAP"), field: N_("Email address"), placeholder: "you@example.com" },
 ];
 
 export const providerInfo = (id: ProviderPick): ProviderInfo => PROVIDERS.find((p) => p.id === id)!;

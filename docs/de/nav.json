@@ -29,6 +29,7 @@
       "providers/google-workspace.md",
       "providers/microsoft.md",
       "providers/icloud.md",
+      "providers/webde-gmx.md",
       "providers/yahoo.md",
       "providers/fastmail.md",
       "providers/imap.md",

@@ -43,7 +43,7 @@ Fastmail's help center: <https://www.fastmail.help/> (search for "API tokens").
 
 ### 2. Add the mailbox
 
-1. **Settings → Mailboxes → Add mailbox**, pick **Other**, type your Fastmail address and click
+1. **Settings → Mailboxes → Add mailbox**, pick **Fastmail**, type your Fastmail address and click
    **Continue**.
 2. Choose **Use an API token**. The dialog says: "Best: create an API token in Fastmail
    (Settings → Privacy & Security → Integrations → API tokens) with Email and Email submission
@@ -74,7 +74,7 @@ Fastmail's help center: <https://www.fastmail.help/> (search for "API tokens").
 
 ### 2. Add the mailbox
 
-1. **Settings → Mailboxes → Add mailbox**, pick **Other**, type your address, click
+1. **Settings → Mailboxes → Add mailbox**, pick **Fastmail**, type your address, click
    **Continue** and choose **Use a password**.
 2. Paste the app password into **App password**, optionally fill **Your name on outgoing mail**
    and click **Connect**.

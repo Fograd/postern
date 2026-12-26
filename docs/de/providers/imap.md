@@ -13,13 +13,23 @@ Bei diesen füllt der Hub alles aus und zeigt einen Hinweis dazu, was der Anbiet
 
 | Anbieter | Adressen | IMAP | SMTP | Was du brauchst |
 |---|---|---|---|---|
-| GMX (Deutschland, Österreich, Schweiz) | `gmx.de`, `gmx.net`, `gmx.at`, `gmx.ch` | `imap.gmx.net:993` TLS | `mail.gmx.net:587` STARTTLS | Schalte den POP3/IMAP-Zugriff in den Web-Einstellungen von GMX ein (**E-Mail → POP3/IMAP**). |
-| GMX (international) | `gmx.com`, `gmx.us`, `gmx.co.uk`, `gmx.fr`, `gmx.es`, `gmx.it`, `gmx.ca`, `gmx.co.in` | `imap.gmx.com:993` TLS | `mail.gmx.com:587` STARTTLS | Schalte den POP3/IMAP-Zugriff in den Web-Einstellungen von GMX ein. |
-| WEB.DE | `web.de` | `imap.web.de:993` TLS | `smtp.web.de:587` STARTTLS | Schalte den POP3/IMAP-Zugriff in den Web-Einstellungen von WEB.DE ein. |
+| GMX (Deutschland, Österreich, Schweiz) | `gmx.de`, `gmx.net`, `gmx.at`, `gmx.ch` | `imap.gmx.net:993` TLS | `mail.gmx.net:587` STARTTLS | Siehe [WEB.DE und GMX](webde-gmx.md). |
+| GMX (international) | `gmx.com`, `gmx.us`, `gmx.co.uk`, `gmx.fr`, `gmx.es`, `gmx.it`, `gmx.ca`, `gmx.co.in` | `imap.gmx.com:993` TLS | `mail.gmx.com:587` STARTTLS | Siehe [WEB.DE und GMX](webde-gmx.md). |
+| WEB.DE | `web.de`, `email.de` | `imap.web.de:993` TLS | `smtp.web.de:587` STARTTLS | Siehe [WEB.DE und GMX](webde-gmx.md). |
+| mail.com | `mail.com`, `email.com` | `imap.mail.com:993` TLS | `smtp.mail.com:465` TLS | Ein Premium-Konto mit eingeschaltetem **Settings → POP3 & IMAP**. |
+| T-Online | `t-online.de`, `magenta.de` | `secureimap.t-online.de:993` TLS | `securesmtp.t-online.de:465` TLS | Das eigene **Passwort für E-Mail-Programme** aus dem Telekom-Kundencenter, nicht der Telekom Login. |
+| freenet | `freenet.de` | `mx.freenet.de:993` TLS | `mx.freenet.de:465` TLS | Schalte POP3/IMAP/SMTP in den Mail-Einstellungen von freenet ein. |
+| Vodafone | `vodafone.de`, `vodafonemail.de`, `arcor.de`, `kabelmail.de` | `imap.vodafonemail.de:993` TLS | `smtp.vodafonemail.de:465` TLS | Dein E-Mail-Passwort. |
+| IONOS | `online.de`, `onlinehome.de`, dort gehostete eigene Domains | `imap.ionos.de:993` TLS (`.com` außerhalb Deutschlands) | `smtp.ionos.de:465` TLS | Das Passwort des Postfachs, nicht das des Kundenkontos. |
+| STRATO | dort gehostete eigene Domains | `imap.strato.de:993` TLS | `smtp.strato.de:465` TLS | Das Passwort des Postfachs, nicht das des Kunden-Logins. |
+| ALL-INKL | dort gehostete eigene Domains | dein eigener Server, `w….kasserver.com:993` TLS | derselbe, Port 465 TLS | Das Passwort des Postfachs. |
+| Magenta (Österreich) | `chello.at`, `upcmail.at` | `mail.mymagenta.at:993` TLS | `mail.mymagenta.at:465` TLS | Dein E-Mail-Passwort. |
 | Posteo | `posteo.de` und die anderen Domains von Posteo | `posteo.de:993` TLS | `posteo.de:465` TLS | Dein Posteo-Passwort. |
 | mailbox.org | `mailbox.org`, eigene Domains bei mailbox.org | `imap.mailbox.org:993` TLS | `smtp.mailbox.org:465` TLS | Dein mailbox.org-Passwort. |
 | Zoho Mail | `zoho.com`, `zohomail.com` und regionale Domains; eigene Domains bei Zoho | `imap.zoho.com:993` TLS (regional: `.eu`, `.in`, `.com.au`, `.jp`, `.com.cn`; eigene Domains: `imappro.zoho.…`) | `smtp.zoho.com:465` TLS (eigene Domains: `smtppro.zoho.…`) | Aktiviere IMAP in Zoho Mail (**Mail Accounts → IMAP**); bei Zwei-Faktor-Authentifizierung brauchst du ein App-spezifisches Passwort. |
 | Proton Mail | `proton.me`, `protonmail.com`, `protonmail.ch`, `pm.me`, eigene Domains bei Proton | `127.0.0.1:1143` STARTTLS | `127.0.0.1:1025` STARTTLS | Proton Mail Bridge (bezahlte Tarife), die dort läuft, wo der Hub sie erreicht. |
+
+Der Hub weiß auch, was Yandex, Mail.ru, Naver, QQ Mail, NetEase (163, 126), Seznam, WP Poczta, Orange, Mailfence, AT&T und Yahoo! JAPAN verlangen, und erkennt eigene Domains bei Infomaniak, Migadu, Hostinger, Titan, Namecheap und Aruba. Viele weitere Anbieter findet die [automatische Erkennung](#was-die-automatische-erkennung-prüft). Tuta und HEY lassen keine anderen Mail-Apps zu; der Dialog sagt das.
 
 Gmail, Microsoft, iCloud, Yahoo, AOL und Fastmail haben eigene Seiten: siehe [Postfächer verbinden](../providers.md).
 
@@ -88,7 +98,7 @@ Die App hat keinen Schalter, um ein ungültiges oder selbstsigniertes Zertifikat
 Wenn du deine Adresse eingibst, probiert der Hub diese Quellen der Reihe nach und nimmt die erste Antwort:
 
 1. **Eingebaute Liste**: die Anbieter aus der Tabelle oben sowie Gmail, Outlook.com, iCloud, Yahoo, AOL und Fastmail.
-2. **MX-Einträge** deiner Domain, um Domains zu erkennen, die bei Google Workspace, Microsoft 365, iCloud+, Fastmail, Zoho, mailbox.org oder Proton gehostet sind.
+2. **MX-Einträge** deiner Domain, um Domains zu erkennen, die bei Google Workspace, Microsoft 365, iCloud+, Fastmail, Zoho, mailbox.org, Proton, IONOS, STRATO, ALL-INKL oder einem der anderen oben genannten Hoster liegen.
 3. **Veröffentlichte Einstellungen**, alle gleichzeitig abgerufen, jeweils mit kurzer Zeitüberschreitung (4 Sekunden):
    - Mozillas Anbieterdatenbank für deine Domain (`https://autoconfig.thunderbird.net/v1.1/example.com`),
    - die eigene Autoconfig-Datei deiner Domain unter `https://autoconfig.example.com/mail/config-v1.1.xml` und `https://example.com/.well-known/autoconfig/mail/config-v1.1.xml` (mit der Platzhalter-Adresse `user@example.com`, nie mit deiner),

@@ -580,8 +580,11 @@ internal sealed class ComposeEditor : Grid
         <!doctype html><html><head><meta charset="utf-8">
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: http: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
         <style>
-          html,body{margin:0;min-height:100%;background:transparent;font:14px/1.55 "Segoe UI Variable Text","Segoe UI",sans-serif;color:#1b1b1b;color-scheme:light}
-          body.dark{color:#f0f0f0;color-scheme:dark}
+          html,body{margin:0;min-height:100%;font:14px/1.55 "Segoe UI Variable Text","Segoe UI",sans-serif;color:#1b1b1b;color-scheme:light}
+          /* The page paints Surface() itself: a see-through page with a dark color scheme gets the
+             engine's own near-black. On body only, so that it covers the whole view. */
+          body{background:#fff}
+          body.dark{background:#2c2c2c;color:#f0f0f0;color-scheme:dark}
           #wrap{padding:14px 18px 28px;box-sizing:border-box;min-height:100vh}
           #ed{outline:none;min-height:96px;word-wrap:break-word;overflow-wrap:anywhere;caret-color:#2f5fe8}
           body.dark #ed{caret-color:#8fabff}

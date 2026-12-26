@@ -863,6 +863,8 @@ export interface DiscoverResult {
   smtp?: ServerConfig;
   jmapSessionUrl?: string;
   appPasswordUrl?: string;
+  /** Step-by-step guide for what has to be done at the provider first. */
+  guideUrl?: string;
   usernameHint?: string;
   help?: string;
 }

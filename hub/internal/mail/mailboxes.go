@@ -16,6 +16,7 @@ import (
 	"postern/hub/internal/ids"
 	"postern/hub/internal/mail/mailapi"
 	"postern/hub/internal/provider"
+	"postern/hub/internal/providers"
 	"postern/hub/internal/store"
 )
 
@@ -45,6 +46,9 @@ func providerLabel(kind provider.Kind, email, host string) string {
 		return "Gmail"
 	case provider.KindMicrosoft:
 		return "Outlook"
+	}
+	if l := providers.HostLabel(h); l != "" && kind == provider.KindIMAP {
+		return l
 	}
 	switch {
 	case has("gmail.com", "googlemail.com", "google.com"):
@@ -87,12 +91,15 @@ func (s *Service) hDiscover(w http.ResponseWriter, r *http.Request) error {
 	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
 	defer cancel()
 	dr, err := s.discover(ctx, email)
+	if msg := providers.UnsupportedMessage(err); msg != "" {
+		return httpx.BadRequest("%s", msg)
+	}
 	if err != nil || dr.Kind == "" {
 		dr = guessServers(email)
 	}
 	out := DiscoverResult{
 		Email: email, Provider: string(dr.Kind), ProviderLabel: dr.Label, IMAP: dr.IMAP, SMTP: dr.SMTP,
-		JMAPSessionURL: dr.JMAPSessionURL, AppPasswordURL: dr.AppPasswordURL, UsernameHint: dr.UsernameHint, Help: dr.Help,
+		JMAPSessionURL: dr.JMAPSessionURL, AppPasswordURL: dr.AppPasswordURL, GuideURL: dr.GuideURL, UsernameHint: dr.UsernameHint, Help: dr.Help,
 		AuthMethods: []string{},
 	}
 	if out.ProviderLabel == "" {
@@ -269,6 +276,9 @@ func (s *Service) checkConnection(ctx context.Context, cfg provider.Config) (pro
 // connectError turns a Check failure into a 422 with guidance.
 func connectError(err error, host string) error {
 	if provider.IsAuthError(err) {
+		if msg := providers.SignInHelp(host); msg != "" {
+			return &httpx.Error{Status: http.StatusUnprocessableEntity, Code: httpx.CodeAuthFailed, Err: err, Message: msg}
+		}
 		return &httpx.Error{Status: http.StatusUnprocessableEntity, Code: httpx.CodeAuthFailed, Err: err,
 			Message: "The server rejected the sign-in. Check the username and password. Gmail, iCloud, Yahoo and many others " +
 				"require an app-specific password when two-step verification is on."}
@@ -350,6 +360,9 @@ func (s *Service) hAddMailbox(w http.ResponseWriter, r *http.Request) error {
 		if user == "" {
 			user = email
 		}
+		if providers.HostLabel(req.IMAP.Host) != "" {
+			req.Password = strings.TrimSpace(req.Password) // copied app passwords often bring a space or line break along
+		}
 		nm.Kind = provider.KindIMAP
 		nm.Config = mailboxConfig{IMAP: req.IMAP, SMTP: req.SMTP, Username: user}
 		nm.Creds = mailboxCreds{Password: req.Password}
@@ -382,6 +395,8 @@ func (s *Service) hAddMailbox(w http.ResponseWriter, r *http.Request) error {
 	}
 	caps, err := s.checkConnection(ctx, cfg)
 	if err != nil {
+		// Which server refused and its own words; never the address.
+		s.log.Warn("mailbox: connection check failed", "host", host, "auth", provider.IsAuthError(err), "err", truncate(strings.NewReplacer(email, "…", nm.Config.Username, "…").Replace(err.Error()), 200))
 		return connectError(err, host)
 	}
 	nm.Caps = caps

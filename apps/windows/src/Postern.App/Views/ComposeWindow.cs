@@ -414,12 +414,14 @@ public sealed partial class ComposeWindow
         _sendLater.Content = Icon("", 10);
         _sendLater.Padding = new Thickness(8, 6, 8, 6);
         _sendLater.CornerRadius = new CornerRadius(0, 4, 4, 0);
-        _sendLater.Margin = new Thickness(1, 0, 8, 0);
         _sendLater.VerticalAlignment = VerticalAlignment.Stretch;
         Id(_sendLater, "ComposeSendLater", Loc.Get("Compose_SendLater"));
         ToolTipService.SetToolTip(_sendLater, Loc.Get("Compose_SendLater"));
-        left.Children.Add(_send);
-        left.Children.Add(_sendLater);
+        // One split button: only a hairline between its halves, not the toolbar's spacing.
+        var split = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 1, Margin = new Thickness(0, 0, 8, 0) };
+        split.Children.Add(_send);
+        split.Children.Add(_sendLater);
+        left.Children.Add(split);
         left.Children.Add(BuildSendArchiveButton());
 
         var attach = Subtle(IconText("", Loc.Get("Compose_Attach")), "ComposeAttach", Loc.Get("Compose_AttachFiles"), Loc.Get("Compose_AttachFilesTip"));

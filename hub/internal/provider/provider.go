@@ -697,6 +697,7 @@ type DiscoverResult struct {
 	SMTP           *ServerConfig
 	JMAPSessionURL string
 	AppPasswordURL string // where the user creates an app password, if relevant
+	GuideURL       string // step-by-step guide for what has to be done at the provider first
 	UsernameHint   string // e.g. full address vs local part
 	Help           string // short, user-facing guidance
 	Source         string // "builtin", "ispdb", "autoconfig", "autodiscover", "srv", "mx", "guess"

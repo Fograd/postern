@@ -35,7 +35,7 @@ Hilfecenter von Fastmail: <https://www.fastmail.help/> (suche nach „API tokens
 
 ### 2. Postfach hinzufügen
 
-1. **Einstellungen → Postfächer → Postfach hinzufügen**, wähle **Andere**, gib deine Fastmail-Adresse ein und klicke auf **Weiter**.
+1. **Einstellungen → Postfächer → Postfach hinzufügen**, wähle **Fastmail**, gib deine Fastmail-Adresse ein und klicke auf **Weiter**.
 2. Wähle **API-Token verwenden**. Der Dialog sagt: „Am besten: Erstelle in Fastmail einen API-Token (Einstellungen → Datenschutz & Sicherheit → Integrationen → API-Tokens) mit Zugriff auf E-Mail und E-Mail-Versand für sofortige Updates über JMAP. Alternativ erstelle ein App-Passwort für IMAP/SMTP."
 3. Füge den Token bei **API-Token** ein und klicke auf **Verbinden**. Lass die **Serveradresse** unverändert (`https://api.fastmail.com/jmap/session`).
 4. Das Formular für den Token hat kein Namensfeld. Lege den Namen, den andere auf deinen E-Mails sehen, danach unter **Einstellungen → Postfächer → Absendername** fest.
@@ -58,7 +58,7 @@ Hilfecenter von Fastmail: <https://www.fastmail.help/> (suche nach „API tokens
 
 ### 2. Postfach hinzufügen
 
-1. **Einstellungen → Postfächer → Postfach hinzufügen**, wähle **Andere**, gib deine Adresse ein, klicke auf **Weiter** und wähle **Passwort verwenden**.
+1. **Einstellungen → Postfächer → Postfach hinzufügen**, wähle **Fastmail**, gib deine Adresse ein, klicke auf **Weiter** und wähle **Passwort verwenden**.
 2. Füge das App-Passwort bei **App-Passwort** ein, fülle optional **Dein Name auf ausgehenden E-Mails** aus und klicke auf **Verbinden**.
 
 > **Prüfen:** **Einstellungen → Postfächer** zeigt **Fastmail · E-Mails werden geladen, …% fertig**.

@@ -22,7 +22,7 @@ GitHub too. Start with the [overview](index.md) or the [setup guide](setup.md).
 **Connect mailboxes**
 
 - [Overview](providers.md) · [Gmail](providers/gmail.md) · [Google Workspace](providers/google-workspace.md) · [Microsoft 365 and Outlook](providers/microsoft.md)
-- [iCloud](providers/icloud.md) · [Yahoo and AOL](providers/yahoo.md) · [Fastmail](providers/fastmail.md) · [Any IMAP server](providers/imap.md) · [JMAP](providers/jmap.md)
+- [iCloud](providers/icloud.md) · [WEB.DE and GMX](providers/webde-gmx.md) · [Yahoo and AOL](providers/yahoo.md) · [Fastmail](providers/fastmail.md) · [Any IMAP server](providers/imap.md) · [JMAP](providers/jmap.md)
 
 **Use the apps**
 

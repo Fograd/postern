@@ -20,10 +20,12 @@ provider walk through the setup step by step.
 | iCloud Mail (`@icloud.com`, `@me.com`, `@mac.com`, iCloud+ domains) | App-specific password | | [iCloud](providers/icloud.md) |
 | Yahoo Mail and AOL | App password | | [Yahoo and AOL](providers/yahoo.md) |
 | Fastmail | API token (JMAP) | App password over IMAP | [Fastmail](providers/fastmail.md) |
-| GMX, WEB.DE, Posteo, mailbox.org, Zoho, Proton (Bridge), your host, your own server | Password or app password over IMAP and SMTP | | [Any IMAP server](providers/imap.md) |
+| WEB.DE and GMX | Your password, or an app password with two-factor authentication; IMAP access has to be switched on first | | [WEB.DE and GMX](providers/webde-gmx.md) |
+| T-Online, IONOS, STRATO, freenet, Vodafone, mail.com, Posteo, mailbox.org, Zoho, Proton (Bridge), your host, your own server | Password or app password over IMAP and SMTP | | [Any IMAP server](providers/imap.md) |
 | Other JMAP servers | API token | | [JMAP](providers/jmap.md) |
 
-Postern does not support POP3 or Exchange Web Services (EWS).
+Postern does not support POP3 or Exchange Web Services (EWS). Tuta and HEY let no other mail
+apps in, so their mailboxes cannot be added.
 
 ## Add a mailbox
 
@@ -39,8 +41,8 @@ In the iOS and Android app, open **Settings → Mailboxes → Add mailbox**.
 The dialog then asks a few questions:
 
 1. **Where does your mail live?** Pick **Google** (Gmail, Google Workspace), **Microsoft**
-   (Outlook, Microsoft 365), **iCloud** (iCloud Mail, me.com) or **Other** (Fastmail, Yahoo,
-   any IMAP).
+   (Outlook, Microsoft 365), **iCloud** (iCloud Mail, me.com), **WEB.DE**, **GMX**, **Yahoo**,
+   **Fastmail** or **Other** (T-Online, IONOS, any IMAP).
 2. **Your email address.** Type the full address and click **Continue** (for Google and
    Microsoft the button says **Sign in with Google** or **Sign in with Microsoft**).
 3. **How to sign in.** The Hub looks up your address (see [autodetection](#autodetection)) and
