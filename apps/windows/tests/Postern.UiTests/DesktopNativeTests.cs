@@ -90,7 +90,7 @@ public partial class IntegrationTests
         Skip();
         // A message with a text file (Windows has a preview handler for .txt), through devmail's SMTP.
         var subject = "Meeting notes 3C " + Guid.NewGuid().ToString("N")[..6];
-        using (var smtp = new SmtpClient("127.0.0.1", 21025) { DeliveryMethod = SmtpDeliveryMethod.Network })
+        using (var smtp = new SmtpClient("127.0.0.1", App.SmtpPort) { DeliveryMethod = SmtpDeliveryMethod.Network })
         using (var msg = new MailMessage("Dana Kim <dana@work.test>", "you@work.test", subject, "Notes from today attached."))
         {
             var notes = "Meeting notes\r\n\r\n1. Ship the Windows app\r\n2. App Lock with Windows Hello\r\n3. Preview handlers for attachments\r\n";

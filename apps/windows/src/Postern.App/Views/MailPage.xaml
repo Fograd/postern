@@ -860,54 +860,60 @@
                             </Button>
                         </StackPanel>
                     </Grid>
-                    <TextBlock x:Name="ReaderSubject" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.AutomationId="ReaderSubject" />
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Border x:Name="ReaderMailboxChip" CornerRadius="10" Padding="8,2">
-                            <TextBlock x:Name="ReaderMailbox" Style="{StaticResource CaptionTextBlockStyle}" Foreground="White" />
-                        </Border>
-                        <TextBlock x:Name="ReaderCount" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <ItemsControl x:Name="ReaderChips" AutomationProperties.AutomationId="ReaderChips">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                        </ItemsControl>
-                    </StackPanel>
-                    <!-- Summarize (Hub capability ai and the AI buttons setting; web AiSummary). -->
-                    <Button x:Name="AiSummarize" Visibility="Collapsed" Click="OnAiSummarize" Background="Transparent" BorderThickness="0" Padding="6,4"
-                            Margin="-6,0,0,0" HorizontalAlignment="Left" x:Uid="MailPage_AiSummarize" AutomationProperties.AutomationId="AiSummarize">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <FontIcon Glyph="&#xE945;" FontSize="13" />
-                            <TextBlock x:Uid="MailPage_AiSummarizeText" />
+                    <!-- What stays above the conversation. In a low window it scrolls within its share
+                         (MailPage.Adaptive.cs), so the message keeps room. -->
+                    <ScrollViewer x:Name="ReaderHead" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Spacing="4">
+                        <TextBlock x:Name="ReaderSubject" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.AutomationId="ReaderSubject" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Border x:Name="ReaderMailboxChip" CornerRadius="10" Padding="8,2">
+                                <TextBlock x:Name="ReaderMailbox" Style="{StaticResource CaptionTextBlockStyle}" Foreground="White" />
+                            </Border>
+                            <TextBlock x:Name="ReaderCount" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <ItemsControl x:Name="ReaderChips" AutomationProperties.AutomationId="ReaderChips">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
                         </StackPanel>
-                    </Button>
-                    <Border x:Name="AiSummary" Visibility="Collapsed" CornerRadius="8" Padding="12,8,4,8" BorderThickness="1"
-                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            AutomationProperties.AutomationId="AiSummary">
-                        <Grid ColumnSpacing="10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE945;" FontSize="14" VerticalAlignment="Top" Margin="0,3,0,0" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                <ProgressRing x:Name="AiSummaryRing" Width="14" Height="14" IsActive="False" HorizontalAlignment="Left"
-                                              x:Uid="MailPage_AiSummaryRing" AutomationProperties.AutomationId="AiSummaryRing" />
-                                <TextBlock x:Name="AiSummaryText" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.AutomationId="AiSummaryText" />
-                                <HyperlinkButton x:Name="AiSummaryRetry" x:Uid="MailPage_TryAgain" Padding="0" Click="OnAiSummarize" Visibility="Collapsed"
-                                                 AutomationProperties.AutomationId="AiSummaryRetry" />
+                        <!-- Summarize (Hub capability ai and the AI buttons setting; web AiSummary). -->
+                        <Button x:Name="AiSummarize" Visibility="Collapsed" Click="OnAiSummarize" Background="Transparent" BorderThickness="0" Padding="6,4"
+                                Margin="-6,0,0,0" HorizontalAlignment="Left" x:Uid="MailPage_AiSummarize" AutomationProperties.AutomationId="AiSummarize">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE945;" FontSize="13" />
+                                <TextBlock x:Uid="MailPage_AiSummarizeText" />
                             </StackPanel>
-                            <Button Grid.Column="2" Click="OnAiDismiss" Background="Transparent" BorderThickness="0" Padding="8" VerticalAlignment="Top"
-                                    x:Uid="MailPage_AiDismiss" AutomationProperties.AutomationId="AiSummaryDismiss">
-                                <FontIcon Glyph="&#xE711;" FontSize="10" />
-                            </Button>
-                        </Grid>
-                    </Border>
-                    <InfoBar x:Name="ScreenerBar" IsOpen="False" IsClosable="False" Severity="Informational" AutomationProperties.AutomationId="ScreenerBar" />
-                    <Border x:Name="InviteCard" Visibility="Collapsed" Padding="14,10" CornerRadius="8" BorderThickness="1"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            AutomationProperties.AutomationId="InviteCard" />
+                        </Button>
+                        <Border x:Name="AiSummary" Visibility="Collapsed" CornerRadius="8" Padding="12,8,4,8" BorderThickness="1"
+                                Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                AutomationProperties.AutomationId="AiSummary">
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE945;" FontSize="14" VerticalAlignment="Top" Margin="0,3,0,0" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <ProgressRing x:Name="AiSummaryRing" Width="14" Height="14" IsActive="False" HorizontalAlignment="Left"
+                                                  x:Uid="MailPage_AiSummaryRing" AutomationProperties.AutomationId="AiSummaryRing" />
+                                    <TextBlock x:Name="AiSummaryText" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.AutomationId="AiSummaryText" />
+                                    <HyperlinkButton x:Name="AiSummaryRetry" x:Uid="MailPage_TryAgain" Padding="0" Click="OnAiSummarize" Visibility="Collapsed"
+                                                     AutomationProperties.AutomationId="AiSummaryRetry" />
+                                </StackPanel>
+                                <Button Grid.Column="2" Click="OnAiDismiss" Background="Transparent" BorderThickness="0" Padding="8" VerticalAlignment="Top"
+                                        x:Uid="MailPage_AiDismiss" AutomationProperties.AutomationId="AiSummaryDismiss">
+                                    <FontIcon Glyph="&#xE711;" FontSize="10" />
+                                </Button>
+                            </Grid>
+                        </Border>
+                        <InfoBar x:Name="ScreenerBar" IsOpen="False" IsClosable="False" Severity="Informational" AutomationProperties.AutomationId="ScreenerBar" />
+                        <Border x:Name="InviteCard" Visibility="Collapsed" Padding="14,10" CornerRadius="8" BorderThickness="1"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                AutomationProperties.AutomationId="InviteCard" />
+                        </StackPanel>
+                    </ScrollViewer>
                 </StackPanel>
 
                 <ListView x:Name="MessageList" Grid.Row="1" MaxHeight="220" SelectionMode="Single" ItemTemplateSelector="{StaticResource MessageSelector}"

@@ -463,8 +463,20 @@ public sealed partial class MailPage
     {
         // Queries like from:sam are not prose: no red squiggles under them.
         if (e.OriginalSource is TextBox { IsSpellCheckEnabled: true } box) box.IsSpellCheckEnabled = false;
-        // Recent searches open for a click or Tab into the box, not when the window hands it focus.
-        if (e.OriginalSource is Control { FocusState: FocusState.Programmatic }) return;
+        // Suggestions open when asked for: a click into the box, Ctrl+F or /. Not when Windows hands it
+        // the focus (at start, after a dialog, coming back from another window).
+        var asked = _searchAsked;
+        _searchAsked = false;
+        if (!asked && !ClickedSearch((e.OriginalSource as Control)?.FocusState))
+        {
+            // Only the empty box's recent searches: suggestions for what was typed stay.
+            if (_search.Text.Trim().Length == 0)
+            {
+                _search.IsSuggestionListOpen = false;
+                _search.ItemsSource = null;
+            }
+            return;
+        }
         if (_search.Text.Trim().Length == 0) ShowRecentSearches();
     }
 

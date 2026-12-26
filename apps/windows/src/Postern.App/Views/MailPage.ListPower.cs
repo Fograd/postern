@@ -84,7 +84,10 @@ public sealed partial class MailPage
     private void UpdateListPowerChrome()
     {
         var power = HasListPower;
-        var special = IsSpecialView;
+        // The attachment list covers every mailbox and has filters of its own: the mail list's
+        // buttons would do nothing there.
+        var special = IsSpecialView || IsAttachmentsView;
+        SelectButton.Visibility = IsAttachmentsView ? Visibility.Collapsed : Visibility.Visible;
         FilterButton.Visibility = power && !special ? Visibility.Visible : Visibility.Collapsed;
         SortButton.Visibility = special ? Visibility.Collapsed : Visibility.Visible;
         UpdateListPill();

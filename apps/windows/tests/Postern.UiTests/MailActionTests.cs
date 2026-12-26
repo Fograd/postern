@@ -384,6 +384,11 @@ public partial class MailActionTests
             .FirstOrDefault(e => (e.Properties.AutomationId.ValueOrDefault ?? "").StartsWith(idPrefix, StringComparison.Ordinal) && Name(e) == name), seconds)
         ?? throw new InvalidOperationException($"no menu item {name} (screenshot {app.Shot("failure-menu-" + name)})");
 
+    /// <summary>A menu item (a submenu too) by its text.</summary>
+    private static AutomationElement MenuByText(App app, string name, double seconds = 10) =>
+        TryAnywhere(app, r => r.FindAllDescendants(app.By.ByControlType(ControlType.MenuItem)).FirstOrDefault(e => Name(e) == name), seconds)
+        ?? throw new InvalidOperationException($"no menu item {name} (screenshot {app.Shot("failure-menu-" + name)})");
+
     private static void WaitNote(App app, string text, double seconds = 15) =>
         WaitUntil(() => app.TryFindText(text, app.Find("UndoBar", seconds: 5), 0.5) is not null, seconds, $"the note “{text}”");
 
@@ -637,6 +642,7 @@ public partial class MailActionTests
             Bar(app, "ReaderMove");
             App.Wait(600);
             app.Shot("menu-move-reader");
+            MenuByText(app, "you@work.test").Click();
             MenuByName(app, "Move-", "Projects").Click();
             WaitRow(app, subject, false);
             WaitNote(app, "Moved to Projects");
@@ -693,7 +699,9 @@ public partial class MailActionTests
             WaitRow(app, subject, true);
 
             Row(app, subject)!.RightClick();
+            // With two mailboxes each has a submenu of its folders.
             ClickPath(app, "MenuMove");
+            MenuByText(app, "you@work.test").Click();
             app.Shot("menu-move");
             MenuByName(app, "Move-", "Projects").Click();
             WaitRow(app, subject, false);
@@ -1138,6 +1146,9 @@ public partial class MailActionTests
         Skip();
         using var app = Launch(theme);
         var row = Row(app, "Atlas weekly sync", 120) ?? throw new InvalidOperationException("the seeded invitation is not in the Inbox");
+        // On a Hub with much newer mail it is further down the list.
+        row.Patterns.ScrollItem.PatternOrDefault?.ScrollIntoView();
+        App.Wait(500);
         row.Click();
         // The card is a Border (no automation peer); its answer buttons are what can be found.
         app.Find("Rsvp-tentative", seconds: 20);
@@ -1146,7 +1157,7 @@ public partial class MailActionTests
         if (theme == "dark") return;
         // The card is rebuilt when the message refreshes: find the button again.
         app.Find("Rsvp-tentative").Click();
-        WaitNote(app, "You answered maybe", 20);
+        WaitNote(app, "Answered: Maybe", 20);
         WaitUntil(() => app.Find("Rsvp-tentative").Patterns.Toggle.Pattern.ToggleState.Value == ToggleState.On, 30, "Maybe to stay chosen");
     }
 

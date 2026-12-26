@@ -105,8 +105,39 @@ public class ScamAndColumnsTests
         Assert.Equal("dot", wide[0].Id);
         var tight = ColumnModel.Layout(ColumnModel.Default, null, 600);
         Assert.Equal(600, tight.Sum(s => s.Width), 3);
-        Assert.Equal(ColumnModel.SubjectMin, tight.First(s => s.Id == "subject").Width, 3);
+        Assert.Equal(ColumnModel.SubjectComfort, tight.First(s => s.Id == "subject").Width, 3);
         Assert.All(tight, s => Assert.True(s.Width >= 20));
+        var tiny = ColumnModel.Layout(ColumnModel.Default, null, 492); // every other column at its minimum
+        Assert.Equal(ColumnModel.SubjectMin, tiny.First(s => s.Id == "subject").Width, 3);
+    }
+
+    /// <summary>At every width the columns appear at, the subject is the widest one.</summary>
+    [Theory]
+    [InlineData(420)]
+    [InlineData(600)]
+    [InlineData(640)]
+    [InlineData(680)]
+    [InlineData(700)]
+    [InlineData(720)]
+    [InlineData(760)]
+    [InlineData(900)]
+    public void Columns_SubjectHasTheMostRoom(double width)
+    {
+        foreach (var order in new[] { ColumnModel.Default, ColumnModel.All })
+        {
+            var slots = ColumnModel.Layout(ColumnModel.Shown(order, width), null, width - 16);
+            var subject = slots.First(s => s.Id == "subject").Width;
+            Assert.All(slots, s => Assert.True(s.Width <= subject, $"{s.Id} {s.Width:0} > subject {subject:0} at {width}"));
+        }
+    }
+
+    [Fact]
+    public void Columns_AResizedColumnKeepsItsWidth_TheOthersGiveWayAroundIt()
+    {
+        var widths = new Dictionary<string, double> { ["from"] = 250 };
+        var slots = ColumnModel.Layout(ColumnModel.Default, widths, 780);
+        Assert.Equal(250, slots.First(s => s.Id == "from").Width, 3);
+        Assert.Equal(ColumnModel.SubjectComfort, slots.First(s => s.Id == "subject").Width, 3);
     }
 
     [Fact]

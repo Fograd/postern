@@ -55,7 +55,7 @@ public sealed partial class RuleEditorPage
 
     private void BuildWhenSection()
     {
-        var sec = Section(_form, Loc.Get("RuleEditor_Runs"), id: "rule-runs");
+        var sec = Section(_form, null, id: "rule-runs"); // the card says "Runs" itself
 
         // When it runs
         var group = "rule-trigger-" + Guid.NewGuid().ToString("N");

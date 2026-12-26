@@ -81,7 +81,7 @@ try {
   if ($UiTest) {
     # -UiTest <filter|all>: UI Automation tests (tests\Postern.UiTests) against this Hub. Needs the desktop (desktop-run.ps1).
     $env:POSTERN_UI_EXE = Join-Path $app "src\Postern.App\bin\x64\$Configuration\net10.0-windows10.0.19041.0\win-x64\Postern.exe"
-    $env:POSTERN_UI_HUB = $hub; $env:POSTERN_UI_TOKEN_FILE = $tokenFile; $env:POSTERN_UI_DEVMAIL = "http://127.0.0.1:$ctlPort"
+    $env:POSTERN_UI_HUB = $hub; $env:POSTERN_UI_TOKEN_FILE = $tokenFile; $env:POSTERN_UI_DEVMAIL = "http://127.0.0.1:$ctlPort"; $env:POSTERN_UI_SMTP = $smtpPort
     $env:POSTERN_UI_SHOTS = if ($Shots) { $Shots } else { Join-Path $app "build\screenshots" }
     New-Item -ItemType Directory -Force $env:POSTERN_UI_SHOTS | Out-Null
     $filterArgs = if ($UiTest -ne "all") { @("--filter", $UiTest) } else { @() }

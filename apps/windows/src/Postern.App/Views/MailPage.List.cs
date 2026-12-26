@@ -147,7 +147,7 @@ public sealed partial class MailPage
     /// <summary>The chip and the spectrum under the list title.</summary>
     private void UpdateListChrome()
     {
-        var filter = _searchText is null || _query.View == "search" ? FilterMailbox : null;
+        var filter = !IsAttachmentsView && (_searchText is null || _query.View == "search") ? FilterMailbox : null;
         FilterChip.Visibility = filter is null ? Visibility.Collapsed : Visibility.Visible;
         if (filter is not null)
         {
@@ -161,7 +161,7 @@ public sealed partial class MailPage
     /// <summary>"All accounts ▾" / the mailbox's address under the title: narrows the list on screen.</summary>
     private void UpdateListAccountButton()
     {
-        var show = _query.View != "search" && _searchText is null && !IsSpecialView && SpaceMailboxes().Count > 1;
+        var show = _query.View != "search" && _searchText is null && !IsSpecialView && !IsAttachmentsView && SpaceMailboxes().Count > 1;
         ListAccountButton.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         if (show)
         {

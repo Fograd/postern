@@ -48,7 +48,15 @@ try {
   $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
   while (-not (Test-Path $done) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
   if (Test-Path $log) { Get-Content $log }
-  if (-not (Test-Path $done)) { Stop-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue; Write-Host "desktop-run: timed out"; exit 124 }
+  if (-not (Test-Path $done)) {
+    # Stopping the task only ends conhost: everything the script started (tests, the app, the dev Hub)
+    # would go on driving the desktop after the queue is handed to the next run. End that tree first.
+    Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" | Where-Object { $_.CommandLine -like "*$wrapper*" } |
+      ForEach-Object { & taskkill.exe /PID $_.ProcessId /T /F 2>&1 | Out-Null }
+    Stop-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
+    Write-Host "desktop-run: timed out"
+    exit 124
+  }
   exit [int](Get-Content $done)
 }
 finally {

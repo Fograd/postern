@@ -59,6 +59,14 @@ public sealed partial class RuleEditorPage : SettingsPage
         _initial = Snapshot();
 
         var p = NewPage(rule is null ? Loc.Get("Rules_New") : Loc.Get("RuleEditor_Edit"), Loc.Get("RuleEditor_Subtitle"));
+        // Title and text follow "Runs": a quick step is no rule that runs on every new message.
+        _refreshers.Add(() =>
+        {
+            var quick = _d.Trigger == "manual";
+            p.Title.Text = rule is not null ? Loc.Get("RuleEditor_Edit") : Loc.Get(quick ? "Rules_NewQuickStep" : "Rules_New");
+            p.Description.Text = Loc.Get(quick ? "RuleEditor_QuickSubtitle" : "RuleEditor_Subtitle");
+            p.Description.Visibility = _d.Trigger is "periodic" or "send" ? Visibility.Collapsed : Visibility.Visible;
+        });
         foreach (var b in SaveButtons("top")) p.Actions.Children.Add(b);
 
         BuildForm(rule);
@@ -311,7 +319,7 @@ public sealed partial class RuleEditorPage : SettingsPage
         {
             live.IsChecked = _d.Mode == "live";
             test.IsChecked = _d.Mode == "test";
-            modeHint.Text = _d.Mode == "live" ? Loc.Get("RuleEditor_HintLive") : Loc.Get("RuleEditor_HintTest");
+            modeHint.Text = _d.Mode == "test" ? Loc.Get("RuleEditor_HintTest") : Loc.Get(_d.Trigger == "manual" ? "RuleEditor_HintQuick" : "RuleEditor_HintLive");
             var sending = RuleModel.HasSendingStep(_d);
             sendTest.Visibility = sending && _d.Mode == "test" ? Visibility.Visible : Visibility.Collapsed;
             sendLive.Visibility = sending && _d.Mode == "live" ? Visibility.Visible : Visibility.Collapsed;

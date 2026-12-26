@@ -6136,6 +6136,9 @@ Klicken für die Vorschau · Rechtsklick zum Speichern · in einen Ordner ziehen
   <data name="RuleEditor_HeaderValue" xml:space="preserve">
     <value>Zu suchender Header-Wert</value>
   </data>
+  <data name="RuleEditor_HintQuick" xml:space="preserve">
+    <value>Die Schritte werden angewendet, wenn du sie ausführst.</value>
+  </data>
   <data name="RuleEditor_HintLive" xml:space="preserve">
     <value>Die Schritte werden auf neue E-Mails angewendet.</value>
   </data>
@@ -6315,6 +6318,9 @@ Klicken für die Vorschau · Rechtsklick zum Speichern · in einen Ordner ziehen
   </data>
   <data name="RuleEditor_StopNote" xml:space="preserve">
     <value>Solange die Regel im Test ist, laufen die Regeln darunter weiter.</value>
+  </data>
+  <data name="RuleEditor_QuickSubtitle" xml:space="preserve">
+    <value>Eine Schnellaktion läuft auf den Unterhaltungen, die du auswählst, wenn du sie ausführst.</value>
   </data>
   <data name="RuleEditor_Subtitle" xml:space="preserve">
     <value>Regeln laufen auf deinem Hub für jede neue E-Mail, auch wenn alle deine Geräte aus sind.</value>

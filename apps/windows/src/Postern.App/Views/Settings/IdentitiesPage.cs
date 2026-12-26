@@ -210,8 +210,10 @@ public sealed partial class IdentitiesPage : SettingsPage
                 ("head", $"{email}|{isDefault}", () => Header(id, email, isDefault)),
                 ("name", S(i, "name"), () => NameRow(id, S(i, "name"))),
                 ("reply", S(i, "replyTo"), () => ReplyRow(id, S(i, "replyTo"))),
+                ("font", $"{S(i, "composeFont")}|{I(i, "composeFontSize")}", () => FontRow(id, S(i, "composeFont"), I(i, "composeFontSize"))),
                 ("signatures", "", () => SignatureListRow(id, list)),
                 ("sigchoice", choiceSig, () => SignatureChoiceRow(id, typed)),
+                .. DelegationRows(i),
             ]);
             if (_lists.TryGetValue(id, out var ls) && !ls.Dirty && ls.ShownKey != ListKey(list)) ls.Load(list);
             return;

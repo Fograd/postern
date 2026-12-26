@@ -25,6 +25,15 @@ public sealed partial class MailPage
     private int _inviteGen;
     private string _inviteNote = "";
     private bool _inviteSilent;
+    // What the card can do without in a low window.
+    private FrameworkElement? _inviteTile, _inviteWho;
+
+    private void ApplyInviteCompact()
+    {
+        var shown = _lowReader ? Visibility.Collapsed : Visibility.Visible;
+        if (_inviteTile is not null) _inviteTile.Visibility = shown;
+        if (_inviteWho is not null) _inviteWho.Visibility = shown;
+    }
 
     private static Style Res(string key) => (Style)Application.Current.Resources[key];
     private static Brush ThemeBrush(string key) => (Brush)Application.Current.Resources[key];
@@ -65,6 +74,8 @@ public sealed partial class MailPage
                 },
             },
         };
+        _inviteTile = tile;
+        _inviteWho = null;
         var info = new StackPanel { Spacing = 2 };
         var title = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         title.Children.Add(new TextBlock { Text = string.IsNullOrEmpty(inv.Summary) ? Loc.Get("MailInvite_Title") : inv.Summary, Style = Res("BodyStrongTextBlockStyle"), TextWrapping = TextWrapping.Wrap });
@@ -87,6 +98,7 @@ public sealed partial class MailPage
             var who = InviteCaption(string.Join(" · ", parts));
             who.Foreground = ThemeBrush("TextFillColorSecondaryBrush");
             info.Children.Add(who);
+            _inviteWho = who;
         }
 
         // Conflicts from the mailbox's calendar (filled in when they arrive).
@@ -162,6 +174,7 @@ public sealed partial class MailPage
         InviteCard.Child = grid;
         PinTheme(InviteCard);
         InviteCard.Visibility = Visibility.Visible;
+        ApplyInviteCompact();
         if (!canceled && !inv.Counter) _ = LoadConflictsAsync(m, conflicts, mine);
     }
 
@@ -220,14 +233,20 @@ public sealed partial class MailPage
         AutomationProperties.SetName(comment, Loc.Get("Invite_AddNote"));
         AutomationProperties.SetAutomationId(comment, "ProposeNote");
         var err = new TextBlock { Foreground = ThemeBrush("SystemFillColorCriticalBrush"), TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
-        static StackPanel Row(string label, params UIElement[] items)
+        // In a narrow window the time goes under the date instead of being cut off.
+        static Grid Row(string label, params UIElement[] items)
         {
-            var p = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-            p.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, MinWidth = 48 });
-            foreach (var i in items) p.Children.Add(i);
-            return p;
+            var g = new Grid { ColumnSpacing = 8 };
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            g.ColumnDefinitions.Add(new ColumnDefinition());
+            g.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 6, 0, 0), MinWidth = 48 });
+            var fields = new Compose.WrapPanel { HorizontalSpacing = 8, VerticalSpacing = 6, StretchLast = false };
+            foreach (var i in items) fields.Children.Add(i);
+            Grid.SetColumn(fields, 1);
+            g.Children.Add(fields);
+            return g;
         }
-        var content = new StackPanel { Spacing = 12, Width = 440 };
+        var content = new StackPanel { Spacing = 12, MaxWidth = 440, MinWidth = 300 };
         content.Children.Add(new TextBlock { Text = Loc.Get("Invite_ProposeIntro"), TextWrapping = TextWrapping.Wrap });
         content.Children.Add(Row(Loc.Get("Invite_Starts"), startDate, startTime));
         content.Children.Add(Row(Loc.Get("Invite_Ends"), endDate, endTime));

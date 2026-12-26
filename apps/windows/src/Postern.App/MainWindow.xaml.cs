@@ -189,6 +189,12 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private void HideSearch()
+    {
+        SearchBox.Visibility = Visibility.Collapsed;
+        UpdateTitleBarRegions();
+    }
+
     private void ShowOnboarding((string Title, string Detail)? message)
     {
         _mail = null;
@@ -231,6 +237,7 @@ public sealed partial class MainWindow : Window
                     _mail = new MailPage(s, SearchBox, () => Hwnd) { HostWindow = this };
                     _mail.SignOutRequested += async () =>
                     {
+                        HideSearch(); // or the focus drops into it as the mail window goes
                         Host.Content = new StatusPage(StatusPage.Mode.SigningOut, s.Account.HubName);
                         await s.SignOutAsync();
                     };
@@ -258,7 +265,11 @@ public sealed partial class MainWindow : Window
                 _mail?.SetRestarting(true);
                 break;
             case SessionStatus.Starting:
-                if (_mail is null) Host.Content = new StatusPage(StatusPage.Mode.Starting, s.Account.HubName);
+                if (_mail is null)
+                {
+                    HideSearch();
+                    Host.Content = new StatusPage(StatusPage.Mode.Starting, s.Account.HubName);
+                }
                 else _mail.SetRestarting(true);
                 break;
             case SessionStatus.Failed:
@@ -734,6 +745,6 @@ public sealed partial class MainWindow : Window
         var ok = _mail?.SmokeReport() ?? false;
         Log.Info($"smoke: screen={Host.Content?.GetType().Name} status={_session?.Status} ok={ok}");
         if (_session is not null) await _session.DisposeAsync();
-        Environment.Exit(ok ? 0 : 1);
+        Program.End(ok ? 0 : 1);
     }
 }

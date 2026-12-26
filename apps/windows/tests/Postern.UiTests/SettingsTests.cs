@@ -127,7 +127,9 @@ public class SettingsTests
         name.Click();
         App.Type("Receipts");
         var value = app.Find("rule-conditions-0-value", root: w);
-        value.Click();
+        // Below the fold (under "Runs"): focusing it scrolls it into view, as tabbing there does.
+        value.Focus();
+        App.Wait(400);
         App.Type("@example");
         App.Wait(3000);
         app.Shot("settings-rule-editor", w);

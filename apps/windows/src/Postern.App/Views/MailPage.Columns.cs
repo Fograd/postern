@@ -176,10 +176,11 @@ public sealed partial class MailPage
     private void UpdateColumnHeader()
     {
         var shown = _columnLayout.Slots.Where(s => s.Id != ColumnModel.Dot).Select(s => s.Id).ToList();
-        var key = string.Join("|", _columnLayout.Slots.Select(s => $"{s.Id}:{s.X:0}:{s.Width:0}")) + $"|{_rowInset:0}|{_ls.SortBy}|{_ls.SortOrder}|{InSentView}|{HasListPower}";
-        if (key == _headerKey) return;
+        // The buttons are made again only when their set, order or text changes; a new width only
+        // moves them (rebuilding them on every step of a window resize flickered and lost the hover).
+        var key = string.Join("|", shown) + $"|{_ls.SortBy}|{_ls.SortOrder}|{InSentView}|{HasListPower}";
         // While a header or grip is held the buttons must stay the same objects (pointer capture).
-        if (_dragColumn is not null || _resizing is not null)
+        if (key == _headerKey || _dragColumn is not null || _resizing is not null)
         {
             PlaceHeader();
             return;
@@ -242,7 +243,8 @@ public sealed partial class MailPage
         var name = sorted ? $"{title}, {ListPower.OrderLabel(id, _ls.SortOrder)}" : title;
         AutomationProperties.SetName(b, name);
         AutomationProperties.SetAutomationId(b, "Column-" + id);
-        ToolTipService.SetToolTip(b, name);
+        // An icon needs its name, a sorted column its order; a written title needs no tooltip that repeats it.
+        if (icon || sorted) ToolTipService.SetToolTip(b, name);
         b.Click += (_, _) =>
         {
             if (_dragged || !Sortable(id) || !HasListPower) return;

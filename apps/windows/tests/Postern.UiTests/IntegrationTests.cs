@@ -172,7 +172,8 @@ public partial class IntegrationTests
         var from = App.LogText().Length;
         using var app = new App("light");
         var row = FirstRow(app);
-        App.WaitForLog("swipe: left=archive right=read", from, 30);
+        // Each side also names its long swipe: "left=archive/<long> right=read/<long>".
+        Assert.Contains(" right=read/", App.WaitForLog("swipe: left=archive/", from, 30));
         var r = row.BoundingRectangle;
         var y = r.Top + r.Height / 2;
         for (var i = 0; i < 2; i++)

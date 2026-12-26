@@ -147,6 +147,7 @@ public sealed class ConversationWindow : Window
         }
         bar.Children.Add(icon);
         _title.Style = SettingsUi.StyleRes("CaptionTextBlockStyle");
+        _title.TextWrapping = TextWrapping.NoWrap; // one line in the title bar, ellipsis in a narrow window
         _title.Text = name;
         AutomationProperties.SetAutomationId(_title, "ConversationTitle");
         Grid.SetColumn(_title, 1);

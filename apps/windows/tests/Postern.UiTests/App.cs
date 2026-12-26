@@ -19,6 +19,8 @@ public sealed class App : IDisposable
     public static string? Exe => Environment.GetEnvironmentVariable("POSTERN_UI_EXE");
     public static string Shots => Environment.GetEnvironmentVariable("POSTERN_UI_SHOTS") ?? Path.GetTempPath();
     public static string DevMail => Environment.GetEnvironmentVariable("POSTERN_UI_DEVMAIL") ?? "http://127.0.0.1:21080";
+    /// <summary>The fake SMTP of this dev Hub instance (dev-hub.ps1 -Instance moves all its ports).</summary>
+    public static int SmtpPort => int.TryParse(Environment.GetEnvironmentVariable("POSTERN_UI_SMTP"), out var p) ? p : 21025;
     public static bool Configured => !string.IsNullOrEmpty(Exe) && File.Exists(Exe);
 
     private readonly Application _app;

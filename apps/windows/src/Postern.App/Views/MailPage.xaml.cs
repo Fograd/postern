@@ -74,6 +74,8 @@ public sealed partial class MailPage : UserControl
         _search.QuerySubmitted += OnSearchSubmitted;
         _search.TextChanged += OnSearchTextChanged;
         _search.GettingFocus += OnSearchGettingFocus;
+        _search.PointerEntered += OnSearchPointerEntered;
+        _search.PointerExited += OnSearchPointerExited;
         ComposeWindow.Notice += OnComposeNotice;
         Services.Updates.Updater.Current.Changed += UpdateUpdateLink;
         UpdateUpdateLink();
@@ -87,6 +89,8 @@ public sealed partial class MailPage : UserControl
             _search.QuerySubmitted -= OnSearchSubmitted;
             _search.TextChanged -= OnSearchTextChanged;
             _search.GettingFocus -= OnSearchGettingFocus;
+            _search.PointerEntered -= OnSearchPointerEntered;
+            _search.PointerExited -= OnSearchPointerExited;
             _search.GotFocus -= OnSearchFocus;
         };
         Loaded += async (_, _) => await InitBodyAsync();
@@ -450,10 +454,30 @@ public sealed partial class MailPage : UserControl
         XamlRoot is not null && !Typing(FocusManager.GetFocusedElement(XamlRoot)) && _keys.Lookup(combo) is { } id && id != own ? id : null;
 
     private bool _searchFocusRequested;
+    // Read by OnSearchFocus, which runs after FocusSearch has returned.
+    private bool _searchAsked;
+    private bool _pointerOnSearch;
+
+    private void OnSearchPointerEntered(object sender, PointerRoutedEventArgs e) => _pointerOnSearch = true;
+    private void OnSearchPointerExited(object sender, PointerRoutedEventArgs e) => _pointerOnSearch = false;
+
+    /// <summary>
+    /// The focus came from a click into the box. "Pointer" alone isn't enough: when the focused row
+    /// goes away (the list changing to columns), WinUI moves the focus to the box and calls it that,
+    /// because the mouse was used last.
+    /// </summary>
+    private bool ClickedSearch(FocusState? state) => state == FocusState.Pointer && _pointerOnSearch;
 
     /// <summary>Ctrl+F and /: into the search box (recent searches open).</summary>
     private void FocusSearch()
     {
+        // Already in the box: no focus event will come.
+        if (XamlRoot is not null && Typing(FocusManager.GetFocusedElement(XamlRoot)) && _search.FocusState != FocusState.Unfocused)
+        {
+            if (_search.Text.Trim().Length == 0) ShowRecentSearches();
+            return;
+        }
+        _searchAsked = true;
         _searchFocusRequested = true;
         try
         {
@@ -473,8 +497,9 @@ public sealed partial class MailPage : UserControl
     /// </summary>
     private void OnSearchGettingFocus(UIElement sender, GettingFocusEventArgs e)
     {
-        if (_searchFocusRequested || e.FocusState == FocusState.Pointer || e.Direction != FocusNavigationDirection.None) return;
-        if (ThreadList.Visibility == Visibility.Visible && e.TrySetNewFocusedElement(ThreadList)) e.Handled = true;
+        if (_searchFocusRequested || ClickedSearch(e.FocusState) || e.Direction != FocusNavigationDirection.None) return;
+        // With the list hidden (a conversation in its place) the focus stays where it is.
+        if (ThreadList.Visibility == Visibility.Visible ? e.TrySetNewFocusedElement(ThreadList) : e.TryCancel()) e.Handled = true;
     }
 
     // ────────────────────────────────────── conversation list ──

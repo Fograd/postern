@@ -57,6 +57,8 @@ public sealed partial class MailPage
     /// <summary>Shows the attachment list when its view is selected (true: the list load is done), hides it otherwise.</summary>
     private bool ShowAttachmentsView()
     {
+        UpdateListPowerChrome();
+        UpdateListChrome();
         if (!IsAttachmentsView)
         {
             if (_attView is not null) _attView.Visibility = Visibility.Collapsed;
@@ -68,7 +70,6 @@ public sealed partial class MailPage
         ListEmpty.Visibility = Visibility.Collapsed;
         ListBusy.IsActive = false;
         _attView!.Visibility = Visibility.Visible;
-        UpdateListChrome();
         if (!_attLoaded) ReloadAttachments();
         return true;
     }

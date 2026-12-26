@@ -25,6 +25,13 @@ public sealed partial class MailPage
     private const double LowPane = 600, LowList = 520;
     /// <summary>Under this the date can't share the sender's line; under <see cref="SlimReader"/> the reply buttons are icons.</summary>
     private const double CrowdedReader = 680, SlimReader = 520;
+    /// <summary>How much of the reading pane's height subject, chips, summary and invite card may take.</summary>
+    private const double ReaderHeadShare = 0.45, MinReaderHead = 90;
+    /// <summary>Lower than this, the invite card keeps to title, time and answers.</summary>
+    private const double LowReader = 520;
+    /// <summary>Under this the signature badge would squeeze the sender's name, so it goes below it.</summary>
+    private const double BadgeBelowReader = 860;
+    private bool _badgeBelow, _lowReader;
 
     private bool _rail, _onePane, _low, _shortWindow;
     private bool _sidebarOpen, _sidebarHidden;
@@ -35,7 +42,13 @@ public sealed partial class MailPage
     private void InitAdaptive()
     {
         RootGrid.SizeChanged += (_, e) => Adapt(e.NewSize.Width, e.NewSize.Height);
-        ReaderPane.SizeChanged += (_, e) => AdaptReader(e.NewSize.Width);
+        ReaderPane.SizeChanged += (_, e) =>
+        {
+            AdaptReader(e.NewSize.Width);
+            ReaderHead.MaxHeight = Math.Max(MinReaderHead, e.NewSize.Height * ReaderHeadShare);
+            _lowReader = e.NewSize.Height < LowReader;
+            ApplyInviteCompact();
+        };
     }
 
     private bool _slimReader, _crowdedReader;
@@ -47,6 +60,7 @@ public sealed partial class MailPage
     private void AdaptReader(double width)
     {
         if (width <= 0) return;
+        PlaceSignatureBadge(width < BadgeBelowReader);
         var (slim, crowded) = (width < SlimReader, width < CrowdedReader);
         if (crowded != _crowdedReader && MsgReply.Parent is StackPanel actions)
         {
@@ -71,6 +85,23 @@ public sealed partial class MailPage
         ReplyBarAltText.Visibility = ReplyBarForwardText.Visibility = ReplyBarKeys.Visibility = text;
         ToolTipService.SetToolTip(ReplyBarAlt, slim ? ReplyBarAltText.Text : null);
         ToolTipService.SetToolTip(ReplyBarForward, slim ? ReplyBarForwardText.Text : null);
+    }
+
+    private void PlaceSignatureBadge(bool below)
+    {
+        if (below == _badgeBelow || _sigHost is null || MsgReply.Parent is not StackPanel actions) return;
+        _badgeBelow = below;
+        if (below)
+        {
+            actions.Children.Remove(_sigHost);
+            _sigHost.HorizontalAlignment = HorizontalAlignment.Left;
+            MsgPeople.Children.Add(_sigHost);
+        }
+        else
+        {
+            MsgPeople.Children.Remove(_sigHost);
+            actions.Children.Insert(0, _sigHost);
+        }
     }
 
     /// <summary>The list has little height: its header keeps to title, buttons and filters.</summary>

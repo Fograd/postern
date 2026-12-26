@@ -48,6 +48,7 @@ public sealed partial class MailPage
         {
             { Kind: NavKind.Folder or NavKind.Favorite, FolderId: { } id } when _s.State.Folder(id) is { } f => FolderMenu(f),
             { Kind: NavKind.Mailbox, MailboxId: { } mid } when _s.State.Mailbox(mid) is { } mb => MailboxMenu(mb),
+            { } saved => SavedSearchMenu(saved),
             _ => null,
         };
         if (item is { Query: { } q } && item.Kind != NavKind.Section && MarkAllReadCommands(q) is { } markCommands)

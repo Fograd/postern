@@ -176,7 +176,7 @@ public partial class MailActionTests
             File.WriteAllText(ReadingHook, "body fail");
             Messages(app)[1].Click();
             WaitUntil(() => Shown(app.TryFind("BodyRetry", seconds: 0.3)), 10, "the body error");
-            Assert.Equal("Couldn't load this message. Something went wrong.", Name(app.Find("BodyMessage")));
+            Assert.Equal("Couldn't load this message. Something went wrong on your Hub. Try again in a moment.", Name(app.Find("BodyMessage")));
             App.Wait(400);
             app.Shot("reader-body-error");
             File.Delete(ReadingHook);
@@ -188,7 +188,7 @@ public partial class MailActionTests
             File.WriteAllText(ReadingHook, "thread fail");
             Row(app, $"Wide {st}", 10)!.Click();
             WaitUntil(() => Shown(app.TryFind("ReaderErrorBar", seconds: 0.3)), 15, "the error banner");
-            Assert.NotNull(app.TryFindText("Couldn't open this conversation. Something went wrong.", app.Find("ReaderErrorBar"), 5));
+            Assert.NotNull(app.TryFindText("Couldn't open this conversation. Something went wrong on your Hub.", app.Find("ReaderErrorBar"), 5));
             App.Wait(400);
             app.Shot("reader-error");
             File.Delete(ReadingHook);

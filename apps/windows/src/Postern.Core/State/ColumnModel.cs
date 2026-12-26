@@ -26,6 +26,10 @@ public static class ColumnModel
     private static double LeavesBelow(string id) => id switch { Mailbox => 760, Size => 700, Tags => 640, _ => 0 };
     public const double DotWidth = 20, SubjectMin = 140;
 
+    /// <summary>Columns nobody has resized give way until the subject has this much (web SUBJECT_COMFORT;
+    /// a little more here, as the sender column is wider).</summary>
+    public const double SubjectComfort = 220;
+
     /// <summary>Known ids, each once, subject always among them (the default when nothing is usable).</summary>
     public static IReadOnlyList<string> Normalize(IEnumerable<string>? ids)
     {
@@ -90,20 +94,25 @@ public static class ColumnModel
     public static double Clamp(string id, double width) => Math.Clamp(width, MinWidth(id), MaxWidth);
 
     /// <summary>
-    /// Positions for the unread dot and the shown columns. Subject takes what is left; when that is
-    /// less than its minimum, the other columns give way down to theirs.
+    /// Positions for the unread dot and the shown columns. Subject takes what is left. Columns at their
+    /// default width give way so it keeps a comfortable width; when it would be less than its minimum,
+    /// every other column gives way down to its own.
     /// </summary>
     public static IReadOnlyList<ColumnSlot> Layout(IReadOnlyList<string> shown, IReadOnlyDictionary<string, double>? widths, double total)
     {
         var w = shown.ToDictionary(id => id, id => id == Subject ? SubjectMin
             : Clamp(id, widths is not null && widths.TryGetValue(id, out var v) ? v : DefaultWidth(id)));
-        var room = total - DotWidth - w.Values.Sum();
-        if (room < 0)
+        void GiveWay(double over, List<string> ids)
         {
-            var slack = w.Where(x => x.Key != Subject).Sum(x => x.Value - MinWidth(x.Key));
-            var take = slack <= 0 ? 0 : Math.Min(1, -room / slack);
-            foreach (var id in shown.Where(id => id != Subject).ToList()) w[id] -= (w[id] - MinWidth(id)) * take;
+            var slack = ids.Sum(id => w[id] - MinWidth(id));
+            if (over <= 0 || slack <= 0) return;
+            var take = Math.Min(1, over / slack);
+            foreach (var id in ids) w[id] -= (w[id] - MinWidth(id)) * take;
         }
+        var others = shown.Where(id => id != Subject).ToList();
+        if (w.ContainsKey(Subject))
+            GiveWay(w.Values.Sum() - SubjectMin + SubjectComfort + DotWidth - total, others.Where(id => widths?.ContainsKey(id) != true).ToList());
+        GiveWay(w.Values.Sum() + DotWidth - total, others);
         if (w.ContainsKey(Subject)) w[Subject] = Math.Max(0, total - DotWidth - w.Where(x => x.Key != Subject).Sum(x => x.Value));
         var slots = new List<ColumnSlot> { new(Dot, 0, DotWidth) };
         var x = DotWidth;

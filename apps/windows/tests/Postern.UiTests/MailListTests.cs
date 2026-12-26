@@ -313,7 +313,8 @@ public partial class MailActionTests
             var two = (string)ThreadNow($"Hover two {st}")["id"]!;
             Commands(new JsonObject { ["type"] = "thread.pin", ["threadIds"] = new JsonArray(two), ["pinned"] = true });
             WaitUntil(() => app.TryFind("Pinned", byName: true, root: List(app), seconds: 0.5) is not null, 30, "the Pinned heading");
-            WaitUntil(() => app.TryFind("Everything else", byName: true, root: List(app), seconds: 0.5) is not null, 10, "the Everything else heading");
+            // The rest keeps its date headings ("Everything else" is only used when the list has none).
+            WaitUntil(() => app.TryFind("Today", byName: true, root: List(app), seconds: 0.5) is not null, 10, "the Today heading under the pinned one");
             ScrollTo(app, 0);
             MoveReal(app.Find("NewMessageButton").BoundingRectangle.Center());
             App.Wait(800);
@@ -325,11 +326,11 @@ public partial class MailActionTests
             var one = (string)ThreadNow($"Hover one {st}")["id"]!;
             Commands(new JsonObject { ["type"] = "thread.pin", ["threadIds"] = new JsonArray(one), ["pinned"] = true });
             Commands(new JsonObject { ["type"] = "thread.pin", ["threadIds"] = new JsonArray(two), ["pinned"] = false });
-            // Unpinned, it moves under "Everything else".
+            // Unpinned, it moves below the pinned ones, under its date.
             WaitUntil(() =>
             {
                 var now = List(app).FindAllChildren(app.By.ByControlType(ControlType.ListItem)).Select(Name).ToList();
-                var rest = now.IndexOf("Everything else");
+                var rest = now.IndexOf("Today");
                 var at = now.FindIndex(n => n.Contains($"Hover two {st}", StringComparison.Ordinal));
                 return rest >= 0 && at > rest;
             }, 30, "the unpinned conversation under Everything else");

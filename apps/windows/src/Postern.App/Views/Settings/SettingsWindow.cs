@@ -433,7 +433,8 @@ public sealed class SettingsWindow : Window
         {
             _host.Content = _stack[^1].Page;
             var label = SettingsSections.Find(_current)?.Label ?? Loc.Get("SettingsWindow_TitleBar");
-            _crumbs.ItemsSource = new[] { label }.Concat(_stack.Select(s => s.Title)).ToList();
+            // A long title (a mail's subject) ends in "…": the bar cuts it off without one.
+            _crumbs.ItemsSource = new[] { label }.Concat(_stack.Select(s => s.Title.Length > 48 ? s.Title[..47].TrimEnd() + "…" : s.Title)).ToList();
             _crumbs.Visibility = Visibility.Visible;
             _nav.IsBackEnabled = true;
         }

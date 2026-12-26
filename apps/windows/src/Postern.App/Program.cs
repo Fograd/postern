@@ -42,8 +42,24 @@ public static class Program
         // closed (MainWindow); this catches any other way out. The installer waits for this process.
         Services.Updates.Updater.Current.OnExit();
         GC.KeepAlive(_running);
+        End(0);
         return 0;
     }
+
+    /// <summary>
+    /// Ends the process at once, without unloading its DLLs. Call it only when everything Postern has
+    /// to write is written. A normal return or Environment.Exit ends every other thread and then runs
+    /// each DLL's clean-up: after a PDF preview, Windows.Data.Pdf then releases its Direct3D device
+    /// and the graphics driver can wait for ever for a thread that is gone, leaving a windowless
+    /// Postern.exe on a full core that Task Manager can't end (and an update that never installs).
+    /// </summary>
+    public static void End(int code) => TerminateProcess(GetCurrentProcess(), (uint)code);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern nint GetCurrentProcess();
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern bool TerminateProcess(nint process, uint code);
 
     private static bool RedirectToRunningInstance()
     {

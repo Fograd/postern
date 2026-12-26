@@ -49,6 +49,50 @@ public partial class MailActionTests
         return chip;
     }
 
+    /// <summary>Recent searches open for a click or Ctrl+F only: not at start, and not when the focus comes back.</summary>
+    [Fact]
+    public void Search_SuggestionsOpenOnlyWhenAsked()
+    {
+        Skip();
+        using var app = new App("light");
+        _current = app;
+        List(app);
+        var box = app.Find("SearchBox", seconds: 60);
+        // Something to offer.
+        box.Click();
+        App.Type("invoice");
+        App.Keys(VirtualKeyShort.RETURN);
+        App.Wait(1500);
+        app.Click("SearchBox");
+        App.Keys(VirtualKeyShort.CONTROL, VirtualKeyShort.KEY_A);
+        App.Keys(VirtualKeyShort.BACK);
+        App.Keys(VirtualKeyShort.ESCAPE);
+        App.Wait(1000);
+
+        app.Dispose();
+        using var again = new App("light");
+        _current = again;
+        List(again);
+        App.Wait(3000);
+        Assert.NotEqual("TextBox", again.Automation.FocusedElement().ClassName);
+        Assert.Null(again.TryFindText("Clear recent searches", again.Window, 1));
+
+        // Back from another window (Settings), and after a dialog.
+        again.Window.SetForeground();
+        App.Keys(VirtualKeyShort.CONTROL, (VirtualKeyShort)0xBC /* comma */);
+        var settings = again.FindWindow("Settings", 30);
+        App.Wait(1500);
+        settings.Close();
+        App.Wait(1500);
+        Assert.NotEqual("TextBox", again.Automation.FocusedElement().ClassName);
+        Assert.Null(again.TryFindText("Clear recent searches", again.Window, 1));
+
+        // Asked for: Ctrl+F.
+        again.Window.SetForeground();
+        App.Keys(VirtualKeyShort.CONTROL, VirtualKeyShort.KEY_F);
+        Assert.NotNull(again.TryFindText("Clear recent searches", again.Window, 5));
+    }
+
     [Theory]
     [InlineData("light", "en")]
     [InlineData("dark", "de")]
@@ -133,6 +177,7 @@ public partial class MailActionTests
         App.Wait(2000);
         saved.RightClick();
         App.Wait(800);
+        Assert.NotNull(app.TryFind("SavedDelete", root: app.Automation.GetDesktop(), seconds: 5));
         app.Shot($"{tag}-saved-menu");
         App.Keys(VirtualKeyShort.ESCAPE);
         App.Wait(400);

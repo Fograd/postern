@@ -28,7 +28,6 @@ public sealed partial class MailPage
         {
             if (c.Splits) _ = LoadSavedSearchesAsync();
         };
-        NavList.ContextRequested += OnSavedSearchContext;
         _ = LoadSavedSearchesAsync();
     }
 
@@ -79,21 +78,17 @@ public sealed partial class MailPage
             });
     }
 
-    private void OnSavedSearchContext(UIElement sender, ContextRequestedEventArgs e)
+    /// <summary>A saved search's menu in the sidebar (part of <see cref="OnNavContextRequested"/>); null for other items.</summary>
+    private MenuFlyout? SavedSearchMenu(NavItem item)
     {
-        if (e.Handled) return;
-        var el = e.OriginalSource as FrameworkElement;
-        if ((el?.DataContext ?? (el as ContentControl)?.Content) is not NavItem item || SearchResults.SavedId(item.Key) is not { } id) return;
-        if (_savedSearches.FirstOrDefault(x => x.Id == id) is not { } s) return;
-        e.Handled = true;
+        if (SearchResults.SavedId(item.Key) is not { } id || _savedSearches.FirstOrDefault(x => x.Id == id) is not { } s) return null;
         var f = new MenuFlyout();
         f.Items.Add(Item(Loc.Get("MailSaved_Rename"), "\uE8AC", () => EditSavedSearchAsync(s, queryToo: false), auto: "SavedRename"));
         f.Items.Add(Item(Loc.Get("MailSaved_EditQuery"), "\uE70F", () => EditSavedSearchAsync(s, queryToo: true), auto: "SavedEdit"));
         f.Items.Add(Item(Loc.Get("MailSaved_ShowInInbox"), "\uE8A9", () => ChangeSavedSearchAsync(s, new JsonObject { ["placement"] = Split.Inbox }, Loc.Format("MailSaved_MovedToInbox", s.Name)), auto: "SavedToInbox"));
         f.Items.Add(new MenuFlyoutSeparator());
         f.Items.Add(Item(Loc.Get("MailSaved_Delete"), "\uE74D", () => DeleteSavedSearchAsync(s), auto: "SavedDelete"));
-        if (e.TryGetPosition(sender, out var p)) f.ShowAt(sender, p);
-        else f.ShowAt(el ?? sender as FrameworkElement);
+        return f;
     }
 
     private async Task EditSavedSearchAsync(Split s, bool queryToo)

@@ -248,7 +248,8 @@ public sealed class RuleQueuePage : SettingsPage
         var tries = Loc.Plural("RuleQueue_Tries", attempts);
         if (SettingsText.Date(o["nextAttemptAt"]) is { } next && open && status != "needs_attention")
             tries += " · " + Loc.Format("RuleQueue_NextTry", SettingsText.InSentence(SettingsText.FutureDate(next)));
-        lines.Children.Add(SettingsUi.Caption(tries));
+        // "0 attempts" under a sent message says nothing.
+        if (attempts > 0 || tries.Contains(" · ", StringComparison.Ordinal)) lines.Children.Add(SettingsUi.Caption(tries));
 
         var actions = SettingsUi.HStack(8);
         actions.Margin = new Thickness(0, 6, 0, 0);
