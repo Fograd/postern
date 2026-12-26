@@ -29,8 +29,8 @@ const MAX_WIDTH = 520;
 
 /** While nothing was resized here, the other columns give way until the subject has this much. */
 const SUBJECT_COMFORT = 190;
-/** Narrower than this: mailbox, size and tags leave the view (not the setting). */
-export const COMPACT_TABLE_WIDTH = 560;
+/** Narrower than this, a column leaves the view (not the setting): the subject needs the room more. */
+export const LEAVES_BELOW: Partial<Record<ListColumn, number>> = { mailbox: 760, size: 700, tags: 640 };
 /** Narrower than this: rows. */
 export const TABLE_MIN_WIDTH = 420;
 /** The unread dot before the first column, and the column menu's button after the last. */
@@ -53,7 +53,7 @@ export function normalizeColumns(stored: readonly ListColumn[] | undefined): Lis
 }
 
 export function shownColumns(columns: readonly ListColumn[], width: number): ListColumn[] {
-  return width < COMPACT_TABLE_WIDTH ? columns.filter((c) => c !== "mailbox" && c !== "size" && c !== "tags") : [...columns];
+  return columns.filter((c) => width >= (LEAVES_BELOW[c] ?? 0));
 }
 
 /** Switch a column on or off. A column switched on goes back near its usual place; the subject stays. */

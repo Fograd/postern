@@ -92,6 +92,7 @@ struct ColumnLayoutTests {
     @Test func widthsAndToggling() {
         let all = ListColumn.standard
         #expect(ColumnLayout.shown(all, width: 800) == all)
+        #expect(ColumnLayout.shown(all, width: 650) == [.flag, .attachment, .from, .subject, .tags, .date])
         #expect(ColumnLayout.shown(all, width: 500) == [.flag, .attachment, .from, .subject, .date])
         #expect(!ColumnLayout.usesTable(.columns, width: 400) && ColumnLayout.usesTable(.columns, width: 430))
         #expect(!ColumnLayout.usesTable(.rows, width: 900))

@@ -68,6 +68,9 @@ oder im Sortiermenü der Liste, in der Web- und der Windows-App im Sortiermenü 
 (nur im Spaltenlayout) unter **Layout** im Menü der Liste. Es ist dieselbe Einstellung wie
 **Einstellungen → Darstellung → Lesebereich**.
 
+Wird die Liste schmal, machen erst **Postfach**, dann **Größe** und **Tags** Platz, damit der Betreff
+lesbar bleibt. Mit mehr Platz kommen sie zurück.
+
 Welche Spalten du wählst und ihre Reihenfolge gelten für alle deine Geräte, die
 Breiten nur für dieses. Handys und schmale Fenster zeigen die gewohnten Zeilen.
 

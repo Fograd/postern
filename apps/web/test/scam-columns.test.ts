@@ -142,6 +142,8 @@ describe("columns", () => {
 
   it("drops mailbox, size and tags when narrow, and gives up the table when narrower", () => {
     expect(shownColumns([...DEFAULTS, "size"], 500)).toEqual(["flag", "attachment", "from", "subject", "date"]);
+    expect(shownColumns([...DEFAULTS, "size"], 650)).toEqual(["flag", "attachment", "from", "subject", "tags", "date"]);
+    expect(shownColumns([...DEFAULTS, "size"], 720)).toEqual(["flag", "attachment", "from", "subject", "tags", "date", "size"]);
     expect(shownColumns(DEFAULTS, 900)).toEqual(DEFAULTS);
     expect(tableFits(420)).toBe(true);
     expect(tableFits(419)).toBe(false);

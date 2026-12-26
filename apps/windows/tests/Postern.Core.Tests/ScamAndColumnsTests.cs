@@ -93,7 +93,8 @@ public class ScamAndColumnsTests
         Assert.Equal(ColumnModel.Default, ColumnModel.Toggle(without, "from"));
         Assert.Equal("size", ColumnModel.Toggle(ColumnModel.Default, "size")[^1]);
         Assert.Equal(["flag", "attachment", "from", "subject", "date"], ColumnModel.Shown(ColumnModel.Default, 500));
-        Assert.Equal(ColumnModel.Default, ColumnModel.Shown(ColumnModel.Default, 560));
+        Assert.Equal(["flag", "attachment", "from", "subject", "tags", "date"], ColumnModel.Shown(ColumnModel.Default, 650));
+        Assert.Equal(ColumnModel.Default, ColumnModel.Shown(ColumnModel.Default, 760));
     }
 
     [Fact]

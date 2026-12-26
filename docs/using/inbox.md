@@ -62,6 +62,9 @@ in its place. Choose it under **Message position**: on the Mac in the **View** m
 menu, in the web and Windows apps in the list's sort menu, on the iPad (column layout only) under
 **Layout** in the list's menu. It is the same setting as **Settings → Appearance → Reading pane**.
 
+When the list gets narrow, **Mailbox**, then **Size** and **Tags** step aside so the subject stays
+readable. They come back with more room.
+
 The columns you choose and their order apply to all your devices, the widths only to this one. Phones
 and narrow windows show the usual rows.
 

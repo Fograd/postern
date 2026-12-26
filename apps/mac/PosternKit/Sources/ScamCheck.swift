@@ -116,7 +116,7 @@ public enum ListColumn: String, Codable, Sendable, Hashable, CaseIterable, Ident
 public enum ColumnLayout {
     /// Under this width the list shows rows, whatever the setting says.
     public static let tableMinWidth: Double = 420
-    /// Under this width Mailbox, Size and Tags leave the view (not the setting).
+    /// Under this width the iPad shows rows.
     public static let fullMinWidth: Double = 560
 
     public static func usesTable(_ layout: ListLayout, width: Double) -> Bool {
@@ -138,7 +138,18 @@ public enum ColumnLayout {
 
     /// The columns to draw in a list this wide.
     public static func shown(_ columns: [ListColumn], width: Double) -> [ListColumn] {
-        width >= fullMinWidth ? columns : columns.filter { $0 != .mailbox && $0 != .size && $0 != .tags }
+        columns.filter { width >= leavesBelow($0) }
+    }
+
+    /// Under this list width a column leaves the view (not the setting): the subject needs the
+    /// room more.
+    private static func leavesBelow(_ column: ListColumn) -> Double {
+        switch column {
+        case .mailbox: 760
+        case .size: 700
+        case .tags: 640
+        default: 0
+        }
     }
 
     /// Switches a column on or off. A column switched on goes after its usual neighbour.
