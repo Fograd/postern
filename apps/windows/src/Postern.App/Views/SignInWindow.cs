@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -43,9 +44,15 @@ public sealed class SignInWindow : Window
         // Zero-access: the page seals the account key to this computer's device key (docs/dev/ZERO-ACCESS.md).
         _start = AppLogin.LoginUrl(hub, _pkce, AppLogin.DeviceName(Environment.MachineName), KeyStore.Device().PublicKeyBase64Url);
         Title = Loc.Format("SignIn_WindowTitle", string.IsNullOrEmpty(hubName) ? hub.Host : hubName);
-        Content = new Grid { Children = { _web } };
+        // The page takes a moment: a ring instead of an empty window.
+        var opening = new ProgressRing { IsActive = true, Width = 32, Height = 32 };
+        _web.NavigationCompleted += (_, _) => opening.IsActive = false;
+        Content = new Grid { Children = { opening, _web } };
         SystemBackdrop = new Microsoft.UI.Xaml.Media.MicaBackdrop();
-        AppWindow.Resize(new SizeInt32(520, 720));
+        AppTheme.Register(this);
+        // The system title bar follows the app's theme choice too, not only Windows' own.
+        if (AppTheme.Requested != ElementTheme.Default) AppWindow.TitleBar.PreferredTheme = AppTheme.Requested == ElementTheme.Dark ? TitleBarTheme.Dark : TitleBarTheme.Light;
+        PlaceOverOpener();
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "Postern.ico"));
         if (AppWindow.Presenter is OverlappedPresenter p)
         {
@@ -56,6 +63,27 @@ public sealed class SignInWindow : Window
         {
             if (!_exchanging) _done.TrySetResult(new SignInResult.Failure(true, Loc.Get("SignIn_CancelledTitle"), Loc.Get("SignIn_ClosedEarly")));
         };
+    }
+
+    [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern uint GetDpiForWindow(nint hwnd);
+
+    /// <summary>520 × 720 at the screen's scale, centred over the window it was opened from and inside its screen.</summary>
+    private void PlaceOverOpener()
+    {
+        var opener = GetForegroundWindow();
+        var scale = opener != 0 && GetDpiForWindow(opener) is > 0 and var dpi ? dpi / 96.0 : 1;
+        var size = new SizeInt32((int)(520 * scale), (int)(720 * scale));
+        if (opener == 0 || AppWindow.GetFromWindowId(Microsoft.UI.Win32Interop.GetWindowIdFromWindow(opener)) is not { } over)
+        {
+            AppWindow.Resize(size);
+            return;
+        }
+        var area = DisplayArea.GetFromWindowId(over.Id, DisplayAreaFallback.Nearest).WorkArea;
+        size.Height = Math.Min(size.Height, area.Height);
+        var x = Math.Clamp(over.Position.X + (over.Size.Width - size.Width) / 2, area.X, Math.Max(area.X, area.X + area.Width - size.Width));
+        var y = Math.Clamp(over.Position.Y + (over.Size.Height - size.Height) / 2, area.Y, area.Y + area.Height - size.Height);
+        AppWindow.MoveAndResize(new RectInt32(x, y, size.Width, size.Height));
     }
 
     /// <summary>Opens the window; <see cref="Result"/> completes with a device token, or why not.</summary>

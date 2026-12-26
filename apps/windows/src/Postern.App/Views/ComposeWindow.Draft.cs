@@ -512,10 +512,11 @@ public sealed partial class ComposeWindow
                 _originalHint.Visibility = Visibility.Collapsed;
                 Bump();
             };
-            var sp = new StackPanel { Orientation = Orientation.Horizontal };
-            var t = new TextBlock { Text = Loc.Get("Compose_OriginalAttachmentsHint"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+            var sp = new Grid { ColumnDefinitions = { new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }, new ColumnDefinition { Width = GridLength.Auto } }, HorizontalAlignment = HorizontalAlignment.Left };
+            var t = new TextBlock { Text = Loc.Get("Compose_OriginalAttachmentsHint"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
             _brushes.Set(t, TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
             sp.Children.Add(t);
+            Grid.SetColumn(link, 1);
             sp.Children.Add(link);
             _originalHint.Child = sp;
             _originalHint.Visibility = Visibility.Visible;

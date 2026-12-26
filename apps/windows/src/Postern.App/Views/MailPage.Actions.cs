@@ -744,6 +744,14 @@ public sealed partial class MailPage : ICommandContext
         var name = new TextBox { Header = Loc.Get("MailTag_Name"), PlaceholderText = Loc.Get("MailTag_NamePlaceholder") };
         AutomationProperties.SetAutomationId(name, "NewTagName");
         var colors = new GridView { SelectionMode = ListViewSelectionMode.Single, Header = Loc.Get("MailTag_Colour") };
+        // All colours on one line (the default item is wider, which left three on a line of their own).
+        var swatch = new Style(typeof(GridViewItem)) { BasedOn = (Style)Application.Current.Resources["DefaultGridViewItemStyle"] };
+        swatch.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, 34.0));
+        swatch.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, 34.0));
+        swatch.Setters.Add(new Setter(FrameworkElement.WidthProperty, 34.0));
+        swatch.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(0)));
+        swatch.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Center));
+        colors.ItemContainerStyle = swatch;
         foreach (var c in TagSwatches)
             colors.Items.Add(new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Background = Ui.Brush(c), Tag = c });
         colors.SelectedIndex = 3;
@@ -1338,8 +1346,8 @@ public sealed partial class MailPage : ICommandContext
             TextWrapping = TextWrapping.NoWrap,
             FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Cascadia Mono, Consolas"),
             FontSize = 12,
-            Height = 460,
-            Width = 720,
+            Height = DialogListHeight(460, 230),
+            Width = XamlRoot.Size.Width is > 0 and var room ? Math.Max(320, Math.Min(720, room - 96)) : 720,
         };
         ScrollViewer.SetHorizontalScrollBarVisibility(box, ScrollBarVisibility.Auto);
         ScrollViewer.SetVerticalScrollBarVisibility(box, ScrollBarVisibility.Auto);

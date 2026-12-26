@@ -568,7 +568,7 @@ public sealed partial class MailPage
         var box = new AutoSuggestBox { PlaceholderText = Loc.Get("MovePick_Placeholder"), QueryIcon = new SymbolIcon(Symbol.Find) };
         AutomationProperties.SetAutomationId(box, "MovePickerBox");
         AutomationProperties.SetName(box, Loc.Get("MovePick_Title"));
-        var list = new ListView { Height = 380, SelectionMode = ListViewSelectionMode.Single, IsItemClickEnabled = true };
+        var list = new ListView { Height = DialogListHeight(380, 290), SelectionMode = ListViewSelectionMode.Single, IsItemClickEnabled = true };
         AutomationProperties.SetAutomationId(list, "MovePickerList");
         ContentDialog? dialog = null;
         Func<Task>? chosen = null;

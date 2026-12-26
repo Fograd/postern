@@ -14,7 +14,7 @@ public sealed partial class StatusPage : UserControl
 
     public StatusPage(Mode mode, string hubName, (string Title, string Detail)? problem = null, string technical = "")
     {
-        var panel = new StackPanel { MaxWidth = 460, Spacing = 12, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var panel = new StackPanel { MaxWidth = 460, Spacing = 12, Margin = new Thickness(32), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         if (mode != Mode.Failed)
         {
             panel.Children.Add(new ProgressRing { IsActive = true, Width = 40, Height = 40 });
@@ -35,6 +35,7 @@ public sealed partial class StatusPage : UserControl
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
             var retry = new Button { Content = Loc.Get("Status_TryAgain"), Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
             retry.Click += (_, _) => RetryRequested?.Invoke();
+            retry.Loaded += (_, _) => retry.Focus(FocusState.Programmatic);
             var signOut = new Button { Content = Loc.Get("Status_SignOutComputer") };
             signOut.Click += (_, _) => SignOutRequested?.Invoke();
             buttons.Children.Add(retry);
@@ -58,6 +59,7 @@ public sealed partial class StatusPage : UserControl
                 });
             }
         }
-        Content = panel;
+        // Scrolls when "Details" is open in a small window.
+        Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollMode = ScrollMode.Disabled };
     }
 }

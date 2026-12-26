@@ -40,6 +40,14 @@ public sealed partial class OnboardingPage : UserControl
         if (message is { } m) Show(InfoBarSeverity.Warning, m.Title, m.Detail);
         Loaded += (_, _) => PlusButton.Focus(FocusState.Programmatic);
         Unloaded += (_, _) => _plus?.Cancel();
+        // A low window keeps both ways in on screen: no logo and less air around the card.
+        SizeChanged += (_, e) =>
+        {
+            var low = e.NewSize.Height < 640;
+            Logo.Visibility = low ? Visibility.Collapsed : Visibility.Visible;
+            Card.Margin = new Thickness(0, low ? 8 : 24, 0, low ? 8 : 24);
+            Card.Padding = new Thickness(40, low ? 20 : 36, 40, low ? 20 : 36);
+        };
     }
 
     // ───────────────────────────── Postern+ ──
@@ -145,6 +153,8 @@ public sealed partial class OnboardingPage : UserControl
         OwnHubButton.Visibility = Visibility.Collapsed;
         OwnHubPanel.Visibility = Visibility.Visible;
         HubBox.Focus(FocusState.Programmatic);
+        // In a low window the whole form, Continue included, comes into view.
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => ContinueButton.StartBringIntoView());
     }
 
     private void OnHubTextChanged(object sender, TextChangedEventArgs e)

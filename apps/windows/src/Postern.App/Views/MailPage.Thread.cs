@@ -841,7 +841,7 @@ public sealed partial class MailPage
             Child = parsedText,
             Visibility = Visibility.Collapsed,
         };
-        var list = new ListView { SelectionMode = ListViewSelectionMode.Single, IsItemClickEnabled = true, MaxHeight = 280 };
+        var list = new ListView { SelectionMode = ListViewSelectionMode.Single, IsItemClickEnabled = true, MaxHeight = DialogListHeight(280, 280) };
         AutomationProperties.SetName(list, title);
         AutomationProperties.SetAutomationId(list, "WhenPresets");
         foreach (var p in presets)

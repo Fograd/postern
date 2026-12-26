@@ -340,7 +340,7 @@ public sealed partial class ComposeWindow
     {
         Button Make(string text, string id, bool isCc, Action show)
         {
-            var b = new Button { Content = text, Padding = new Thickness(8, 4, 8, 5), Background = Ui.Transparent, BorderThickness = new Thickness(0), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 4, 0, 0) };
+            var b = new Button { Content = text, Padding = new Thickness(8, 4, 8, 5), Background = Ui.Transparent, BorderThickness = new Thickness(0), VerticalAlignment = VerticalAlignment.Top };
             Id(b, id, Loc.Get(isCc ? "Compose_AddCc" : "Compose_AddBcc"));
             ToolTipService.SetToolTip(b, Loc.Get(isCc ? "Compose_AddCcTip" : "Compose_AddBccTip"));
             b.Click += (_, _) => show();
@@ -384,6 +384,13 @@ public sealed partial class ComposeWindow
         }
         _titleBar.Children.Add(icon);
         _titleText.Style = SettingsUi.StyleRes("CaptionTextBlockStyle");
+        // One line: a long subject is cut with "…" before the save state and the caption buttons.
+        _titleText.TextWrapping = TextWrapping.NoWrap;
+        _titleBar.SizeChanged += (_, e) =>
+        {
+            var caption = (_window?.AppWindow.TitleBar.RightInset ?? 0) / Scale();
+            _titleText.MaxWidth = Math.Max(80, Math.Min(420, e.NewSize.Width - Math.Max(caption, 140) - 140));
+        };
         _titleText.Text = Loc.Get("Compose_TitleNew");
         Id(_titleText, "ComposeTitle");
         Grid.SetColumn(_titleText, 1);
@@ -426,6 +433,7 @@ public sealed partial class ComposeWindow
 
         var attach = Subtle(IconText("", Loc.Get("Compose_Attach")), "ComposeAttach", Loc.Get("Compose_AttachFiles"), Loc.Get("Compose_AttachFilesTip"));
         attach.Click += async (_, _) => await PickAttachmentsAsync();
+        _attachButton = attach;
         left.Children.Add(attach);
         var picture = Subtle(Icon(""), "ComposePicture", Loc.Get("Compose_InsertPicture"), Loc.Get("Compose_InsertPicture"));
         picture.Click += async (_, _) => await PickPictureAsync();
@@ -459,6 +467,13 @@ public sealed partial class ComposeWindow
         right.Children.Add(more);
         Grid.SetColumn(right, 2);
         commands.Children.Add(right);
+        _commands = commands;
+        _commandsLeft = left;
+        _commandsRight = right;
+        commands.SizeChanged += (_, _) => FitCommands();
+        // A reminder, templates or the AI button change what the row needs.
+        left.SizeChanged += (_, _) => FitCommands();
+        right.SizeChanged += (_, _) => FitCommands();
         Grid.SetRow(commands, 1);
         _root.Children.Add(commands);
 
@@ -476,18 +491,14 @@ public sealed partial class ComposeWindow
         Grid.SetRow(bars, 2);
         _root.Children.Add(bars);
 
-        // ── the card: fields, attachments, format bar, text
+        // ── the card: fields and attachments (scroll when they are many), format bar, text
         var card = new Grid { Margin = new Thickness(12, 0, 12, IsInline ? 8 : 12), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1) };
         _brushes.Set(card, Grid.BackgroundProperty, "SolidBackgroundFillColorQuarternaryBrush");
         _brushes.Set(card, Grid.BorderBrushProperty, "CardStrokeColorDefaultBrush");
-        var rows = new[] { "from", "d", "to", "d", "cc", "bcc", "subject", "d", "attach", "hint", "format", "editor" };
-        foreach (var r in rows) card.RowDefinitions.Add(new RowDefinition { Height = r == "editor" ? new GridLength(1, GridUnitType.Star) : GridLength.Auto });
-        var row = 0;
-        void Add(UIElement e)
-        {
-            Grid.SetRow((FrameworkElement)e, row++);
-            card.Children.Add(e);
-        }
+        foreach (var height in new[] { GridLength.Auto, GridLength.Auto, new GridLength(1, GridUnitType.Star) })
+            card.RowDefinitions.Add(new RowDefinition { Height = height });
+        var header = new StackPanel();
+        void Add(UIElement e) => header.Children.Add(e);
 
         var fromRow = new Grid { Padding = new Thickness(16, 6, 8, 6), MinHeight = 44 };
         fromRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(64) });
@@ -537,7 +548,20 @@ public sealed partial class ComposeWindow
         Add(_attachRow);
         Add(_originalHint);
 
-        Add(FormatBar());
+        var headerScroll = new ScrollViewer { Content = header, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollMode = ScrollMode.Disabled };
+        card.Children.Add(headerScroll);
+        // Many recipients never push the text away: the fields keep half the card and scroll.
+        // Inline the reading pane scrolls and the card is as tall as its content.
+        _to.Lines = _cc.Lines = _bcc.Lines = 3;
+        if (!IsInline) card.SizeChanged += (_, e) =>
+        {
+            headerScroll.MaxHeight = Math.Max(132, Math.Floor(e.NewSize.Height * 0.55));
+            _to.Lines = _cc.Lines = _bcc.Lines = e.NewSize.Height < 420 ? 2 : 3;
+        };
+
+        var format = (FrameworkElement)FormatBar();
+        Grid.SetRow(format, 1);
+        card.Children.Add(format);
 
         var editorHost = new Grid();
         editorHost.Children.Add(_editor);
@@ -551,7 +575,8 @@ public sealed partial class ComposeWindow
         _brushes.Set(_loading, Grid.BackgroundProperty, "SolidBackgroundFillColorQuarternaryBrush");
         Id(_loading, "ComposeLoading");
         editorHost.Children.Add(_loading);
-        Add(editorHost);
+        Grid.SetRow(editorHost, 2);
+        card.Children.Add(editorHost);
 
         Grid.SetRow(card, 3);
         _root.Children.Add(card);
@@ -570,6 +595,23 @@ public sealed partial class ComposeWindow
             var items = await e.DataView.GetStorageItemsAsync();
             await AttachFilesAsync(items.OfType<Windows.Storage.StorageFile>().ToList());
         };
+    }
+
+    private Grid? _commands;
+    private StackPanel? _commandsLeft, _commandsRight;
+    private Button? _attachButton;
+
+    /// <summary>A narrow window keeps every command in reach: "Attach" and "Remind me" lose their words (the tooltips keep them).</summary>
+    private void FitCommands()
+    {
+        if (_commands is not { ActualWidth: > 0 } row || _commandsLeft is null || _commandsRight is null) return;
+        var words = new[] { _attachButton?.Content, _remind.Content }.OfType<StackPanel>().Select(p => p.Children[^1]).ToList();
+        foreach (var w in words) w.Visibility = Visibility.Visible;
+        var all = new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity);
+        _commandsLeft.Measure(all);
+        _commandsRight.Measure(all);
+        if (_commandsLeft.DesiredSize.Width + _commandsRight.DesiredSize.Width + row.Padding.Left + row.Padding.Right + 2 * row.ColumnSpacing <= row.ActualWidth) return;
+        foreach (var w in words) w.Visibility = Visibility.Collapsed;
     }
 
     private static string Ctrl(string key) => Loc.Format("Compose_CtrlKey", key);

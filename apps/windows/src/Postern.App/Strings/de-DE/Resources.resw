@@ -4946,7 +4946,7 @@ Klicken für die Vorschau · Rechtsklick zum Speichern · in einen Ordner ziehen
     <value>Diese Zeitangabe wurde nicht erkannt</value>
   </data>
   <data name="MailWhen_Placeholder" xml:space="preserve">
-    <value>Versuche „tomorrow 9am“ oder „next monday“ (englische Eingabe)</value>
+    <value>z. B. „tomorrow 9am“ (auf Englisch)</value>
   </data>
   <data name="Main_SearchBox.AutomationProperties.Name" xml:space="preserve">
     <value>E-Mails durchsuchen</value>
@@ -8840,7 +8840,7 @@ Klicken für die Vorschau · Rechtsklick zum Speichern · in einen Ordner ziehen
     <value>{0} Unterhaltungen in einen Ordner verschieben</value>
   </data>
   <data name="MovePick_Placeholder" xml:space="preserve">
-    <value>In Ordner verschieben …</value>
+    <value>Ordner suchen …</value>
   </data>
   <data name="MovePick_None" xml:space="preserve">
     <value>Kein Ordner mit diesem Namen</value>

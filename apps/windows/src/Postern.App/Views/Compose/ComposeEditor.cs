@@ -823,6 +823,11 @@ internal sealed class ComposeEditor : Grid
             let q = 0; while (q < before.length - p && q < after.length - p && before[before.length - 1 - q] === after[after.length - 1 - q]) q++;
             const midBefore = before.slice(p, before.length - q), midAfter = after.slice(p, after.length - q);
             if (!midBefore.length && !midAfter.length) return;
+            // In or next to a list the change stays as made (only without its own undo step): putting
+            // it back through insertHTML, Chromium nests a list inside its own first item or pulls
+            // the new block into it, and text is lost.
+            const around = [before[p - 1] || '', ...midBefore, ...midAfter, before[before.length - q] || ''];
+            if (around.some(h => /<(ul|ol)[ >]/i.test(h))) { saveSel(); notify(); queueState(); return; }
             const sel = selPaths();
             try {
               const live = Array.from(ed.childNodes).slice(p, ed.childNodes.length - q);

@@ -397,7 +397,7 @@ public sealed partial class MailPage
 
         var box = new AutoSuggestBox { PlaceholderText = Loc.Get("MailPalette_Placeholder"), QueryIcon = new SymbolIcon(Symbol.Find) };
         AutomationProperties.SetAutomationId(box, "PaletteBox");
-        var list = new ListView { Height = 360, SelectionMode = ListViewSelectionMode.Single, IsItemClickEnabled = true };
+        var list = new ListView { Height = DialogListHeight(360, 230), SelectionMode = ListViewSelectionMode.Single, IsItemClickEnabled = true };
         AutomationProperties.SetAutomationId(list, "PaletteList");
         ContentDialog? dialog = null;
         Func<Task>? chosen = null;
@@ -548,6 +548,10 @@ public sealed partial class MailPage
         }
         return row;
     }
+
+    /// <summary>A list in a dialog: as tall as asked, or what a small window leaves beside the dialog's <paramref name="rest"/>, so no row is cut off out of reach.</summary>
+    private double DialogListHeight(double wanted, double rest) =>
+        XamlRoot?.Size.Height is > 0 and var h ? Math.Max(120, Math.Min(wanted, h - rest)) : wanted;
 
     /// <summary>ContentDialog caps itself at 548 px including its 24 px padding, which clips 520 px content.</summary>
     private static void Roomy(ContentDialog dialog) => dialog.Resources["ContentDialogMaxWidth"] = 640.0;

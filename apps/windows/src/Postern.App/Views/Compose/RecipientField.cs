@@ -25,8 +25,9 @@ internal sealed class RecipientField : Grid
     private readonly AppSession _s;
     private readonly ThemeBrushes _brushes;
     private readonly string _id;
-    private readonly WrapPanel _wrap = new() { VerticalAlignment = VerticalAlignment.Center };
+    private readonly WrapPanel _wrap = new() { VerticalAlignment = VerticalAlignment.Center, VerticalSpacing = 0 };
     private readonly AutoSuggestBox _box;
+    private readonly ScrollViewer _scroll = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollMode = ScrollMode.Disabled, VerticalAlignment = VerticalAlignment.Center, IsTabStop = false };
     private readonly TextBlock _error = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 0, 0, 6) };
     private readonly List<Address> _items = [];
     private CancellationTokenSource? _lookup;
@@ -46,7 +47,7 @@ internal sealed class RecipientField : Grid
         MinHeight = 44;
         Padding = new Thickness(16, 4, 8, 4);
 
-        var caption = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 10, 0, 0) };
+        var caption = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 8, 0, 0) };
         brushes.Set(caption, TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
         Children.Add(caption);
 
@@ -73,8 +74,11 @@ internal sealed class RecipientField : Grid
             else Commit();
             _box.ItemsSource = null;
         };
+        // Empty and not in use, the box is narrow, so it does not take a line of its own after the chips.
+        _box.GotFocus += (_, _) => _box.MinWidth = 160;
         _box.LostFocus += (_, _) =>
         {
+            if (_box.Text.Length == 0 && _items.Count > 0) _box.MinWidth = 24;
             // After a click on a suggestion has been handled (it empties the box first).
             DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
             {
@@ -83,8 +87,9 @@ internal sealed class RecipientField : Grid
         };
         _box.AddHandler(PreviewKeyDownEvent, new KeyEventHandler(OnPreviewKey), true);
         _wrap.Children.Add(_box);
-        SetColumn(_wrap, 1);
-        Children.Add(_wrap);
+        _scroll.Content = _wrap;
+        SetColumn(_scroll, 1);
+        Children.Add(_scroll);
 
         if (trailing is not null)
         {
@@ -102,6 +107,12 @@ internal sealed class RecipientField : Grid
     public event Action? Changed;
 
     public IReadOnlyList<Address> Value => _items;
+
+    /// <summary>How many lines of chips show before the field scrolls, so a long list never pushes Subject and the text away.</summary>
+    public int Lines
+    {
+        set => _scroll.MaxHeight = value * 32;
+    }
 
     private Func<string, bool>? _isExternal;
     private string? _externalTip;
@@ -125,6 +136,8 @@ internal sealed class RecipientField : Grid
         _items.Clear();
         _items.AddRange(list);
         Rebuild();
+        // A long list opens at its start.
+        _scroll.ChangeView(null, 0, null, true);
     }
 
     /// <summary>Turns typed text into chips. True when there was any.</summary>
@@ -180,6 +193,8 @@ internal sealed class RecipientField : Grid
         SetError(null);
         Rebuild();
         Changed?.Invoke();
+        // The box stays in view after its line moved.
+        if (_box.FocusState != FocusState.Unfocused) DispatcherQueue.TryEnqueue(() => _box.StartBringIntoView());
     }
 
     private void Remove(Address a)
@@ -190,6 +205,7 @@ internal sealed class RecipientField : Grid
 
     private void Rebuild()
     {
+        if (_box.FocusState == FocusState.Unfocused) _box.MinWidth = _items.Count > 0 ? 24 : 160;
         while (_wrap.Children.Count > 1) _wrap.Children.RemoveAt(0);
         for (var i = 0; i < _items.Count; i++) _wrap.Children.Insert(i, Chip(_items[i]));
     }
@@ -232,6 +248,8 @@ internal sealed class RecipientField : Grid
             Padding = new Thickness(10, 2, 3, 2),
             BorderThickness = new Thickness(1),
             Height = 26,
+            // A line of chips is as tall as the text box, so the field's label stays level with them.
+            Margin = new Thickness(0, 3, 0, 3),
         };
         _brushes.Set(chip, Border.BackgroundProperty, valid ? "ControlFillColorSecondaryBrush" : "SystemFillColorCriticalBackgroundBrush");
         _brushes.Set(chip, Border.BorderBrushProperty, !valid ? "SystemFillColorCriticalBrush" : external ? "SystemFillColorCautionBrush" : "ControlStrokeColorDefaultBrush");

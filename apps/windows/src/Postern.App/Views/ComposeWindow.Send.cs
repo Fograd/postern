@@ -272,8 +272,10 @@ public sealed partial class ComposeWindow
         var problem = ComposeRules.Check(_to.Value, _cc.Value, _bcc.Value, _replyMode, _quoteState == "failed");
         if (problem is not null)
         {
-            ShowInfo(problem.Message, InfoBarSeverity.Error);
             var field = problem.Field switch { "cc" => _cc, "bcc" => _bcc, "to" => _to, _ => null };
+            // Said once: under the field it is about, or in the window's message bar.
+            if (field is null) ShowInfo(problem.Message, InfoBarSeverity.Error);
+            else HideInfo();
             if (problem.Field == "cc") ShowCc(true);
             if (problem.Field == "bcc") ShowBcc(true);
             field?.SetError(problem.Message);
@@ -460,6 +462,8 @@ public sealed partial class ComposeWindow
         _followUp = f;
         _remind.Content = IconText(f is null ? "" : "", f is null ? Loc.Get("Compose_Remind") : Loc.Format("Compose_RemindWith", f.Value.Label));
         AutomationProperties.SetName(_remind, f is null ? Loc.Get("Compose_RemindName") : Loc.Format("Compose_ReminderSet", f.Value.Label));
+        // The tooltip keeps the time when a narrow window shows only the bell.
+        ToolTipService.SetToolTip(_remind, AutomationProperties.GetName(_remind));
     }
 
     /// <summary>A date and a time in the future (web WhenPicker's "pick a date").</summary>

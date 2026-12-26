@@ -9069,7 +9069,7 @@ Click to preview · right-click to save · drag to a folder</value>
     <value>Move {0} conversations to a folder</value>
   </data>
   <data name="MovePick_Placeholder" xml:space="preserve">
-    <value>Move to folder…</value>
+    <value>Search folders…</value>
   </data>
   <data name="MovePick_None" xml:space="preserve">
     <value>No folder with that name</value>

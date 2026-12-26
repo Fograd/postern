@@ -23,7 +23,10 @@ public sealed partial class ComposeWindow
     private bool _syncingFormat;
     private FormatState _formatState = new(false, false, false, false, false, false, false, false);
     private TextBlock? _fontLabel, _sizeLabel;
-    private ScrollViewer? _formatScroll;
+    private StackPanel? _formatRow;
+    private DropDownButton? _formatMore;
+    /// <summary>What each format bar control does, for More when the bar has no room for it.</summary>
+    private readonly Dictionary<Control, (string Key, string Label, string Glyph, Action? Run)> _formatEntries = [];
     private FontIcon? _alignIcon;
     /// <summary>The signature and quote lines added on switching to plain text: taken off again on switching back while they are unchanged.</summary>
     private string _plainSuffix = "";
@@ -57,6 +60,7 @@ public sealed partial class ComposeWindow
             Id(c, "ComposeFormat" + key, label);
             ToolTipService.SetToolTip(c, keys.Length > 0 ? Loc.Format("Compose_TipWithKeys", label, keys) : label);
             _formatControls.Add(c);
+            _formatEntries[c] = (key, label, "", null);
             bar.Children.Add(c);
             return c;
         }
@@ -65,11 +69,15 @@ public sealed partial class ComposeWindow
             // Segoe Fluent Icons has no numbered-list glyph that renders everywhere: "1." in text instead.
             object content = glyph.Length > 0 ? Icon(glyph, 14) : new TextBlock { Text = "1.", FontSize = 13, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Margin = new Thickness(1, -1, 1, 0) };
             var b = Add(new ToggleButton { Content = content, Padding = new Thickness(7, 5, 7, 5), Background = Ui.Transparent, BorderThickness = new Thickness(0), IsTabStop = true }, key, label, keys);
-            b.Click += (_, _) =>
+            void Run()
             {
-                if (_syncingFormat) return;
                 act();
                 if (key != "Link") _editor.Refocus();
+            }
+            _formatEntries[b] = (key, label, glyph, Run);
+            b.Click += (_, _) =>
+            {
+                if (!_syncingFormat) Run();
             };
             _format[key] = b;
             return b;
@@ -77,11 +85,13 @@ public sealed partial class ComposeWindow
         Button Plain(string key, string glyph, string label, string keys, Action act)
         {
             var b = Add(new Button { Content = Icon(glyph, 14), Padding = new Thickness(7, 5, 7, 5), Background = Ui.Transparent, BorderThickness = new Thickness(0) }, key, label, keys);
-            b.Click += (_, _) =>
+            void Run()
             {
                 act();
                 _editor.Refocus();
-            };
+            }
+            _formatEntries[b] = (key, label, glyph, Run);
+            b.Click += (_, _) => Run();
             return b;
         }
         DropDownButton Drop(string key, object content, string label, string keys, FlyoutBase flyout)
@@ -129,6 +139,7 @@ public sealed partial class ComposeWindow
         table.Click += (_, _) => { if (!_formatState.InTable) _ = InsertTableAsync(); };
         var emoji = Add(new Button { Content = Icon("\uE76E", 14), Padding = new Thickness(7, 5, 7, 5), Background = Ui.Transparent, BorderThickness = new Thickness(0) }, "Emoji", Loc.Get("Compose_FmtEmoji"), Loc.Format("Compose_WinKey", "."));
         emoji.Click += (_, _) => _ = ShowEmojiPanelAsync();
+        _formatEntries[emoji] = ("Emoji", Loc.Get("Compose_FmtEmoji"), "\uE76E", () => _ = ShowEmojiPanelAsync());
         Plain("Clear", "\uE75C", Loc.Get("Compose_FmtClear"), Ctrl("\\"), _editor.ClearFormatting);
         var moreMenu = new MenuFlyout();
         moreMenu.Opening += (_, _) => BuildMoreMenu(moreMenu);
@@ -136,26 +147,89 @@ public sealed partial class ComposeWindow
         _formatControls.Remove(more); // stays on in plain text: it switches back
         bar.Children.Remove(more); // always in view, right of the part that scrolls
         _editor.StateChanged += ApplyFormatState;
-        var scroll = new ScrollViewer
-        {
-            Content = bar,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden,
-            HorizontalScrollMode = ScrollMode.Enabled,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            VerticalScrollMode = ScrollMode.Disabled,
-        };
-        _formatScroll = scroll;
+        _formatRow = bar;
+        _formatMore = more;
         var row = new Grid();
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         more.Margin = new Thickness(0, 0, 10, 0);
         more.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(more, 1);
-        row.Children.Add(scroll);
+        row.Children.Add(bar);
         row.Children.Add(more);
+        row.SizeChanged += (_, e) => FitFormatBar(e.NewSize.Width);
         var border = new Border { Child = row, BorderThickness = new Thickness(0, 0, 0, 1) };
         _brushes.Set(border, Border.BorderBrushProperty, "DividerStrokeColorDefaultBrush");
         return border;
+    }
+
+    /// <summary>One line at every width: what does not fit leaves the bar and is found in More (…).</summary>
+    private void FitFormatBar(double width)
+    {
+        if (_formatRow is not { } bar || width <= 0) return;
+        var all = new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity);
+        foreach (var c in bar.Children) c.Visibility = Visibility.Visible;
+        _formatMore!.Measure(all);
+        var room = width - _formatMore.DesiredSize.Width - bar.Padding.Left;
+        double x = 0;
+        UIElement? last = null;
+        foreach (var c in bar.Children)
+        {
+            c.Measure(all);
+            x += c.DesiredSize.Width + bar.Spacing;
+            if (x > room) c.Visibility = Visibility.Collapsed;
+            else last = c;
+        }
+        if (last is Border separator) separator.Visibility = Visibility.Collapsed;
+    }
+
+    /// <summary>The controls the bar had no room for, as menu items at the top of More.</summary>
+    private void AddOverflowedFormats(MenuFlyout menu)
+    {
+        if (_formatRow is null) return;
+        var added = false;
+        foreach (var c in _formatRow.Children.OfType<Control>())
+        {
+            if (c.Visibility == Visibility.Visible || !_formatEntries.TryGetValue(c, out var f) || f.Key == "InsertTable") continue;
+            added = true;
+            MenuFlyoutItemBase item;
+            if (f.Key is "Font" or "Size" or "Align")
+            {
+                var sub = new MenuFlyoutSubItem { Text = f.Label };
+                var built = new MenuFlyout();
+                if (f.Key == "Font") BuildFontMenu(built);
+                else if (f.Key == "Size") BuildSizeMenu(built);
+                else BuildAlignMenu(built);
+                foreach (var i in built.Items.ToList())
+                {
+                    built.Items.Remove(i);
+                    sub.Items.Add(i);
+                }
+                item = sub;
+            }
+            else if (c is DropDownButton { Flyout: { } palette })
+            {
+                var open = new MenuFlyoutItem { Text = f.Label };
+                open.Click += (_, _) => DispatcherQueue.TryEnqueue(() => palette.ShowAt(_formatMore));
+                item = open;
+            }
+            else if (c is ToggleButton t)
+            {
+                var toggle = new ToggleMenuFlyoutItem { Text = f.Label, IsChecked = t.IsChecked == true };
+                toggle.Click += (_, _) => f.Run?.Invoke();
+                item = toggle;
+            }
+            else
+            {
+                var plain = new MenuFlyoutItem { Text = f.Label };
+                if (f.Glyph.Length > 0) plain.Icon = new FontIcon { Glyph = f.Glyph };
+                plain.Click += (_, _) => f.Run?.Invoke();
+                item = plain;
+            }
+            Id(item, "ComposeFormat" + f.Key);
+            menu.Items.Add(item);
+        }
+        if (added) menu.Items.Add(new MenuFlyoutSeparator());
     }
 
     private void ApplyFormatState(FormatState s)
@@ -230,6 +304,7 @@ public sealed partial class ComposeWindow
         menu.Items.Clear();
         var plain = _editor.IsPlain;
         var s = _formatState;
+        if (!plain) AddOverflowedFormats(menu);
         void Toggle(string label, string id, bool on, Action act, string keys = "")
         {
             var i = new ToggleMenuFlyoutItem { Text = label, IsChecked = on, IsEnabled = !plain };
@@ -380,7 +455,7 @@ public sealed partial class ComposeWindow
     {
         foreach (var c in _formatControls) c.IsEnabled = on;
         // Plain text has no formatting: the bar goes, More stays (it switches back).
-        if (_formatScroll is not null) _formatScroll.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        if (_formatRow is not null) _formatRow.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>The person's own text in the plain view: without the signature and quote added on switching, and without quoted lines.</summary>

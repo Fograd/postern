@@ -36,9 +36,10 @@ public sealed partial class MailPage
         MsgReact.Click += (_, _) => ShowReactPalette();
         AutomationProperties.SetName(MsgReact, Loc.Get("Reaction_React"));
         ToolTipService.SetToolTip(MsgReact, Loc.Get("Reaction_React"));
-        MsgFrom.Tapped += (_, e) => OpenPersonFromHeader(e, from: true);
+        // handledEventsToo: a text that can be selected keeps the tap to itself, and the name then does nothing.
+        MsgFrom.AddHandler(UIElement.TappedEvent, new TappedEventHandler((_, e) => OpenPersonFromHeader(e, from: true)), true);
         MsgAvatar.Tapped += (_, e) => OpenPersonFromHeader(e, from: true);
-        MsgTo.Tapped += (_, e) => OpenPersonFromHeader(e, from: false);
+        MsgTo.AddHandler(UIElement.TappedEvent, new TappedEventHandler((_, e) => OpenPersonFromHeader(e, from: false)), true);
         ToolTipService.SetToolTip(MsgFrom, Loc.Get("Person_ShowCardTip"));
         ToolTipService.SetToolTip(MsgTo, Loc.Get("Person_ShowCardTip"));
     }

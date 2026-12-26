@@ -63,7 +63,8 @@ public sealed class ShellPreviewWindow : Window
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(BarHeight) });
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         var bar = new Grid { Padding = new Thickness(16, 0, 0, 0), ColumnSpacing = 8 };
-        foreach (var w in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto, new GridLength(150) })
+        // The name takes what is left and is cut with "…", so a long one never pushes the buttons under the caption buttons.
+        foreach (var w in new[] { new GridLength(1, GridUnitType.Star), new GridLength(0), GridLength.Auto, GridLength.Auto, new GridLength(150) })
             bar.ColumnDefinitions.Add(new ColumnDefinition { Width = w });
         var title = new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Style = Settings.SettingsUi.StyleRes("BodyStrongTextBlockStyle") };
         AutomationProperties.SetAutomationId(title, "ShellPreviewTitle");
@@ -92,6 +93,15 @@ public sealed class ShellPreviewWindow : Window
         root.Children.Add(_failed);
         Content = root;
         SetTitleBar(bar);
+        AppTheme.Register(this);
+        var escape = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = Windows.System.VirtualKey.Escape };
+        escape.Invoked += (_, e) =>
+        {
+            e.Handled = true;
+            Close();
+        };
+        root.KeyboardAccelerators.Add(escape);
+        root.KeyboardAcceleratorPlacementMode = Microsoft.UI.Xaml.Input.KeyboardAcceleratorPlacementMode.Hidden;
 
         _proc = (h, m, w, l) => Native.DefWindowProc(h, m, w, l);
         AppWindow.Changed += (_, e) =>
