@@ -76,13 +76,12 @@ struct ThreadListView: View {
                     // Over the header, so the titles stand right on their columns.
                     if showsFilters { filterChips.padding(.vertical, 6).background(.bar) }
                     if model.isSearching { SearchChipRow(model: model).padding(.vertical, 6).background(.bar) }
+                    if showsActiveFilters { activeFilters.padding(.vertical, 6).background(.bar) }
                     ColumnHeader(model: model, columns: store.settings.listColumns, shown: columns.shown, widths: columns.widths, selecting: selecting)
                 }
             }
         }
         .navigationTitle(selecting ? "\(picked.count) selected" : model.title)
-        // Apple Mail's "Filtered by: Unread" under the title while a filter is on.
-        .navigationSubtitle(selecting ? "" : QuickFilter.caption(model.filters) ?? "")
         // Left to itself the field lands in the empty conversation column when there is one.
         .searchable(text: $model.searchText, placement: wide ? .navigationBarDrawer(displayMode: .always) : .automatic, prompt: "Search mail")
         .searchToolbarBehavior(wide ? .automatic : .minimize)
@@ -140,6 +139,12 @@ struct ThreadListView: View {
         }
         if model.isSearching && !table {
             SearchChipRow(model: model)
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 8, trailing: 0))
+                .listRowSeparator(.hidden)
+                .selectionDisabled()
+        }
+        if showsActiveFilters && !table {
+            activeFilters
                 .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 8, trailing: 0))
                 .listRowSeparator(.hidden)
                 .selectionDisabled()
@@ -282,6 +287,31 @@ struct ThreadListView: View {
         }
     }
 
+    private var showsActiveFilters: Bool { model.listPower && !model.filters.isEmpty && !selecting }
+
+    /// What the list is filtered by, each with an x that takes it off (as on the web and Windows).
+    private var activeFilters: some View {
+        chipRow {
+            ForEach(QuickFilter.allCases.filter(model.filters.contains)) { f in
+                Button { model.toggle(f) } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "line.3.horizontal.decrease").imageScale(.small)
+                        Text(f.label).lineLimit(1)
+                        Image(systemName: "xmark").imageScale(.small)
+                    }
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.tint)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(.tint.opacity(0.14), in: Capsule())
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Stop filtering by \(f.label)"))
+            }
+        }
+    }
+
     private func chipRow(@ViewBuilder _ content: () -> some View) -> some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8, content: content).padding(.horizontal, 16)
@@ -317,6 +347,10 @@ struct ThreadListView: View {
                 ContentUnavailableView(model.view == "inbox" ? "Inbox zero" : "Nothing here", systemImage: "tray")
             }
         }
+    }
+
+    private var showsBanner: Bool {
+        store.locked || store.isUpdatingHub || !store.hubOnline || (longOffline && store.connection != .online)
     }
 
     @ViewBuilder
@@ -407,7 +441,7 @@ struct ThreadListView: View {
             Picker("Account", selection: $model.mailboxFilter) {
                 Label("All Accounts", systemImage: "tray.2").tag(ID?.none)
                 ForEach(store.mailboxes) { m in
-                    Label(names[m.id] ?? m.email, systemImage: "circle.fill").tag(ID?.some(m.id))
+                    Label { Text(names[m.id] ?? m.email) } icon: { MenuDot(color: Color(hex: m.color)) }.tag(ID?.some(m.id))
                 }
             }
         } label: {
@@ -419,7 +453,13 @@ struct ThreadListView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .principal) {
-            ZStack { banner }
+            ZStack {
+                // This item takes the title's place, so beside other columns it says it itself.
+                if wide && !showsBanner {
+                    Text(selecting ? String(localized: "\(picked.count) selected") : model.title).font(.headline).lineLimit(1)
+                }
+                banner
+            }
                 .animation(.snappy(duration: 0.25), value: [longOffline && store.connection != .online, store.hubOnline, store.locked, store.isUpdatingHub])
         }
         if selecting {
@@ -529,14 +569,13 @@ struct ThreadListView: View {
         }
     }
 
-    /// Apple Mail's filter button: a tap turns the filter on or off, holding it chooses what
-    /// it filters by.
+    /// The filter button: a tap shows what the list can be filtered by. (Never a silent switch
+    /// with the choices behind a long press: nobody finds those.)
     private var filterButton: some View {
         Menu {
             Section("Filter By") {
                 ForEach(QuickFilter.allCases) { f in
                     Toggle(f.label, isOn: Binding(get: { model.filters.contains(f) }, set: { _ in model.toggle(f) }))
-                        .menuActionDismissBehavior(.disabled)
                 }
             }
             if !model.filters.isEmpty {
@@ -544,12 +583,9 @@ struct ThreadListView: View {
             }
         } label: {
             Label("Filter", systemImage: model.filters.isEmpty ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
-        } primaryAction: {
-            model.toggleFilters()
         }
         .menuOrder(.fixed)
         .accessibilityValue(QuickFilter.caption(model.filters) ?? String(localized: "Off"))
-        .accessibilityHint("Turns the filter on or off. Hold to choose what it filters by.")
     }
 
     /// Select the First 10/25/50/100, Select Visible, Select All (web and Mac: the select menu).
@@ -656,7 +692,7 @@ struct ThreadRow: View {
                     Text(sender).fontWeight(unread ? .bold : .medium).lineLimit(1).layoutPriority(1)
                     if let risk = thread.risk { RiskMark(level: risk).layoutPriority(0.5) }
                     Spacer(minLength: 4)
-                    if thread.messageCount > 1 { Text("\(thread.messageCount)").font(.footnote).foregroundStyle(.secondary) }
+                    if thread.messageCount > 1 { Text("\(thread.messageCount)").font(.footnote).foregroundStyle(.secondary).lineLimit(1).fixedSize() }
                     ForEach(thread.mailboxIds.prefix(3), id: \.self) { id in
                         if store.mailboxes.count > 1, let m = store.mailbox(id) {
                             Circle().fill(Color(hex: m.color)).frame(width: 7, height: 7)

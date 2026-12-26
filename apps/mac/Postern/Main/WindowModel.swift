@@ -410,7 +410,7 @@ final class WindowModel {
         let q = query
         guard q != list.query else { return }
         list.close()
-        list = ThreadListStore(store: store, query: q)
+        list = ThreadListStore(store: store, query: q, replacing: isLocalList ? nil : list)
         selection = []
         let l = list
         if !isLocalList { Task { await l.load() } }

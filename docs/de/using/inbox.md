@@ -37,7 +37,7 @@ Postfachs. Der Pfeil daneben blendet seine Ordner ein oder aus; anfangs sind sie
 | Bedienelement | Was es tut |
 |---|---|
 | **Alle Konten** | Bei zwei oder mehr Postfächern: schränkt die angezeigte Liste auf eines davon ein. |
-| Filter (**Liste filtern**) | Zeigt nur **Ungelesen**, **Markiert**, **An mich**, **Anhänge** oder **VIPs**. |
+| Filter (**Liste filtern**) | Zeigt nur **Ungelesen**, **Markiert**, **An mich**, **Anhänge** oder **VIPs**, auf Wunsch auch mehreres zugleich. Auf iPhone und iPad ist es die Taste unten links in der Liste. Wonach gefiltert wird, steht als Markierung über der Mail; ein Tipp oder Klick auf das **x** nimmt sie weg. |
 | **Sortieren nach** | Datum, Absender, Betreff oder Größe, in beide Richtungen. Die Reihenfolge wird mit all deinen Geräten synchronisiert. |
 | **Alle als gelesen markieren** | Markiert jede ungelesene Unterhaltung der Liste, auch noch nicht geladene. Der Hinweis bietet **Rückgängig**. |
 | **Papierkorb leeren** / **Spam leeren** | Im Papierkorb und im Spam: löscht nach Rückfrage alles darin endgültig. |

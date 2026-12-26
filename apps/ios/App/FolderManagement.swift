@@ -190,7 +190,7 @@ struct FolderMenu: View {
                     Label {
                         Text(FolderModel.colorName(hex))
                     } icon: {
-                        Image(systemName: "circle.fill").foregroundStyle(Color(hex: hex))
+                        MenuDot(color: Color(hex: hex))
                     }
                     .tag(hex)
                 }

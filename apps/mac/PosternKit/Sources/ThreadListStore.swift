@@ -25,9 +25,19 @@ public final class ThreadListStore {
 
     public static let pageSize = 50
 
-    public init(store: MailStore, query: ThreadQuery) {
+    /// `previous` is the list this one takes the place of. When only the quick filters differ, its
+    /// rows that pass the new filters stay on screen until the first page arrives, so switching a
+    /// filter narrows the list instead of blinking through an empty one.
+    public init(store: MailStore, query: ThreadQuery, replacing previous: ThreadListStore? = nil) {
         self.store = store
         self.query = query
+        if let previous {
+            var same = previous.query
+            same.filters = query.filters
+            if same == query {
+                threads = previous.threads.filter { t in query.filters.allSatisfy { $0.matches(t) ?? true } }
+            }
+        }
         observer = store.observeThreads { [weak self] e in self?.handle(e) }
     }
 
@@ -55,6 +65,8 @@ public final class ThreadListStore {
         } catch is CancellationError {
         } catch {
             guard gen == generation else { return }
+            // Rows kept from the previous filter aren't this list.
+            if !loaded { threads = [] }
             self.error = error.localizedDescription
             loaded = true
         }

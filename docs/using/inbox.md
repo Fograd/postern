@@ -34,7 +34,7 @@ it shows or hides its folders, which start closed.
 | Control | What it does |
 |---|---|
 | **All accounts** | With two or more mailboxes: narrows the list on screen to one of them. |
-| Filter (**Filter the list**) | Shows only **Unread**, **Flagged**, **To me**, **Attachments** or **VIPs**. |
+| Filter (**Filter the list**) | Shows only **Unread**, **Flagged**, **To me**, **Attachments** or **VIPs**; several at once if you like. On iPhone and iPad it is the button at the bottom left of the list. What is filtered shows as a tag above the mail; tap or click its **x** to take it off. |
 | **Sort by** | Date, sender, subject or size, in either direction. The order syncs to all your devices. |
 | **Mark all as read** | Marks every unread conversation of the list, also those not loaded yet. The notice offers **Undo**. |
 | **Empty Trash** / **Empty Spam** | In Trash and Spam: deletes everything there for good, after asking. |

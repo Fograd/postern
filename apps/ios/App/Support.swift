@@ -190,6 +190,18 @@ struct FilterChip: View {
     }
 }
 
+/// A coloured dot for a menu. Menus draw symbols in the tint colour, whatever their style says,
+/// so the colour has to be part of the picture.
+struct MenuDot: View {
+    let color: Color
+
+    var body: some View {
+        if let dot = UIImage(systemName: "circle.fill")?.withTintColor(UIColor(color), renderingMode: .alwaysOriginal) {
+            Image(uiImage: dot)
+        }
+    }
+}
+
 /// The bar at the bottom that says what just happened and offers to take it back.
 @MainActor
 @Observable

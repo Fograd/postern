@@ -893,6 +893,16 @@
         }
       }
     },
+    "Stop filtering by %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht mehr filtern nach: %@"
+          }
+        }
+      }
+    },
     "Stopped to avoid a loop: %@ belongs to the mailbox this message is in" : {
       "localizations" : {
         "de" : {
@@ -16875,16 +16885,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App-Sperre aktivieren"
-          }
-        }
-      }
-    },
-    "Turns the filter on or off. Hold to choose what it filters by." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schaltet den Filter ein oder aus. Halten, um auszuwählen, wonach gefiltert wird."
           }
         }
       }

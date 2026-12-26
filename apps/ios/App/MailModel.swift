@@ -118,8 +118,6 @@ final class MailModel {
     /// Quick filters (Unread, Flagged…), all of which must hold. Kept while moving between
     /// places, as in Apple Mail; not synced.
     var filters: Set<QuickFilter> = [] { didSet { if filters != oldValue { rebuild() } } }
-    /// What the filter button turns back on: the last filters used (Unread at first).
-    private(set) var lastFilters: Set<QuickFilter> = [.unread]
 
     private(set) var list: ThreadListStore
     /// The row picked in the list: a conversation, or one message when conversations are off.
@@ -257,7 +255,7 @@ final class MailModel {
         let q = query
         guard q != list.query else { return }
         list.close()
-        list = ThreadListStore(store: store, query: q)
+        list = ThreadListStore(store: store, query: q, replacing: list)
         let l = list
         Task { await l.load() }
         searchExtras?.close()
@@ -999,14 +997,8 @@ final class MailModel {
         }
     }
 
-    /// The filter button: off, or back on with the last filters (Apple Mail).
-    func toggleFilters() {
-        filters = filters.isEmpty ? (lastFilters.isEmpty ? [.unread] : lastFilters) : []
-    }
-
     func toggle(_ f: QuickFilter) {
         if filters.contains(f) { filters.remove(f) } else { filters.insert(f) }
-        if !filters.isEmpty { lastFilters = filters }
     }
 
     // MARK: Compose

@@ -69,6 +69,31 @@ struct MailSyncTests {
         #expect(list.loaded)
     }
 
+    /// Switching a quick filter narrows the rows on screen; the list never goes through empty.
+    @Test func changingTheFilterKeepsMatchingRowsUntilTheNewListArrives() async {
+        let two = #"{"threads":[{"id":"read","unreadCount":0},{"id":"new","unreadCount":1}]}"#
+        let store = store([(200, two), (200, #"{"threads":[{"id":"new","unreadCount":1},{"id":"older","unreadCount":2}]}"#), (500, "{}")])
+        let all = ThreadListStore(store: store, query: ThreadQuery(view: "inbox"))
+        await all.load()
+        #expect(all.threads.map(\.id) == ["read", "new"])
+
+        var query = ThreadQuery(view: "inbox")
+        query.filters = [.unread]
+        let unread = ThreadListStore(store: store, query: query, replacing: all)
+        #expect(unread.threads.map(\.id) == ["new"])
+        #expect(!unread.loaded)
+        await unread.load()
+        #expect(unread.threads.map(\.id) == ["new", "older"])
+
+        // Another place starts empty, and rows that were only kept go when the list can't be read.
+        #expect(ThreadListStore(store: store, query: ThreadQuery(view: "archive"), replacing: all).threads.isEmpty)
+        let failed = ThreadListStore(store: store, query: ThreadQuery(view: "inbox"), replacing: unread)
+        #expect(failed.threads.count == 2)
+        await failed.load()
+        #expect(failed.threads.isEmpty)
+        #expect(failed.error != nil)
+    }
+
     private final class Engine: URLProtocol, @unchecked Sendable {
         static let replies = OSAllocatedUnfairLock(initialState: [(Int, String)]())
 
