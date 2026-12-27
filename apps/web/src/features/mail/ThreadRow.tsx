@@ -65,7 +65,7 @@ function Spine({ ids, colors }: { ids: readonly ID[]; colors: ReadonlyMap<ID, st
 function participantsLabel(t0: ThreadSummary, me: readonly string[]): string {
   const opts = { me: me as string[], meLabel: t("me") };
   const ps = t0.participants;
-  if (ps.length <= 1) return firstName(ps[0] ?? t0.lastFrom, opts) || (ps[0] ?? t0.lastFrom).email;
+  if (ps.length <= 1) return firstName(ps[0] ?? t0.lastFrom, opts) || (ps[0] ?? t0.lastFrom).email || t("Unknown sender");
   if (ps.length === 2) return ps.map((p) => firstName(p, opts)).join(", ");
   return `${firstName(ps[0], opts)} … ${ps
     .slice(-2)
@@ -76,9 +76,9 @@ function participantsLabel(t0: ThreadSummary, me: readonly string[]): string {
 export function senderLabel(th: ThreadSummary, me: readonly string[]): string {
   if (th.participants.length <= 1) {
     const p = th.participants[0] ?? th.lastFrom;
-    if (!p) return "";
+    if (!p) return t("Unknown sender");
     if (me.includes(p.email.toLowerCase())) return t("me");
-    return p.name?.trim() || p.email;
+    return p.name?.trim() || p.email || t("Unknown sender");
   }
   return participantsLabel(th, me);
 }

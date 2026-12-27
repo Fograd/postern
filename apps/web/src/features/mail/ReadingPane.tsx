@@ -17,10 +17,11 @@ import {
   Download,
   ExternalLink,
   FileDown,
-  Forward,
   FolderInput,
+  Forward,
   Inbox,
   Languages,
+  Lock,
   Mail,
   MoreHorizontal,
   Pin,
@@ -294,7 +295,7 @@ const MessageCard = memo(function MessageCard({ m, expanded, onToggle, thread, i
   }, [contacts, sender]);
   const vip = contact?.vip ?? (thread.isVip && !fromMe && thread.participants.length === 1);
   const mailbox = mailboxes.get(m.mailboxId);
-  const name = fromMe ? (m.from.name ?? t("me")) : (m.from.name ?? m.from.email);
+  const name = fromMe ? (m.from.name ?? t("me")) : m.from.name || m.from.email || t("Unknown sender");
   const reply = (mode: "reply" | "replyAll" | "forward") => openCompose({ prefill: { mode, messageId: m.id }, threadId: thread.id });
   const toggle = () => onToggle(m.id);
   const [reportPhishing, reportDialog] = useReportPhishing();
@@ -323,10 +324,10 @@ const MessageCard = memo(function MessageCard({ m, expanded, onToggle, thread, i
         <span className={cx("msg-from", !fromMe && !contact && !!m.senderDomain && "is-unknown")}>
           {isLast && !fromMe ? (
             <PersonTrigger address={m.from} className="msg-name">
-              {m.from.name ? name : address}
+              {m.from.name || !m.from.email ? name : address}
             </PersonTrigger>
           ) : (
-            <span className="msg-name">{m.from.name ? name : address}</span>
+            <span className="msg-name">{m.from.name || !m.from.email ? name : address}</span>
           )}
           {vip && <Crown className="msg-vip" role="img" aria-label={t("VIP")} />}
           {m.from.name && <span className="msg-email">{address}</span>}
@@ -589,7 +590,8 @@ const MessageCard = memo(function MessageCard({ m, expanded, onToggle, thread, i
             )}
           </div>
         ) : null}
-        {translation?.status === "done" || plain ? null : body?.html ? (
+        {body?.encrypted && <EncryptedNotice kind={body.encrypted} />}
+          {translation?.status === "done" || plain ? null : body?.html ? (
           <MailBody html={body.html} dark={theme === "dark"} title={m.subject || t("Message")} showQuote={showQuote} held={held} onQuote={setHasQuote} />
         ) : body?.text ? (
           <TextBody text={body.text} quoteLine={body.quoteLine} held={held} />
@@ -888,6 +890,63 @@ function ThreadToolbar({ thread }: { thread: ThreadSummary }) {
       {confirmDialog}
       {reportDialog}
     </div>
+  );
+}
+
+/** Mail this app can't decrypt: one sentence says so and what can open it. */
+function EncryptedNotice({ kind }: { kind: "smime" | "pgp" }) {
+  return (
+    <div className="banner msg-encrypted" role="note">
+      <Lock aria-hidden />
+      <div className="banner-body">
+        {kind === "smime"
+          ? t("This message is encrypted and Postern can't open it. Open it with a mail program that has your certificate, such as Apple Mail or Outlook.")
+          : t("This message is encrypted and Postern can't open it. Open it with a program that has your PGP key, such as Thunderbird.")}
+      </div>
+    </div>
+  );
+}
+
+/** The conversation's subject: at most three lines; a longer one opens with a click. */
+function ThreadSubject({ subject }: { subject: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const [openFor, setOpenFor] = useState<string | null>(null);
+  const [cut, setCut] = useState(false);
+  const open = openFor === subject;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || open) return;
+    const measure = () => setCut(el.scrollHeight > el.clientHeight + 2);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [subject, open]);
+  const can = cut || open;
+  const toggle = () => setOpenFor(open ? null : subject);
+  return (
+    <h1
+      ref={ref}
+      className={cx("thread-subject display", !open && "is-clamped", can && "can-open")}
+      dir="auto"
+      title={cut && !open ? subject : undefined}
+      tabIndex={can ? 0 : undefined}
+      aria-expanded={can ? open : undefined}
+      onClick={can ? toggle : undefined}
+      onKeyDown={
+        can
+          ? (e) => {
+              if (e.key !== "Enter" && e.key !== " ") return;
+              e.preventDefault();
+              e.stopPropagation();
+              toggle();
+            }
+          : undefined
+      }
+    >
+      {subject}
+    </h1>
   );
 }
 
@@ -1190,7 +1249,7 @@ function ThreadView({ threadId }: { threadId: ID }) {
       <div className="reading-scroll" tabIndex={-1} data-focus-home>
         <div className="reading-inner">
           <header className="thread-head">
-            <h1 className="thread-subject display" dir="auto">{thread ? thread.subject || t("(no subject)") : list[0]?.subject || " "}</h1>
+            <ThreadSubject subject={thread ? thread.subject || t("(no subject)") : list[0]?.subject || " "} />
             <div className="thread-chips">
               {thread?.mailboxIds.map((id) => {
                 const mb = mailboxes.get(id);

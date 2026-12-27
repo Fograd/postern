@@ -1946,6 +1946,23 @@ mark.hl {
   padding: 2px 16px 14px;
 }
 
+/* A very long subject must not push the message off the screen: three lines, the rest on a
+   click. */
+.thread-subject.is-clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.thread-subject.can-open {
+  cursor: pointer;
+}
+@media print {
+  .thread-subject.is-clamped {
+    display: block;
+  }
+}
+
 .thread-subject {
   font-size: 25px;
   line-height: 1.18;
@@ -3098,10 +3115,19 @@ mark.hl {
   body.is-printing .banner,
   body.is-printing .msg-quote-toggle,
   body.is-printing .msg-more,
-  body.is-printing .atts,
   body.is-printing .drawer-scrim,
   body.is-printing [data-sonner-toaster] {
     display: none !important;
+  }
+  /* The files stay named on paper (and pictures shown); the buttons for them don't. */
+  body.is-printing .atts-all,
+  body.is-printing .att .icon-btn,
+  body.is-printing .att .btn {
+    display: none !important;
+  }
+  body.is-printing .att-grid,
+  body.is-printing .att {
+    break-inside: avoid;
   }
   body.is-printing .msg {
     box-shadow: none;
