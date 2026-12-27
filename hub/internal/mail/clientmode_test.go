@@ -451,8 +451,16 @@ func TestClientModeForwardRemoteImage(t *testing.T) {
 				t.Fatalf("reader body: %d, remote content = %q, want %q", status, read.RemoteContent, tc.readStatus)
 			}
 
+			// A reply quotes the pictures too, as inert as a forward does.
+			var reply mailapi.DraftInput
+			r, b := c.do("POST", "/api/v1/compose/prefill", userA, map[string]string{"mode": "reply", "messageId": m.ID})
+			if r.StatusCode != 200 || json.Unmarshal(b, &reply) != nil || !strings.Contains(reply.HTML, `data-postern-image="`+bannerURL+`"`) ||
+				strings.Contains(reply.HTML, `src="https://`) || strings.Contains(reply.HTML, "track.shop.example") {
+				t.Fatalf("prefill reply: %d %s", r.StatusCode, reply.HTML)
+			}
+
 			var prefill mailapi.DraftInput
-			r, b := c.do("POST", "/api/v1/compose/prefill", userA, map[string]string{"mode": "forward", "messageId": m.ID})
+			r, b = c.do("POST", "/api/v1/compose/prefill", userA, map[string]string{"mode": "forward", "messageId": m.ID})
 			if r.StatusCode != 200 || json.Unmarshal(b, &prefill) != nil {
 				t.Fatalf("prefill forward: %d %s", r.StatusCode, b)
 			}

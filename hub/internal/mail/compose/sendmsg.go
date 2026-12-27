@@ -140,9 +140,7 @@ func (s *Service) prepareSend(ctx context.Context, item *outboxRow) (*sendJob, e
 		if res.err != nil {
 			return nil, res.err
 		}
-		if d.ReplyMode == "forward" {
-			htmlBody = restoreForwardImages(htmlBody)
-		}
+		htmlBody = restoreForwardImages(htmlBody)
 		m.HTML = htmlBody
 	}
 	m.Inline = res.inline

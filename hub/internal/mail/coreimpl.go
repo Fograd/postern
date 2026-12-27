@@ -25,7 +25,7 @@ func (s *Service) MessageContent(ctx context.Context, userID, messageID string) 
 	return s.messageContent(ctx, userID, messageID, false)
 }
 
-// ForwardContent keeps image references for the recipient without loading them in the draft.
+// ForwardContent is a message as quoted in a forward or a reply: image references are kept for the recipient without loading them in the draft.
 func (s *Service) ForwardContent(ctx context.Context, userID, messageID string) (*mailapi.Content, error) {
 	return s.messageContent(ctx, userID, messageID, true)
 }
