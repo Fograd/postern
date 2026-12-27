@@ -38,6 +38,8 @@ struct MailRoot: View {
             model = m
             QuickStepCenter.shared.attach(store.api)
             takeMailto()
+            // The first message opened doesn't wait for its web process.
+            MailWebViews.prepare()
         }
         .onChange(of: pendingMailto) { takeMailto() }
         .tint(Color(hex: store.settings.accent))

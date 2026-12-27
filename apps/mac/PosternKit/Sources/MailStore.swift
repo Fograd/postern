@@ -611,13 +611,16 @@ public final class MailStore {
     public var hasDraftDeletions: Bool { !draftDeletions.isEmpty }
 
     public func flushDraftDeletions() async {
-        for id in Array(draftDeletions.keys) { await finishDraftDeletion(id) }
+        for id in Array(draftDeletions.keys) {
+            draftDeletions[id]?.timer.cancel()
+            await finishDraftDeletion(id)
+        }
     }
 
     private func finishDraftDeletion(_ id: ID) async {
         // Taken out first: an Undo from now on comes too late and changes nothing.
+        // Its timer is not cancelled here: this may be running in it, and the request would go with it.
         guard let pending = draftDeletions.removeValue(forKey: id) else { return }
-        pending.timer.cancel()
         do {
             try await api.deleteDraft(id)
             forgetDraft(id)

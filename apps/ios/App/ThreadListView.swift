@@ -505,15 +505,19 @@ struct ThreadListView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .principal) {
-            ZStack {
-                // This item takes the title's place, so beside other columns it says it itself.
-                if wide && !showsBanner && (place == nil || selecting) {
-                    Text(selecting ? String(localized: "\(picked.count) selected") : model.title).font(.headline).lineLimit(1)
+        // On a phone this item is only there while there is something to say: empty, it still takes
+        // the place of the small title, and a scrolled or sideways list would have no name.
+        if wide || showsBanner {
+            ToolbarItem(placement: .principal) {
+                ZStack {
+                    // This item takes the title's place, so beside other columns it says it itself.
+                    if wide && !showsBanner && (place == nil || selecting) {
+                        Text(selecting ? String(localized: "\(picked.count) selected") : model.title).font(.headline).lineLimit(1)
+                    }
+                    banner
                 }
-                banner
+                    .animation(.snappy(duration: 0.25), value: [longOffline && store.connection != .online, store.hubOnline, store.locked, store.isUpdatingHub])
             }
-                .animation(.snappy(duration: 0.25), value: [longOffline && store.connection != .online, store.hubOnline, store.locked, store.isUpdatingHub])
         }
         if place != nil && !selecting {
             // Over the list it names, not somewhere in the middle of a wide bar.

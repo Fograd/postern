@@ -68,6 +68,8 @@ struct SubscriptionsView: View {
                 }
                 .task { await load() }
                 .refreshable { await load() }
+                // After Undo (or mail moved elsewhere) the counts are read again.
+                .onChange(of: model.store.counts) { Task { await load() } }
                 .confirmationDialog(askTitle, isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }), titleVisibility: .visible, presenting: asking) { list in
                     Button("Unsubscribe and Archive") { run(list, archive: true) }
                     Button("Unsubscribe") { run(list, archive: false) }
