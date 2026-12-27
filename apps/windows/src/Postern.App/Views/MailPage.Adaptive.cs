@@ -42,6 +42,7 @@ public sealed partial class MailPage
     private void InitAdaptive()
     {
         RootGrid.SizeChanged += (_, e) => Adapt(e.NewSize.Width, e.NewSize.Height);
+        ListHeader.SizeChanged += (_, e) => { if (e.NewSize.Width != e.PreviousSize.Width) FitListHeader(); };
         ReaderPane.SizeChanged += (_, e) =>
         {
             AdaptReader(e.NewSize.Width);

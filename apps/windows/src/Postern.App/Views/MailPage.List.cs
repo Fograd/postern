@@ -169,7 +169,7 @@ public sealed partial class MailPage
             var email = FilterMailbox?.Email;
             var label = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5 };
             label.Children.Add(new FontIcon { Glyph = email is null ? "\uE716" : "\uE77B", FontSize = 13 });
-            label.Children.Add(new TextBlock { Text = email?.Split('@')[0] ?? Loc.Get("MailList_All"), MaxWidth = 90, TextTrimming = TextTrimming.CharacterEllipsis });
+            label.Children.Add(_accountLabel = new TextBlock { Text = email?.Split('@')[0] ?? Loc.Get("MailList_All"), MaxWidth = 90, TextTrimming = TextTrimming.CharacterEllipsis });
             ListAccountButton.Content = label;
             var full = email ?? Loc.Get("MailList_AllAccounts");
             ToolTipService.SetToolTip(ListAccountButton, full);
@@ -178,7 +178,36 @@ public sealed partial class MailPage
         UpdateListPill();
     }
 
-    private void UpdateListPill() => ListPill.Visibility = ListAccountButton.Visibility == Visibility.Visible || SortButton.Visibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
+    private void UpdateListPill()
+    {
+        ListPill.Visibility = ListAccountButton.Visibility == Visibility.Visible || SortButton.Visibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
+        FitListHeader();
+    }
+
+    private TextBlock? _accountLabel;
+
+    /// <summary>
+    /// The title comes first: when it doesn't fit beside the buttons, the account button drops to its
+    /// icon, then Refresh goes (F5 and the automatic sync stay).
+    /// </summary>
+    private void FitListHeader()
+    {
+        var room = ListHeader.ActualWidth - ListHeader.Padding.Left - ListHeader.Padding.Right;
+        if (room <= 0) return;
+        if (_accountLabel is not null) _accountLabel.Visibility = Visibility.Visible;
+        RefreshButton.Visibility = Visibility.Visible;
+        double Width(FrameworkElement e)
+        {
+            if (e.Visibility != Visibility.Visible) return 0;
+            e.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+            return e.DesiredSize.Width;
+        }
+        var title = Width(ListTitle);
+        bool Fits() => title + Width(FilterButton) + Width(ListPill) + Width(RefreshButton) + Width(SelectButton) + ListHeader.ColumnSpacing * 5 <= room;
+        if (!Fits() && _accountLabel is not null) _accountLabel.Visibility = Visibility.Collapsed;
+        if (!Fits()) RefreshButton.Visibility = Visibility.Collapsed;
+        ListHeader.InvalidateMeasure();
+    }
 
     private void OnAccountMenuOpening(object? sender, object e)
     {

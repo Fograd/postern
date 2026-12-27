@@ -531,6 +531,7 @@ public sealed partial class MailPage : UserControl
         var cts = _listCts = new CancellationTokenSource();
         var query = _query;
         ListTitle.Text = _listTitle;
+        FitListHeader();
         UpdateListSubtitle();
         PlaceChanged?.Invoke(_searchText is null ? _listTitle : Loc.Get("MailSearch_Title"));
         UpdateSearchPlaceholder();
@@ -625,6 +626,16 @@ public sealed partial class MailPage : UserControl
     }
 
     private void UpdateListSubtitle()
+    {
+        SetListSubtitle();
+        TidyEmptySubtitle();
+    }
+
+    /// <summary>No empty line between the title and "Empty Trash". Elsewhere it stays, so the list doesn't jump when the last mail is read.</summary>
+    private void TidyEmptySubtitle() =>
+        ListSubtitle.Visibility = ListSubtitle.Text.Length == 0 && EmptyViewButton.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+
+    private void SetListSubtitle()
     {
         if (_query.View == "search")
         {

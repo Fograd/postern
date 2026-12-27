@@ -58,7 +58,10 @@ public static class Localizer
         {
             "en" => "en-US",
             "de" => "de-DE",
-            _ => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "de-DE" : "en-US",
+            // Asked of the text itself: Windows picks it from the user's language list and region, .NET's UI
+            // culture from the display language. An English Windows with a German region showed German text
+            // with English dates.
+            _ => TextLanguage(),
         };
         // Dates and numbers follow the language the text is in, in the Windows region's style when
         // it speaks that language: English on a UK Windows keeps 31/12/2026 and 14:30; English on a
@@ -80,6 +83,14 @@ public static class Localizer
         }
         Loc.Culture = CultureInfo.CurrentCulture;
         Loc.Resolver = Lookup;
+    }
+
+    private static string TextLanguage()
+    {
+        string? tag = null;
+        try { tag = Lookup("Language_Tag"); }
+        catch (Exception e) when (e is InvalidOperationException or System.Runtime.InteropServices.COMException) { Log.Info("text language: " + e.Message); }
+        return tag ?? (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "de-DE" : "en-US");
     }
 
     private static string? Lookup(string key)

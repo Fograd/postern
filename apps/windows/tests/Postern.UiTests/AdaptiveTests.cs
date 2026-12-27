@@ -101,4 +101,51 @@ public partial class MailActionTests
         Assert.False(Visible(app, "TopResult"));
         app.Shot("narrow-search-" + lang);
     }
+
+    /// <summary>
+    /// Every view's header, also in German at small sizes: the title stands on one line, every button lies
+    /// inside the list, and the header leaves the list its height ("Papierkorb leeren" once squeezed the
+    /// title to nothing and the header to half the list).
+    /// </summary>
+    [Theory]
+    [InlineData("light", "de")]
+    [InlineData("dark", "en")]
+    public void List_HeaderFitsInEveryView(string theme, string lang)
+    {
+        Skip();
+        using var app = new App(theme, lang: lang);
+        _current = app;
+        _useEngine = false;
+        List(app);
+        string[] views = lang == "de"
+            ? ["Posteingang", "Markiert", "Zurückgestellt", "Nachfassen", "Entwürfe", "Gesendet", "Alle E-Mails", "Archiv", "Spam", "Papierkorb"]
+            : ["Inbox", "Starred", "Snoozed", "Follow-ups", "Drafts", "Sent", "All mail", "Archive", "Spam", "Trash"];
+        var wrong = new List<string>();
+        foreach (var (width, height) in new[] { (1400, 900), (1120, 720), (1000, 700), (780, 560) })
+        {
+            Resize(app, width, height);
+            var scale = app.Window.BoundingRectangle.Width / (double)width;
+            foreach (var view in views)
+            {
+                var item = NavItems(app).FirstOrDefault(e => Name(e) == view || Name(e).StartsWith(view + ",", StringComparison.Ordinal));
+                if (item is null) { wrong.Add($"{width}: no {view} in the sidebar"); continue; }
+                item.Patterns.SelectionItem.Pattern.Select();
+                WaitUntil(() => app.TryFind("ListTitle", seconds: 0.5) is { } t && Name(t) == view, 10, view);
+                App.Wait(250);
+                var title = app.Find("ListTitle").BoundingRectangle;
+                var pane = app.TryFind("ThreadList", seconds: 1)?.BoundingRectangle ?? app.Window.BoundingRectangle;
+                if (title.Height > 40 * scale || title.Width < 40 * scale) wrong.Add($"{width} {view}: title {title.Width}x{title.Height}");
+                foreach (var id in new[] { "FilterButton", "SortButton", "RefreshButton", "SelectButton", "EmptyViewButton" })
+                    if (app.TryFind(id, seconds: 0.1) is { } b && Shown(b) && (b.BoundingRectangle.Right > pane.Right + 1 || b.BoundingRectangle.Width < 12))
+                        wrong.Add($"{width} {view}: {id} at {b.BoundingRectangle}, list to {pane.Right}");
+                // The buttons share the middle of the title's line.
+                if (app.TryFind("FilterButton", seconds: 0.1) is { } f && Shown(f) && Math.Abs((f.BoundingRectangle.Top + f.BoundingRectangle.Bottom) / 2.0 - (title.Top + title.Bottom) / 2.0) > 2 * scale)
+                    wrong.Add($"{width} {view}: the buttons' middle is not the title's ({f.BoundingRectangle}, {title})");
+                if (app.TryFind("SelectButton", seconds: 0.1) is { } s && s.BoundingRectangle.Top - app.Window.BoundingRectangle.Top > 120 * scale)
+                    wrong.Add($"{width} {view}: buttons {s.BoundingRectangle.Top - app.Window.BoundingRectangle.Top} below the window's top");
+                if (view is "Papierkorb" or "Trash" or "Zurückgestellt") app.Shot($"header-{lang}-{width}-{views.ToList().IndexOf(view)}");
+            }
+        }
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    }
 }

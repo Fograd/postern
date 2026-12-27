@@ -255,6 +255,7 @@ public sealed partial class MailPage
         var show = v is not null && _threads is { RowCount: > 0 };
         EmptyViewButton.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         if (v is { } x) EmptyViewButton.Content = Loc.Get(x.View == "spam" ? "ListEmpty_Spam" : "ListEmpty_Trash");
+        TidyEmptySubtitle();
     }
 
     private async void OnEmptyView(object sender, RoutedEventArgs e)

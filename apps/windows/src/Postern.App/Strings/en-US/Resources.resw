@@ -3083,6 +3083,9 @@
   <data name="Language_SameAsAccount" xml:space="preserve">
     <value>Same as your account</value>
   </data>
+  <data name="Language_Tag" xml:space="preserve">
+    <value>en-US</value>
+  </data>
   <data name="Language_System" xml:space="preserve">
     <value>System</value>
   </data>

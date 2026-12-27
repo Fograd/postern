@@ -637,6 +637,10 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <StackPanel Grid.Row="1" Grid.ColumnSpan="6" Orientation="Horizontal" Spacing="6">
+                <!-- Empty Trash / Empty Spam (only there, only when something is in it): under the title, never beside it,
+                     where a long word left the title no room. -->
+                <Button x:Name="EmptyViewButton" Click="OnEmptyView" Visibility="Collapsed" Margin="0,8,0,0" Padding="10,3,10,4" MinHeight="0"
+                        AutomationProperties.AutomationId="EmptyViewButton" />
                 <!-- The list narrowed to one mailbox (web ThreadList filter-chip). -->
                 <Button x:Name="FilterChip" Visibility="Collapsed" Click="OnClearMailboxFilter" Margin="0,6,0,0"
                         Padding="8,3,8,4" CornerRadius="13" MinHeight="0" HorizontalAlignment="Left"
@@ -669,14 +673,12 @@
                 <InfoBar x:Name="OutOfOfficeBar" Grid.Row="4" Grid.ColumnSpan="3" Margin="-8,8,0,0" IsOpen="False" IsClosable="True"
                          Severity="Informational" AutomationProperties.AutomationId="OutOfOfficeBar" />
                 <StackPanel>
-                    <TextBlock x:Name="ListTitle" Style="{StaticResource SubtitleTextBlockStyle}" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="ListTitle" />
-                    <TextBlock x:Name="ListSubtitle" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock x:Name="ListTitle" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="ListTitle" />
+                    <TextBlock x:Name="ListSubtitle" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
-                <!-- Empty Trash / Empty Spam (only there, only when something is in it). -->
-                <Button Grid.Column="1" x:Name="EmptyViewButton" Click="OnEmptyView" VerticalAlignment="Center" Visibility="Collapsed" Padding="10,4,10,5"
-                        AutomationProperties.AutomationId="EmptyViewButton" />
+                <!-- The buttons: their middle on the title's line (28 high), with or without a line below it (docs/dev/DESIGN.md). -->
                 <!-- Quick filters (Unread, Flagged, With attachments, To me, VIPs): accent while any is on. -->
-                <Button Grid.Column="2" x:Name="FilterButton" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Padding="8,5,8,6"
+                <Button Grid.Column="2" x:Name="FilterButton" VerticalAlignment="Top" Height="30" Margin="0,-1,0,0" Background="Transparent" BorderThickness="0" Padding="8,5,8,6"
                         Visibility="Collapsed" AutomationProperties.AutomationId="FilterButton">
                     <Button.Flyout>
                         <MenuFlyout x:Name="FilterMenu" Placement="BottomEdgeAlignedRight" Opening="OnFilterMenuOpening" />
@@ -684,7 +686,7 @@
                     <FontIcon x:Name="FilterButtonIcon" Glyph="&#xE71C;" FontSize="14" />
                 </Button>
                 <!-- One pill: the account (all or one mailbox, MailPage.List.cs) and the sort (date, sender, subject or size). -->
-                <Border Grid.Column="3" x:Name="ListPill" VerticalAlignment="Center" CornerRadius="15" BorderThickness="1"
+                <Border Grid.Column="3" x:Name="ListPill" VerticalAlignment="Top" Height="30" Margin="0,-1,0,0" CornerRadius="15" BorderThickness="1"
                         Background="{ThemeResource ControlFillColorDefaultBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}">
                     <StackPanel Orientation="Horizontal">
                         <DropDownButton x:Name="ListAccountButton" Visibility="Collapsed" Background="Transparent" BorderThickness="0" Padding="8,3,6,3" CornerRadius="14"
@@ -702,13 +704,13 @@
                         </Button>
                     </StackPanel>
                 </Border>
-                <Button Grid.Column="4" x:Name="RefreshButton" Click="OnRefresh" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
+                <Button Grid.Column="4" x:Name="RefreshButton" Click="OnRefresh" VerticalAlignment="Top" Height="30" Margin="0,-1,0,0" Background="Transparent" BorderThickness="0"
                         x:Uid="MailPage_RefreshButton" AutomationProperties.AutomationId="RefreshButton">
                     <FontIcon Glyph="&#xE72C;" FontSize="14" />
                 </Button>
                 <!-- Select the first 10/25/50/100, the visible ones, or all (web ThreadList select-all, Mac SelectMenu).
                      While several are selected the bulk header's X sits right here. -->
-                <Button Grid.Column="5" x:Name="SelectButton" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Padding="8,5,6,6"
+                <Button Grid.Column="5" x:Name="SelectButton" VerticalAlignment="Top" Height="30" Margin="0,-1,0,0" Background="Transparent" BorderThickness="0" Padding="8,5,6,6"
                         x:Uid="MailPage_SelectButton" AutomationProperties.AutomationId="SelectButton">
                     <Button.Flyout>
                         <MenuFlyout x:Name="SelectMenu" Placement="BottomEdgeAlignedRight" Opening="OnSelectMenuOpening" Closed="OnSelectMenuClosed" />

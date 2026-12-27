@@ -61,6 +61,7 @@ public sealed partial class MailPage
         {
             _listTitle = now.Name;
             ListTitle.Text = now.Name;
+            FitListHeader();
         }
     }
 
