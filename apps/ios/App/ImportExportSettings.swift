@@ -58,7 +58,11 @@ struct ImportExportSettings: View {
             } header: {
                 Text("Import")
             } footer: {
-                Text("Bring in mail you kept elsewhere. Pick .mbox or .eml files, several at once if you like. Imported messages are stored in the folder you pick, in the mailbox itself, so they show up on every device.")
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Bring in mail you kept elsewhere. Pick .mbox or .eml files, several at once if you like. Imported messages are stored in the folder you pick, in the mailbox itself, so they show up on every device.")
+                    Text("From Apple Mail, use Mailbox > Export Mailbox and pick the folder it saves.")
+                    Text(ImportUploader.outlookHint)
+                }
             }
             Section {
                 picker("Mailbox", mailbox: $exportMailbox, folder: $exportFolder)
@@ -81,7 +85,7 @@ struct ImportExportSettings: View {
         }
         .navigationTitle("Import and Export")
         .navigationBarTitleDisplayMode(.inline)
-        .fileImporter(isPresented: $choosing, allowedContentTypes: [Self.mbox, Self.eml], allowsMultipleSelection: true) { r in
+        .fileImporter(isPresented: $choosing, allowedContentTypes: [Self.mbox, Self.eml, .folder, .data], allowsMultipleSelection: true) { r in
             if case .success(let urls) = r, !urls.isEmpty { startImport(urls) }
         }
         .fileExporter(isPresented: Binding(get: { exported != nil }, set: { if !$0 { exported = nil } }), document: exported, contentType: Self.mbox, defaultFilename: exportName) { r in

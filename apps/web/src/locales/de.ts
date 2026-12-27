@@ -774,7 +774,7 @@ export const de: Record<string, string> = {
   "This step needs your Hub. Mail keeps working on this device. Try again once it's back.": "Dieser Schritt braucht deinen Hub. Mails funktionieren auf diesem Gerät weiter. Versuche es erneut, sobald er wieder da ist.",
   "The sign-in was rejected": "Die Anmeldung wurde abgelehnt",
   "Check the password. Many providers need an app password when two-step verification is on.": "Prüfe das Passwort. Viele Anbieter verlangen ein App-Passwort, wenn die Zwei-Faktor-Authentifizierung aktiv ist.",
-  "The mail server didn't answer": "Der Mailserver hat nicht geantwortet",
+  "Couldn't connect to the mail server": "Keine Verbindung zum Mailserver",
   "Check the server settings below and try again.": "Prüfe die Servereinstellungen unten und versuche es erneut.",
   "This way of signing in isn't set up on your Hub": "Diese Anmeldeart ist auf deinem Hub nicht eingerichtet",
   "Add the Google or Microsoft app details in Settings → Admin, then try again.": "Trage die Zugangsdaten der Google- oder Microsoft-App unter Einstellungen → Admin ein und versuche es dann erneut.",
@@ -1906,6 +1906,9 @@ export const de: Record<string, string> = {
   "Too many tries. Wait a minute, then try again.": "Zu viele Versuche. Warte eine Minute und versuche es dann erneut.",
   "That's too large to send. Try something smaller.": "Das ist zu groß zum Senden. Versuche etwas Kleineres.",
   "This page is out of date. Reload it and try again.": "Diese Seite ist veraltet. Lade sie neu und versuche es erneut.",
+  "Apple Mail's Export Mailbox saves a folder ending in .mbox: open it and pick the file named mbox inside.": "„Postfach exportieren“ in Apple Mail speichert einen Ordner, der auf .mbox endet: Öffne ihn und wähle die Datei mbox darin.",
+  "Outlook for Windows saves mail as a .pst file, which Postern can't read. Import it into Thunderbird first, then save the folders as .mbox.": "Outlook für Windows speichert E-Mails als .pst-Datei, die Postern nicht lesen kann. Importiere sie zuerst in Thunderbird und speichere die Ordner dann als .mbox.",
+  "Your Hub isn't answering. Try again in a moment.": "Dein Hub antwortet nicht. Versuche es gleich noch einmal.",
   "Something went wrong on your Hub. Try again in a moment.": "Auf deinem Hub ist etwas schiefgelaufen. Versuche es gleich noch einmal.",
   // src/lib/hubStatus.ts
   "Hub offline": "Hub offline",

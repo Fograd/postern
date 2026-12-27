@@ -13,8 +13,9 @@ public enum APIError: Error, LocalizedError, Sendable, Equatable {
     public var errorDescription: String? {
         switch self {
         case let .server(status, code, message): Self.words(status: status, code: code, message: message)
-        case .transport(let m): m
-        case .decoding(let m): String(localized: "Unexpected answer: \(m)")
+        // The system's and the decoder's own words stay in the case, for the log.
+        case .transport: String(localized: "Can't connect right now. Check your connection and try again.")
+        case .decoding: String(localized: "Your Hub sent an answer Postern can't read. Update Postern and your Hub, then try again.")
         case .gateway: String(localized: "An access gateway in front of the Hub turned this request away.")
         }
     }
@@ -30,6 +31,8 @@ public enum APIError: Error, LocalizedError, Sendable, Equatable {
         default: break
         }
         if status == 429 { return String(localized: "Too many tries. Wait a minute, then try again.") }
+        if code.hasPrefix("http_"), status >= 500 { return String(localized: "Your Hub isn't answering. Try again in a moment.") }
+        if status >= 500 || code == "internal" { return String(localized: "Something went wrong on your Hub. Try again in a moment.") }
         return String(localized: "Something went wrong. Try again.")
     }
 
@@ -158,9 +161,10 @@ public final class APIClient: Sendable {
                 if http.statusCode == 423, e.error.code == "locked" {
                     NotificationCenter.default.post(name: .posternAccountLocked, object: self)
                 }
-                throw APIError.server(status: http.statusCode, code: e.error.code, message: e.error.message)
+                let words = SettingsErrorText.shown(code: e.error.code, message: e.error.message, userText: e.error.userText == true)
+                throw APIError.server(status: http.statusCode, code: e.error.code, message: words ?? "")
             }
-            throw APIError.server(status: http.statusCode, code: "http_\(http.statusCode)", message: HTTPURLResponse.localizedString(forStatusCode: http.statusCode).capitalized)
+            throw APIError.server(status: http.statusCode, code: "http_\(http.statusCode)", message: "")
         }
     }
 

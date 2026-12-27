@@ -117,6 +117,8 @@ function ImportCard() {
 
   return (
     <Section title={t("Import")} description={t("Bring in mail saved from another app: mbox files (Thunderbird, Apple Mail, Google Takeout) or single .eml files. The messages are added to the folder you choose, at your mail provider too.")}>
+      <p className="hint">{t("Apple Mail's Export Mailbox saves a folder ending in .mbox: open it and pick the file named mbox inside.")}</p>
+      <p className="hint">{t("Outlook for Windows saves mail as a .pst file, which Postern can't read. Import it into Thunderbird first, then save the folders as .mbox.")}</p>
       <Row label={t("Into folder")} htmlFor="imp-folder">
         <FolderSelect id="imp-folder" value={folderId} onChange={setFolderId} filter={importable} disabled={running} />
       </Row>
@@ -125,7 +127,6 @@ function ImportCard() {
           ref={input}
           type="file"
           multiple
-          accept=".mbox,.mbx,.eml,application/mbox,message/rfc822"
           className="sr-only"
           id="imp-files"
           onChange={(e) => {

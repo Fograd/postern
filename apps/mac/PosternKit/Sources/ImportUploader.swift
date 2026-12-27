@@ -41,13 +41,22 @@ public struct ImportUploader: Sendable {
     public enum ImportError: Error, LocalizedError, Equatable {
         case unsupported(String)
         case tooLarge(String)
+        case emptyFolder(String)
+        case outlookData(String)
 
         public var errorDescription: String? {
             switch self {
             case .unsupported(let name): String(localized: "\(name) isn’t an .mbox or .eml file.")
+            case .emptyFolder(let name): String(localized: "There’s no mail in \(name). Choose .mbox or .eml files, or the folder Apple Mail exported.")
+            case .outlookData: ImportUploader.outlookHint
             case .tooLarge(let name): String(localized: "\(name) is larger than 50 MB.")
             }
         }
+    }
+
+    /// What someone coming from Outlook for Windows needs to know (the same words in every app).
+    public static var outlookHint: String {
+        String(localized: "Outlook for Windows saves mail as a .pst file, which Postern can't read. Import it into Thunderbird first, then save the folders as .mbox.")
     }
 
     let api: APIClient
@@ -63,8 +72,10 @@ public struct ImportUploader: Sendable {
     public func run(files: [URL], folderId: ID, progress: @Sendable (Progress) -> Void) async throws -> Result {
         var groups: [(ImportFormat, [URL])] = []
         var emls: [URL] = []
+        let files = try ImportSources.expand(files)
         for f in files {
-            guard let format = ImportFormat(fileExtension: f.pathExtension) else { throw ImportError.unsupported(f.lastPathComponent) }
+            if f.pathExtension.lowercased() == "pst" { throw ImportError.outlookData(f.lastPathComponent) }
+            guard let format = ImportSources.format(of: f) else { throw ImportError.unsupported(f.lastPathComponent) }
             if format == .eml {
                 if Self.size(of: f) > Self.maxEMLSize { throw ImportError.tooLarge(f.lastPathComponent) }
                 emls.append(f)

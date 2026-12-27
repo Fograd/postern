@@ -275,7 +275,7 @@
     <value>Prüfe die Servereinstellungen unten und versuche es noch einmal.</value>
   </data>
   <data name="AddMailbox_ProviderErrorTitle" xml:space="preserve">
-    <value>Der Mailserver antwortet nicht</value>
+    <value>Keine Verbindung zum Mailserver</value>
   </data>
   <data name="AddMailbox_Recommended" xml:space="preserve">
     <value>Empfohlen</value>
@@ -2098,7 +2098,7 @@
     <value>Importieren</value>
   </data>
   <data name="ImportExport_ImportDescription" xml:space="preserve">
-    <value>Postern legt die Nachrichten im gewählten Ordner bei deinem Mail-Anbieter ab. Thunderbird und Apple Mail exportieren .mbox-Dateien, die meisten Apps speichern einzelne Nachrichten als .eml.</value>
+    <value>Postern legt die Nachrichten im gewählten Ordner bei deinem Mail-Anbieter ab. Thunderbird und Apple Mail exportieren .mbox-Dateien, die meisten Apps speichern einzelne Nachrichten als .eml. „Postfach exportieren“ in Apple Mail speichert einen Ordner, der auf .mbox endet: Öffne ihn und wähle die Datei mbox darin. Outlook für Windows speichert E-Mails als .pst-Datei, die Postern nicht lesen kann. Importiere sie zuerst in Thunderbird und speichere die Ordner dann als .mbox.</value>
   </data>
   <data name="ImportExport_IntoFolder" xml:space="preserve">
     <value>In Ordner</value>
@@ -2176,7 +2176,7 @@
     <value>Dein Hub kann noch keine Mails importieren. Aktualisiere ihn auf die neueste Version.</value>
   </data>
   <data name="ImportExport_NoPst" xml:space="preserve">
-    <value>Dein Hub kann keine .pst-Dateien lesen. Exportiere die Mails aus Outlook zuerst als .mbox oder .eml.</value>
+    <value>Outlook für Windows speichert E-Mails als .pst-Datei, die Postern nicht lesen kann. Importiere sie zuerst in Thunderbird und speichere die Ordner dann als .mbox.</value>
   </data>
   <data name="ImportExport_NoMailboxes" xml:space="preserve">
     <value>Füge zuerst ein Postfach hinzu, um Mails zu importieren oder zu exportieren.</value>
@@ -2727,7 +2727,7 @@
     <value>Dein Hub hat geantwortet, aber nicht mit einer Anmeldung.</value>
   </data>
   <data name="HubApi_NotAHub" xml:space="preserve">
-    <value>Diese Adresse antwortet, ist aber kein Postern-Hub.</value>
+    <value>Geprüft: {0}. Die Adresse eines Hubs sieht zum Beispiel so aus: mail.example.com.</value>
   </data>
   <data name="HubApi_Redirect" xml:space="preserve">
     <value>Die Adresse deines Hubs leitet woandershin weiter. Gib die Adresse ein, die du im Browser verwendest.</value>
@@ -5126,7 +5126,7 @@ Klicken für die Vorschau · Rechtsklick zum Speichern · in einen Ordner ziehen
     <value>Dein Hub antwortet nicht</value>
   </data>
   <data name="Onboarding_NotAHub" xml:space="preserve">
-    <value>Das ist kein Postern Hub</value>
+    <value>Unter dieser Adresse gibt es keinen Postern Hub</value>
   </data>
   <data name="Onboarding_NotSetUpDetail" xml:space="preserve">
     <value>Öffne ihn im Browser, um das erste Konto zu erstellen, und komm dann zurück.</value>
@@ -10341,5 +10341,8 @@ Klicken für die Vorschau · Rechtsklick zum Speichern · in einen Ordner ziehen
   </data>
   <data name="ComposePlace_Desc" xml:space="preserve">
     <value>Du kannst jede Nachricht beim Schreiben in ein eigenes Fenster verschieben.</value>
+  </data>
+  <data name="Err_HubNotAnswering" xml:space="preserve">
+    <value>Dein Hub antwortet nicht. Versuche es gleich noch einmal.</value>
   </data>
 </root>

@@ -33,6 +33,8 @@ export function errorText(e: unknown, fallback?: string): string {
     }
     if (e.status === 429) return t("Too many tries. Wait a minute, then try again.");
     if (e.userText) return sentence(e.message);
+    // A proxy's error page instead of the Hub's answer: the Hub is away or restarting.
+    if (e.code === "internal" && (e.status === 502 || e.status === 503 || e.status === 504 || (e.status >= 520 && e.status <= 530))) return t("Your Hub isn't answering. Try again in a moment.");
     if (e.status >= 500 || e.code === "internal") return t("Something went wrong on your Hub. Try again in a moment.");
     return apiSentence(e) ?? generic;
   }

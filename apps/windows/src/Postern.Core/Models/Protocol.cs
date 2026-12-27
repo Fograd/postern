@@ -28,6 +28,10 @@ public sealed record ApiError
     public string Code { get; init; } = "";
     public string Message { get; init; } = "";
     public JsonElement? Details { get; init; }
+    /// <summary>The Hub wrote Message for the person, in their language.</summary>
+    public bool UserText { get; init; }
+    /// <summary>The technical cause, for a "Details" disclosure or the log.</summary>
+    public string? Detail { get; init; }
 }
 
 /// <summary>JSON names of DraftInput / Draft / prefill fields the composer sets by hand.</summary>
