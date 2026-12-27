@@ -979,7 +979,10 @@ public sealed partial class ComposeWindow
         try
         {
             CommitRecipients();
+            // The other window gets the draft: the files still uploading are in it first.
+            if (_pendingUploads > 0) await Task.WhenAll(_uploadTasks.ToArray());
             var id = await SaveAsync(force: _conflict is not null, must: true);
+            if (_sentElsewhere) return;
             if (id is null)
             {
                 _closing = false;
