@@ -39,6 +39,9 @@ What to know:
   restarts. A restart ends a running import; messages stored until then stay, so import only the
   rest or the whole file again (and remove the duplicates).
 
+If your Hub restarts while an import runs, the app says so: what was imported stays in the folder,
+so check it before importing again.
+
 ### From Apple Mail
 
 Select the mailbox and choose **Mailbox → Export Mailbox**. Apple Mail saves a folder ending in

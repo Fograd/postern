@@ -44,6 +44,9 @@ Gut zu wissen:
   laufenden Import; bis dahin gespeicherte Nachrichten bleiben, importiere also nur den Rest oder
   die ganze Datei noch einmal (und entferne die doppelten).
 
+Startet dein Hub während eines Imports neu, sagt die App das: Was schon importiert ist, bleibt im
+Ordner. Sieh dort nach, bevor du noch einmal importierst.
+
 ### Aus Apple Mail
 
 Wähle das Postfach aus und dann **Postfach → Postfach exportieren**. Apple Mail speichert einen
