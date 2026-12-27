@@ -174,7 +174,7 @@ func (a *Adapter) Check(ctx context.Context) error {
 	if a.cfg.SMTP != nil && a.cfg.SMTP.Host != "" {
 		cl, err := a.dialSMTP(ctx)
 		if err != nil {
-			return err
+			return &provider.OutgoingError{Err: err}
 		}
 		_ = cl.Quit()
 		_ = cl.Close()

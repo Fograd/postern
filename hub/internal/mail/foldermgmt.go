@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -55,7 +56,8 @@ func folderOpErr(err error, msg string) error {
 	}
 	var pe *provider.PermanentError
 	if errors.As(err, &pe) {
-		return &httpx.Error{Status: http.StatusUnprocessableEntity, Code: httpx.CodeProviderError, Message: msg + ": " + truncate(err.Error(), 200), Err: err}
+		return (&httpx.Error{Status: http.StatusUnprocessableEntity, Code: httpx.CodeProviderError,
+			Message: fmt.Sprintf(msgNotAllowed, failureHead(msg))}).WithDetail(err)
 	}
 	return providerErr(err, msg)
 }
