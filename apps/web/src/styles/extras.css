@@ -48,7 +48,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 10px 0 2px;
+  margin: 12px 16px 2px;
 }
 .reaction-chip {
   display: inline-flex;

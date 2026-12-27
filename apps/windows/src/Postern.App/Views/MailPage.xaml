@@ -928,7 +928,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <!-- The sender's picture: initials, or the brand logo (BIMI) with a check mark when a certificate backs it. -->
-                        <Grid VerticalAlignment="Top" Margin="0,2,0,0">
+                        <Grid VerticalAlignment="Top" Margin="0,3,0,0">
                             <local:AvatarView x:Name="MsgAvatar" Size="34" />
                             <Border x:Name="MsgBrand" Visibility="Collapsed" Width="34" Height="34" CornerRadius="17" Background="White"
                                     BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" AutomationProperties.AutomationId="MsgBrandLogo">
@@ -940,7 +940,8 @@
                                 <FontIcon Glyph="&#xE73E;" FontSize="8" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
                             </Border>
                         </Grid>
-                        <StackPanel x:Name="MsgPeople" Grid.Column="1">
+                        <!-- 3: the name's middle on the line of the date and buttons beside it (docs/dev/DESIGN.md). -->
+                        <StackPanel x:Name="MsgPeople" Grid.Column="1" Margin="0,3,0,0">
                             <TextBlock x:Name="MsgFrom" Style="{StaticResource BodyStrongTextBlockStyle}" IsTextSelectionEnabled="True" TextTrimming="CharacterEllipsis" />
                             <TextBlock x:Name="MsgTo" Style="{StaticResource CaptionTextBlockStyle}" IsTextSelectionEnabled="True" TextWrapping="Wrap"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" MaxLines="2" />

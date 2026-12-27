@@ -101,7 +101,7 @@ public static partial class MailDocument
         sb.Append(page);
         sb.Append("html{scrollbar-width:thin;}html,body{margin:0;padding:0;}");
         if (Math.Abs(zoom - 1) > 0.001) sb.Append("html{zoom:").Append(zoom.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)).Append(";}");
-        sb.Append("body{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5;word-wrap:break-word;overflow-wrap:anywhere;padding:16px 20px;}");
+        sb.Append("body{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5;word-wrap:break-word;overflow-wrap:anywhere;padding:16px 24px;}");
         sb.Append("img{max-width:100%!important;height:auto!important;}table{max-width:100%!important;}");
         sb.Append("pre,code{white-space:pre-wrap;}blockquote{margin:0 0 0 .6em;padding-left:.8em;border-left:3px solid #d0d0d0;}");
         sb.Append(".mc-text{font:inherit;margin:0;white-space:pre-wrap;}");

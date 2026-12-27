@@ -1941,8 +1941,9 @@ mark.hl {
   padding: 18px 8px 64px;
 }
 
+/* The subject starts on the page edge, where the sender's picture and the text start (docs/dev/DESIGN.md). */
 .thread-head {
-  padding: 2px 10px 14px;
+  padding: 2px 16px 14px;
 }
 
 .thread-subject {
@@ -2275,8 +2276,8 @@ mark.hl {
 .msg-privacy {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
-  margin: -2px 16px 8px;
+  gap: 11px;
+  margin: 0 16px 8px;
   font-size: 12px;
   color: var(--ok);
   min-width: 0;
@@ -2286,7 +2287,8 @@ mark.hl {
   width: 13px;
   height: 13px;
   flex: none;
-  margin-top: 2px;
+  /* Centred in the picture's column (34px), so the words start on the name's line. */
+  margin: 2px 10.5px 0;
 }
 
 /* Brand logo (BIMI) in place of the initials; a check mark when a Verified Mark Certificate backs it. */

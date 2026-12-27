@@ -55,6 +55,15 @@
   --shadow-pop: 0 0 0 1px rgba(17, 18, 22, 0.06), 0 10px 30px -6px rgba(17, 18, 22, 0.2), 0 2px 6px rgba(17, 18, 22, 0.06);
   --shadow-dialog: 0 0 0 1px rgba(17, 18, 22, 0.06), 0 24px 70px -12px rgba(17, 18, 22, 0.32);
 
+  /* Distances (docs/dev/DESIGN.md): new rules use these, nothing between. */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 24px;
+  --space-7: 32px;
+
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius: 8px;

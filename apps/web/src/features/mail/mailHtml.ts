@@ -769,9 +769,12 @@ ${PLACEHOLDER_CSS}
 `;
 
 /** Base styles inside the sandboxed frame (its own document: the app's tokens do not reach it). */
+// No room for a scroll bar: the frame is as tall as its text. Where bars take space (Windows, a Mac
+// with a mouse), one shown while loading narrowed the text, wrapped it further and so never left.
 export const MAIL_FRAME_CSS = `
 :root{color-scheme:light}
 html,body{margin:0;padding:0}
+html{scrollbar-width:none}
 body{font:14.5px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#17181c;word-wrap:break-word;overflow-wrap:anywhere;padding:2px 1px 6px}
 img{max-width:100%;height:auto}
 table{max-width:100%}
