@@ -15,6 +15,7 @@ import (
 	"postern/hub/internal/mail/phish"
 	"postern/hub/internal/provider"
 	"postern/hub/internal/store"
+	"postern/hub/internal/textfold"
 )
 
 var _ provider.Sink = (*worker)(nil)
@@ -1145,7 +1146,8 @@ func (s *Service) indexMessage(tx *store.Tx, m *msgRow, body, attText string) er
 		body = body[:256<<10]
 	}
 	_, err := tx.Exec(`INSERT INTO mail_fts(rowid, subject, sender, recipients, body, attachments) VALUES (?, ?, ?, ?, ?, ?)`,
-		m.N, m.Subject, m.FromName+" "+m.FromEmail, addrText(m.To, m.Cc, m.Bcc), body, joinNonEmpty(m.AttachmentNames, attText))
+		m.N, textfold.Segment(m.Subject), textfold.Segment(m.FromName+" "+m.FromEmail), textfold.Segment(addrText(m.To, m.Cc, m.Bcc)),
+		textfold.Segment(body), textfold.Segment(joinNonEmpty(m.AttachmentNames, attText)))
 	return err
 }
 
