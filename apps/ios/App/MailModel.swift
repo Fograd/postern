@@ -566,7 +566,8 @@ final class MailModel {
     }
 
     func act(_ commands: [MailCommand], note: String? = nil, onResult: (@MainActor (CommandBatchResult) -> Void)? = nil) {
-        let inverse = note == nil && !(undoManager?.isUndoing ?? false) && !(undoManager?.isRedoing ?? false) ? nil : store.inverse(for: commands)
+        let commandIds = APIClient.commandIds(commands.count)
+        let inverse = note == nil && !(undoManager?.isUndoing ?? false) && !(undoManager?.isRedoing ?? false) ? nil : store.inverse(for: commands, ids: commandIds)
         let keys = list.threads.map(\.rowKey)
         let openIndex = selectedRow.flatMap { keys.firstIndex(of: $0) }
         Motion.animate(.snappy(duration: 0.25)) {
@@ -584,11 +585,12 @@ final class MailModel {
             }
         }
 
+        let from = store.discardedRole(ofView: list.query.view)
         let messageList = list.isMessageList
         let l = list
         Task {
             do {
-                let result = try await store.run(commands)
+                let result = try await store.run(commands, ids: commandIds, view: from)
                 onResult?(result)
                 // A message list can't follow every change itself: it is read again.
                 if messageList { l.refreshSoon() }
