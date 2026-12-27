@@ -990,7 +990,7 @@ final class WindowModel {
 
     func reportPhishing(_ ids: Set<ID>) {
         guard !ids.isEmpty else { return }
-        act([.reportPhishing(threadIds: Array(ids))], label: String(localized: "Report Phishing"), note: String(localized: "Reported as phishing"))
+        act([.reportPhishing(threadIds: threadIds(ids))], label: String(localized: "Report Phishing"), note: String(localized: "Reported as phishing"))
     }
 
     func snooze(_ keys: Set<ID>, until: Date?) {
