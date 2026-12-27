@@ -87,6 +87,8 @@ export function SettingsLayout() {
   const current = visible.find((s) => s.id === section);
   const groups = [...new Set(visible.map((s) => s.group))];
   const menuOnly = section === "menu";
+  // Reloaded or opened by a link: until the Hub has said what it can do, a section it may have waits.
+  const waiting = !hub && settingsSections(undefined, true).some((s) => s.id === section);
   return (
     <div className={cx("settings", menuOnly && "is-menu")}>
       <nav className="set-nav" aria-label={t("Settings")}>
@@ -118,7 +120,7 @@ export function SettingsLayout() {
         <Link to="/settings/menu" className="set-mobile-back">
           <ArrowLeft /> {t("Settings")}
         </Link>
-        {current ? <ErrorBoundary resetKey={section}>{VIEW[current.id]?.el}</ErrorBoundary> : menuOnly ? null : <Navigate to="/settings/account" replace />}
+        {current ? <ErrorBoundary resetKey={section}>{VIEW[current.id]?.el}</ErrorBoundary> : menuOnly || waiting ? null : <Navigate to="/settings/account" replace />}
       </main>
     </div>
   );

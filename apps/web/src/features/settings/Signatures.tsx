@@ -54,14 +54,16 @@ export function SignaturePreview({ html }: { html: string }) {
   const shown = useShownSignature(mc, useMemo(() => sanitizeHtml(html), [html]));
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.8);
+  const [fitted, setFitted] = useState({ scale: 0.8, height: 40 });
   useLayoutEffect(() => {
     const b = box.current;
     const el = inner.current;
     if (!b || !el) return;
     const fit = () => {
       if (!el.scrollWidth || !el.scrollHeight) return;
-      setScale(Math.min(0.8, (b.clientWidth - 16) / el.scrollWidth, (b.clientHeight - 12) / el.scrollHeight));
+      // As tall as the signature asks for, up to the room a row has: a single word is no big white box.
+      const scale = Math.min(0.8, (b.clientWidth - 16) / el.scrollWidth, 76 / el.scrollHeight);
+      setFitted({ scale, height: Math.max(40, Math.ceil(el.scrollHeight * scale) + 12) });
     };
     fit();
     const ro = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : null;
@@ -70,8 +72,8 @@ export function SignaturePreview({ html }: { html: string }) {
     return () => ro?.disconnect();
   }, [shown]);
   return (
-    <div className="sig-card" ref={box} aria-hidden>
-      {html ? <div className="sig-card-in" ref={inner} style={{ transform: `scale(${scale})` }} dangerouslySetInnerHTML={{ __html: shown }} /> : <span className="sig-card-empty">{t("Empty")}</span>}
+    <div className="sig-card" ref={box} style={{ height: fitted.height }} aria-hidden>
+      {html ? <div className="sig-card-in" ref={inner} style={{ transform: `scale(${fitted.scale})` }} dangerouslySetInnerHTML={{ __html: shown }} /> : <span className="sig-card-empty">{t("Empty")}</span>}
     </div>
   );
 }

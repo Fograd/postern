@@ -49,8 +49,8 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
   { id: "admin", label: N_("Admin"), group: "Hub", admin: true, keywords: "users invites hub updates version upgrade" },
 ];
 
-/** The sections a Hub with these capabilities has, under the names they have there. */
-export function settingsSections(capabilities: readonly string[] | undefined): SettingsSection[] {
+/** The sections a Hub with these capabilities has, under the names they have there (`any`: those some Hub has). */
+export function settingsSections(capabilities: readonly string[] | undefined, any = false): SettingsSection[] {
   const library = !!capabilities?.includes("signatureLibrary");
-  return SETTINGS_SECTIONS.filter((s) => !s.capability || capabilities?.includes(s.capability)).map((s) => (library && s.libraryLabel ? { ...s, label: s.libraryLabel } : s));
+  return SETTINGS_SECTIONS.filter((s) => any || !s.capability || capabilities?.includes(s.capability)).map((s) => (library && s.libraryLabel ? { ...s, label: s.libraryLabel } : s));
 }
