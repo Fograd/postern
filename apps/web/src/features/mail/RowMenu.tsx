@@ -1,6 +1,6 @@
 import { AlarmClock, AlarmClockOff, Archive, Bell, BellOff, BellRing, ExternalLink, FolderInput, Forward, Inbox, Mail, MailOpen, Pin, PinOff, Reply, ReplyAll, ShieldAlert, Star, Tag as TagIcon, Trash2, WandSparkles } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
-import { useCallback, useState, type MouseEvent, type RefObject } from "react";
+import { useCallback, useEffect, useState, type MouseEvent, type ReactNode, type RefObject } from "react";
 import type { ID } from "@postern/protocol";
 import { useCollection, useHasCapability, useShortcutKeys } from "../../app/hooks";
 import { useMC } from "../../app/session";
@@ -29,13 +29,36 @@ export function keepsBrowserMenu(target: Element, selection: Selection | null): 
   return !!selection && !selection.isCollapsed && !!selection.toString().trim() && !!selection.anchorNode && !!target.closest(".row-wrap")?.contains(selection.anchorNode);
 }
 
+/** The row of the cursor, else of the open or first selected conversation, and where its menu goes. */
+function cursorRow(list: HTMLElement | null): RowMenuAt | null {
+  const cursor = ui.get().focusedId;
+  const row = (cursor ? list?.querySelector<HTMLElement>(`#${CSS.escape(`row-${cursor}`)}`) : null) ?? list?.querySelector<HTMLElement>("[aria-current=true][id^='row-'], [aria-selected=true][id^='row-']");
+  if (!row) return null;
+  const rect = row.getBoundingClientRect();
+  return { x: rect.left + 24, y: rect.bottom, id: row.id.slice(4) };
+}
+
 /**
  * The app's own menu on a right click (or the menu key) in the message list. `onContextMenu`
  * belongs on the list's scroller; rows are found by their ids, so they don't re-render for it.
  */
-export function useRowMenu(listRef: RefObject<HTMLElement | null>): { onContextMenu: (e: MouseEvent) => void; menu: React.ReactNode } {
+export function useRowMenu(listRef: RefObject<HTMLElement | null>): { onContextMenu: (e: MouseEvent) => void; menu: ReactNode } {
   const [at, setAt] = useState<RowMenuAt | null>(null);
   const close = useCallback(() => setAt(null), []);
+  // Safari and Chrome on a Mac send no contextmenu event for these keys, and J / K move the
+  // cursor without moving the focus: so the keys are read from the list, or from the page.
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.defaultPrevented || (e.key !== "ContextMenu" && !(e.shiftKey && e.key === "F10"))) return;
+      if (e.target !== document.body && e.target !== listRef.current) return;
+      const menuAt = cursorRow(listRef.current);
+      if (!menuAt) return;
+      e.preventDefault();
+      setAt(menuAt);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [listRef]);
   const onContextMenu = (e: MouseEvent) => {
     const target = e.target as Element;
     // A finger held on a row selects it; that is not a right click.
@@ -44,23 +67,12 @@ export function useRowMenu(listRef: RefObject<HTMLElement | null>): { onContextM
       return;
     }
     if (keepsBrowserMenu(target, window.getSelection())) return;
-    const rowOf = (el: Element | null | undefined) => el?.closest(".row-wrap")?.querySelector<HTMLElement>("[id^='row-']");
-    let row = rowOf(target);
-    let x = e.clientX;
-    let y = e.clientY;
-    // The menu key: the event is the list's own; the cursor says which row is meant.
-    if (!row && target === e.currentTarget) {
-      const cursor = ui.get().focusedId;
-      row = cursor ? listRef.current?.querySelector<HTMLElement>(`#${CSS.escape(`row-${cursor}`)}`) : null;
-      const rect = row?.getBoundingClientRect();
-      if (rect) {
-        x = rect.left + 24;
-        y = rect.bottom;
-      }
-    }
-    if (!row) return;
+    const row = target.closest(".row-wrap")?.querySelector<HTMLElement>("[id^='row-']");
+    // The menu key on Windows and Linux: the event is the list's own.
+    const menuAt = row ? { x: e.clientX, y: e.clientY, id: row.id.slice(4) } : target === e.currentTarget ? cursorRow(listRef.current) : null;
+    if (!menuAt) return;
     e.preventDefault();
-    setAt({ x, y, id: row.id.slice(4) });
+    setAt(menuAt);
   };
   return { onContextMenu, menu: <RowMenu at={at} onClose={close} listRef={listRef} /> };
 }

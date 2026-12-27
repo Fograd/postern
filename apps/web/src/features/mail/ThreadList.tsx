@@ -405,11 +405,23 @@ export function ThreadList() {
   const listColumnsCap = useHasCapability("listColumns");
   const wantsTable = listColumnsCap && settings.listLayout === "columns";
   const paneRef = useRef<HTMLElement>(null);
+  /** Where the list was scrolled to while it could last be seen. */
+  const leftAt = useRef(0);
   const [listWidth, setListWidth] = useState(0);
   useLayoutEffect(() => {
     const el = paneRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
-    const measure = () => el.clientWidth && setListWidth(el.clientWidth);
+    // Behind an open message the list is hidden: it comes back where it was, whatever happened meanwhile.
+    let hidden = false;
+    const measure = () => {
+      if (!el.clientWidth) {
+        hidden = true;
+        return;
+      }
+      setListWidth(el.clientWidth);
+      if (hidden && parentRef.current && leftAt.current) parentRef.current.scrollTop = leftAt.current;
+      hidden = false;
+    };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -528,7 +540,9 @@ export function ThreadList() {
   const anchorRef = useRef<ScrollAnchor | null>(null);
   const takeAnchor = useCallback(() => {
     const el = parentRef.current;
-    if (!el) return;
+    // Hidden, the scroller reads 0: that is not where the person is.
+    if (!el || !el.clientHeight) return;
+    leftAt.current = el.scrollTop;
     const list = itemsRef.current;
     let top = 0;
     for (const it of list) {
@@ -543,7 +557,7 @@ export function ThreadList() {
   }, [rowH, headerH]);
   useLayoutEffect(() => {
     const el = parentRef.current;
-    if (!el) return;
+    if (!el || !el.clientHeight) return;
     const next = anchoredScrollTop(anchorRef.current, el.scrollTop, items, rowH, headerH);
     if (next !== null) el.scrollTop = next;
     takeAnchor();
@@ -592,6 +606,7 @@ export function ThreadList() {
     }
     parentRef.current?.scrollTo({ top: 0 });
     anchorRef.current = null;
+    leftAt.current = 0;
     clearSelection();
     ui.set({ focusedId: null });
   }, [placeKey]);

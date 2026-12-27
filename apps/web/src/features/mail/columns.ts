@@ -105,7 +105,7 @@ export function fitWidths(columns: readonly ListColumn[], saved: Partial<Record<
   const fixed = columns.filter((c) => c !== "subject");
   const used = fixed.reduce((n, c) => n + out[c]!, 0);
   // Widths set by hand are kept down to the subject's minimum, so a drag doesn't spring back.
-  const subject = Object.keys(saved).length ? MIN_WIDTHS.subject : SUBJECT_COMFORT;
+  const subject = Object.keys(saved).length ? MIN_WIDTHS.subject : Math.max(MIN_WIDTHS.subject, Math.min(SUBJECT_COMFORT, Math.round(width * 0.42)));
   const over = used + subject - (width - GUTTER_WIDTH - TRAIL_WIDTH);
   if (width > 0 && over > 0) {
     const give = fixed.reduce((n, c) => n + out[c]! - MIN_WIDTHS[c], 0);
