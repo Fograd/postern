@@ -123,7 +123,23 @@ von der die Nachricht kommt. Schlüssel werden nur für dein Konto gespeichert, 
 verschlüsselten Maildatenbank deines Hubs, und mit deinem Konto gelöscht. Postern fragt keine
 Schlüsselserver ab und entschlüsselt keine verschlüsselten Mails.
 
+## Verschlüsselte Nachrichten
+
+Bei einer mit S/MIME oder PGP verschlüsselten Nachricht sagt Postern, dass sie verschlüsselt
+ist und sich nicht öffnen lässt. Öffne sie mit einem E-Mail-Programm, das dein Zertifikat hat
+(Apple Mail, Outlook) oder deinen PGP-Schlüssel (Thunderbird). Die verschlüsselte Datei bleibt
+in den Anhängen, du kannst sie also speichern.
+
 ## Anhänge
+
+Ein Bild, das die Nachricht nirgends zeigt, steht bei den Anhängen, auch wenn der Absender es
+zum Text gepackt hat. Dateinamen verlieren unsichtbare Zeichen, damit ein Name keine andere
+Endung vortäuschen kann; vor einem Programm, das wie ein Dokument heißt, wirst du gewarnt.
+Unzustellbarkeits- und Lesebestätigungen zeigen ihren Text und die zurückgeschickte Nachricht,
+nicht die maschinenlesbaren Teile.
+
+Leitest du eine Termineinladung weiter, geht ihre `invite.ics` mit. Es wird nichts für dich
+beantwortet, und der ursprüngliche Termin bleibt unverändert.
 
 ### winmail.dat
 
@@ -144,6 +160,11 @@ externen Bildern, bis du sie erlaubst. Nachrichten in angehängten Nachrichten �
 **Alle herunterladen** speichert alle Anhänge einer Nachricht in einer ZIP-Datei, die nach dem
 Betreff benannt ist. Dateien mit gleichem Namen bekommen „ (2)“, „ (3)“ angehängt. Bilder, die im
 Text stehen, bleiben draußen.
+
+## Drucken
+
+Drucken und **Als PDF sichern** sind immer dunkel auf weiß, egal welches Design du nutzt, und
+nennen die Namen der angehängten Dateien.
 
 ## Eine Nachricht übersetzen
 
