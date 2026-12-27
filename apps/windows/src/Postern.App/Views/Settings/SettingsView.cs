@@ -1,5 +1,3 @@
-using Microsoft.UI;
-using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -9,13 +7,12 @@ using Microsoft.UI.Xaml.Media.Animation;
 using Postern.App.Services;
 using Postern.Core.Localization;
 using Postern.Core.Settings;
-using Windows.Graphics;
 using Windows.System;
 
 namespace Postern.App.Views.Settings;
 
 /// <summary>
-/// The settings window (one per app), laid out like the Windows 11 Settings app: Mica, a
+/// The settings, in the main window in the mail's place, laid out like the Windows 11 Settings app: a
 /// navigation pane grouped like the web app (You, Mail, Rules, App, Hub) with a search box, and
 /// one page per section.
 ///
@@ -28,30 +25,57 @@ namespace Postern.App.Views.Settings;
 /// Two extra targets open a dialog over their section: "devices/pair" (connect a phone or
 /// computer) and "mailboxes/add" (add a mailbox).
 /// </summary>
-public sealed class SettingsWindow : Window
+public sealed partial class SettingsView : Grid
 {
-    private static SettingsWindow? _open;
+    private static SettingsView? _open;
+    private static string? _last;
 
-    /// <summary>Signing out closes the settings of the old account.</summary>
-    public static void CloseOpen() => _open?.Close();
+    /// <summary>The window the settings open in, and how it shows them over the mail (null: back to the mail). Set by the main window.</summary>
+    internal static (Window Window, Action<SettingsView?> Show)? Place { get; set; }
 
-    /// <summary>Opens (or brings forward) the settings window, at <paramref name="section"/> when given.</summary>
+    /// <summary>The settings are on screen.</summary>
+    public static bool IsOpen => _open is not null;
+
+    /// <summary>Signing out closes the settings of the old account, whatever is unsaved in them.</summary>
+    public static void CloseOpen() => _open?.Remove();
+
+    /// <summary>Back to the mail (a notification was pressed, say): false when an unsaved change keeps the settings open.</summary>
+    public static async Task<bool> TryCloseAsync()
+    {
+        if (_open is not { } o) return true;
+        if (o._ctx.CanLeave is { } can && !await can()) return false;
+        o.Remove();
+        return true;
+    }
+
+    /// <summary>Opens the settings in the main window, at <paramref name="section"/> when given.</summary>
     public static void Open(AppSession session, string? section = null)
     {
         Log.Info($"settings: open {section ?? "(last)"}");
-        if (_open is not null && _open._session != session)
-        {
-            _open.Close();
-            _open = null;
-        }
+        if (Place is not { } place) return;
+        if (_open is not null && _open._session != session) CloseOpen();
         if (_open is null)
         {
-            _open = new SettingsWindow(session);
-            _open.Closed += (_, _) => _open = null;
+            _open = new SettingsView(session, place.Window);
+            place.Show(_open);
         }
-        _open.Activate();
-        _open.Navigate(section ?? _open._current ?? "account");
-        Log.Info("settings: window shown");
+        place.Window.Activate();
+        _open.Navigate(section ?? _open._current ?? _last ?? "account");
+        Log.Info("settings: shown");
+    }
+
+    private void Remove()
+    {
+        if (_open != this) return;
+        _last = _current;
+        _open = null;
+        _toastTimer.Stop();
+        AppTheme.Changed -= OnThemeChanged;
+        _session.NavigationChanged -= OnNavigationChanged;
+        _session.ConnectionChanged -= OnConnectionChanged;
+        _host.Content = null; // the pages let go of their events as they leave the tree
+        Place?.Show(null);
+        Log.Info("settings: closed");
     }
 
     private readonly AppSession _session;
@@ -64,53 +88,14 @@ public sealed class SettingsWindow : Window
     private readonly InfoBar _toast = new() { IsOpen = false, IsClosable = true, MaxWidth = 640, Margin = new Thickness(24), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom };
     private readonly DispatcherTimer _toastTimer = new();
     private readonly InfoBadge _queueBadge = new() { Visibility = Visibility.Collapsed };
-    private readonly Grid _titleBar = new() { Height = 48, Padding = new Thickness(16, 0, 0, 0) };
     private readonly AutoSuggestBox _search;
     private string? _current;
     private bool _selecting;
 
-    private SettingsWindow(AppSession session)
+    private SettingsView(AppSession session, Window window)
     {
         _session = session;
-        _ctx = new SettingsContext(session, this);
-        Title = Loc.Get("SettingsWindow_Title");
-        SystemBackdrop = new MicaBackdrop();
-        ExtendsContentIntoTitleBar = true;
-        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
-        try
-        {
-            AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "Postern.ico"));
-        }
-        catch
-        {
-            // no icon in a bare build
-        }
-        // Window sizes are in pixels: unscaled, at 150 % the window opens and shrinks a third too small.
-        var dpi = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
-        var scale = dpi > 0 ? dpi / 96.0 : 1;
-        WindowFit.Size(AppWindow, 1180, 820, scale);
-        if (AppWindow.Presenter is OverlappedPresenter p)
-        {
-            p.PreferredMinimumWidth = (int)(720 * scale);
-            p.PreferredMinimumHeight = (int)(520 * scale);
-        }
-
-        // Title bar: icon and "Settings", like the Windows Settings app.
-        _titleBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        _titleBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        var icon = new Image { Width = 16, Height = 16, VerticalAlignment = VerticalAlignment.Center };
-        try
-        {
-            icon.Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri("ms-appx:///Assets/Postern-256.png"));
-        }
-        catch
-        {
-            // ignore
-        }
-        _titleBar.Children.Add(icon);
-        var titleText = new TextBlock { Text = Loc.Get("SettingsWindow_TitleBar"), Style = SettingsUi.StyleRes("CaptionTextBlockStyle"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
-        Grid.SetColumn(titleText, 1);
-        _titleBar.Children.Add(titleText);
+        _ctx = new SettingsContext(session, window, this);
 
         _search = new AutoSuggestBox { PlaceholderText = Loc.Get("SettingsWindow_Find"), QueryIcon = new SymbolIcon(Symbol.Find) };
         AutomationProperties.SetAutomationId(_search, "settings-search");
@@ -136,8 +121,10 @@ public sealed class SettingsWindow : Window
             PaneDisplayMode = NavigationViewPaneDisplayMode.Auto,
             IsSettingsVisible = false,
             IsBackButtonVisible = NavigationViewBackButtonVisible.Visible,
-            IsBackEnabled = false,
+            // Always there: from a page inside a section to the section, from a section back to the mail.
+            IsBackEnabled = true,
             IsPaneToggleButtonVisible = true,
+            PaneTitle = Loc.Get("SettingsWindow_TitleBar"),
             OpenPaneLength = 300,
             AutoSuggestBox = _search,
             IsTitleBarAutoPaddingEnabled = false,
@@ -151,7 +138,7 @@ public sealed class SettingsWindow : Window
             if (_selecting) return;
             if (e.SelectedItemContainer?.Tag is string id) _ = ShowSectionAsync(id);
         };
-        _nav.BackRequested += (_, _) => { _ = PopAsync(); };
+        _nav.BackRequested += (_, _) => _ = BackAsync();
         _nav.PaneOpening += (_, _) => ShowFooter(true);
         _nav.PaneClosing += (_, _) => ShowFooter(false);
         _nav.DisplayModeChanged += (_, _) => ShowFooter(_nav.IsPaneOpen);
@@ -170,27 +157,25 @@ public sealed class SettingsWindow : Window
         _host.ContentTransitions = [new ContentThemeTransition { VerticalOffset = 16 }];
         _nav.Content = contentGrid;
 
-        // Window-wide shortcuts: without Hidden, WinUI shows "Ctrl+F" as the tooltip of whatever the
-        // pointer rests on that has no tooltip of its own (the MailPage does the same).
-        var root = new Grid { KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden };
-        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        root.Children.Add(_titleBar);
-        Grid.SetRow(_nav, 1);
-        root.Children.Add(_nav);
+        // Shortcuts: without Hidden, WinUI shows "Ctrl+F" as the tooltip of whatever the pointer rests on
+        // that has no tooltip of its own (the MailPage does the same).
+        KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
+        Children.Add(_nav);
         AutomationProperties.SetAutomationId(_toast, "settings-toast");
-        Grid.SetRow(_toast, 1);
-        root.Children.Add(_toast);
-        root.KeyboardAccelerators.Add(Accel(VirtualKey.F, VirtualKeyModifiers.Control, () =>
+        Children.Add(_toast);
+        KeyboardAccelerators.Add(Accel(VirtualKey.F, VirtualKeyModifiers.Control, () =>
         {
             _nav.IsPaneOpen = true;
             DispatcherQueue.TryEnqueue(() => _search.Focus(FocusState.Keyboard));
         }));
-        root.KeyboardAccelerators.Add(Accel(VirtualKey.W, VirtualKeyModifiers.Control, Close));
-        root.KeyboardAccelerators.Add(Accel(VirtualKey.Left, VirtualKeyModifiers.Menu, () => _ = PopAsync()));
-        Content = root;
-        SetTitleBar(_titleBar);
-        AppTheme.Register(this);
+        KeyboardAccelerators.Add(Accel(VirtualKey.W, VirtualKeyModifiers.Control, () => _ = TryCloseAsync()));
+        KeyboardAccelerators.Add(Accel(VirtualKey.Left, VirtualKeyModifiers.Menu, () => _ = BackAsync()));
+        KeyDown += (_, e) =>
+        {
+            if (e.Key != VirtualKey.Escape || e.Handled) return;
+            e.Handled = true;
+            _ = BackAsync();
+        };
 
         _toastTimer.Tick += (_, _) =>
         {
@@ -201,20 +186,11 @@ public sealed class SettingsWindow : Window
         // Pages take theme brushes when built (see SettingsUi.Res): build them again when the theme changes.
         _builtTheme = SettingsUi.ThemeKey;
         AppTheme.Changed += OnThemeChanged;
-        root.ActualThemeChanged += (_, _) => OnThemeChanged();
-        Closed += (_, _) => AppTheme.Changed -= OnThemeChanged;
+        ActualThemeChanged += (_, _) => OnThemeChanged();
         _session.NavigationChanged += OnNavigationChanged;
         _session.ConnectionChanged += OnConnectionChanged;
-        Closed += (_, _) =>
-        {
-            _session.NavigationChanged -= OnNavigationChanged;
-            _session.ConnectionChanged -= OnConnectionChanged;
-        };
         _ = LoadAsync();
     }
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern uint GetDpiForWindow(nint hwnd);
 
     private static KeyboardAccelerator Accel(VirtualKey key, VirtualKeyModifiers mods, Action a)
     {
@@ -426,7 +402,6 @@ public sealed class SettingsWindow : Window
         {
             _host.Content = _current is not null && _pages.TryGetValue(_current, out var p) ? p : null;
             _crumbs.Visibility = Visibility.Collapsed;
-            _nav.IsBackEnabled = false;
             _ctx.CanLeave = null;
         }
         else
@@ -436,7 +411,6 @@ public sealed class SettingsWindow : Window
             // A long title (a mail's subject) ends in "…": the bar cuts it off without one.
             _crumbs.ItemsSource = new[] { label }.Concat(_stack.Select(s => s.Title.Length > 48 ? s.Title[..47].TrimEnd() + "…" : s.Title)).ToList();
             _crumbs.Visibility = Visibility.Visible;
-            _nav.IsBackEnabled = true;
         }
     }
 
@@ -447,6 +421,13 @@ public sealed class SettingsWindow : Window
     }
 
     internal void Pop() => _ = PopAsync();
+
+    /// <summary>Back: to the section, or from there to the mail.</summary>
+    private async Task BackAsync()
+    {
+        if (_stack.Count > 0) await PopAsync();
+        else await TryCloseAsync();
+    }
 
     private async Task<bool> PopAsync()
     {

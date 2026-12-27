@@ -25,9 +25,10 @@ namespace Postern.App.Views;
 /// <param name="ThreadId">The conversation the message answers (the AI draft needs it); looked up from the message when not given.</param>
 /// <param name="Restored">Mode restore: the copy of unsaved text this computer kept (<see cref="LocalDrafts"/>).</param>
 /// <param name="Full">Open the window maximized (the inline composer's "Open full screen").</param>
+/// <param name="OwnWindow">In a window of its own, whatever the setting says ("Open in its own window").</param>
 public sealed record ComposeRequest(string Mode, string? MessageId = null, string? DraftId = null, Addresses.MailtoParts? Mailto = null, string? IdentityId = null,
     string? ThreadId = null, System.Text.Json.Nodes.JsonObject? Restored = null, bool Full = false,
-    IReadOnlyList<System.Text.Json.Nodes.JsonObject>? Uploads = null);
+    IReadOnlyList<System.Text.Json.Nodes.JsonObject>? Uploads = null, bool OwnWindow = false);
 
 /// <summary>What the compose window tells the mail window (sent, scheduled, saved, discarded), with Undo where it can.</summary>
 public sealed record ComposeNotice(string Text, bool Error = false, int Ms = 0, string? ActionLabel = null, Func<Task>? Action = null);
@@ -67,7 +68,10 @@ public sealed partial class ComposeWindow
         foreach (var w in OpenWindows.ToList()) w._window?.Close();
     }
 
-    /// <summary>Opens a compose window (a draft that is already open is brought forward instead).</summary>
+    /// <summary>The mail window's say on where a message is written: true when it took it in (MailPage.ComposePlace.cs).</summary>
+    internal static Func<AppSession, ComposeRequest, bool>? Placer { get; set; }
+
+    /// <summary>Opens a message to write, in the mail window or its own (a draft that is already open is brought forward instead).</summary>
     public static void Open(AppSession s, ComposeRequest r)
     {
         Log.Info($"compose: open {r.Mode} {r.MessageId ?? r.DraftId}");
@@ -77,7 +81,8 @@ public sealed partial class ComposeWindow
             open.Activate();
             return;
         }
-        var w = new ComposeWindow(s, r, null, null);
+        if (!r.Full && !r.OwnWindow && r.Restored is null && Placer?.Invoke(s, r) == true) return;
+        var w = new ComposeWindow(s, r, null, null, false);
         OpenWindows.Add(w);
         w.Closed += (_, _) => OpenWindows.Remove(w);
         // A message opened again at start does not take the focus from what the person is doing (web: focusTick 0).
@@ -103,13 +108,14 @@ public sealed partial class ComposeWindow
     /// <summary>
     /// Writes the message inside <paramref name="host"/> (the reading pane, under the conversation it
     /// answers) instead of in a window of its own (web InlineCompose). <paramref name="ownerHwnd"/>
-    /// is the mail window's handle, for the file dialogs. Raises <see cref="Closed"/> when it is done.
+    /// is the mail window's handle, for the file dialogs. <paramref name="standalone"/>: a message of its own in the
+    /// mail window (MailPage.ComposePlace.cs), with its subject, closed by Esc like a window. Raises <see cref="Closed"/> when it is done.
     /// </summary>
-    public static ComposeWindow? OpenInline(AppSession s, ComposeRequest r, Panel host, Func<nint> ownerHwnd)
+    public static ComposeWindow? OpenInline(AppSession s, ComposeRequest r, Panel host, Func<nint> ownerHwnd, bool standalone = false)
     {
         Log.Info($"compose: open inline {r.Mode} {r.MessageId ?? r.DraftId}");
         if (s.Api is null) return null;
-        var w = new ComposeWindow(s, r, host, ownerHwnd);
+        var w = new ComposeWindow(s, r, host, ownerHwnd, standalone);
         OpenWindows.Add(w);
         w.Closed += (_, _) => OpenWindows.Remove(w);
         return w;
@@ -120,6 +126,14 @@ public sealed partial class ComposeWindow
 
     /// <summary>Written inside the reading pane (web InlineCompose), not in a window of its own.</summary>
     public bool IsInline => _host is not null;
+
+    private readonly bool _standalone;
+
+    /// <summary>Inside the conversation it answers: no subject, and Esc doesn't close it.</summary>
+    private bool UnderConversation => IsInline && !_standalone;
+
+    /// <summary>The subject, or "New message", for the header of a message written in the mail window.</summary>
+    public event Action<string>? HeadingChanged;
 
     /// <summary>The conversation this message answers, when known.</summary>
     public string? ThreadId => _threadId ?? _req.ThreadId;
@@ -224,8 +238,9 @@ public sealed partial class ComposeWindow
     private readonly Button _send, _sendLater;
     private readonly DropDownButton _remind;
 
-    private ComposeWindow(AppSession session, ComposeRequest req, Panel? inlineHost, Func<nint>? ownerHwnd)
+    private ComposeWindow(AppSession session, ComposeRequest req, Panel? inlineHost, Func<nint>? ownerHwnd, bool standalone)
     {
+        _standalone = standalone;
         _session = session;
         _req = req;
         _host = inlineHost;
@@ -278,7 +293,7 @@ public sealed partial class ComposeWindow
         else
         {
             _host!.Children.Add(_root);
-            Id(_root, "InlineCompose", Loc.Get("Compose_InlineReply"));
+            Id(_root, "InlineCompose", Loc.Get(standalone ? "Compose_TitleNew" : "Compose_InlineReply"));
         }
         _root.ActualThemeChanged += (_, _) =>
         {
@@ -709,7 +724,7 @@ public sealed partial class ComposeWindow
             e.Handled = true;
             _ = SaveNowAsync();
         }
-        else if (e.Key == VirtualKey.Escape && !e.Handled && !AnyPopupOpen() && !IsInline)
+        else if (e.Key == VirtualKey.Escape && !e.Handled && !AnyPopupOpen() && !UnderConversation)
         {
             e.Handled = true;
             _ = CloseAndKeepAsync();
@@ -725,7 +740,7 @@ public sealed partial class ComposeWindow
             case "send": await SendAsync(null); break;
             case "sendArchive": await SendArchiveKeyAsync(); break;
             case "escape":
-                if (!IsInline) await CloseAndKeepAsync();
+                if (!UnderConversation) await CloseAndKeepAsync();
                 break;
             case "close": await CloseAndKeepAsync(); break;
             case "attach": await PickAttachmentsAsync(); break;
@@ -748,6 +763,7 @@ public sealed partial class ComposeWindow
         var t = subject.Length > 0 ? subject : _replyMode == "forward" ? Loc.Get("Compose_TitleForward") : IsReply ? Loc.Get("Compose_TitleReply") : Loc.Get("Compose_TitleNew");
         _titleText.Text = t;
         Title = Loc.Format("Compose_WindowTitle", t);
+        HeadingChanged?.Invoke(t);
     }
 
     /// <summary>The window's own message bar: errors, conflicts, "signature left off · Undo".</summary>
@@ -816,7 +832,8 @@ public sealed partial class ComposeWindow
         }
         if (IsInline)
         {
-            Item(Loc.Get("Compose_OpenFull"), "\uE740", "ComposeOpenFull", () => _ = OpenFullAsync());
+            if (_standalone) Item(Loc.Get("ComposePlace_PopOut"), "\uE8A7", "ComposePopOut", () => _ = PopOutAsync());
+            else Item(Loc.Get("Compose_OpenFull"), "\uE740", "ComposeOpenFull", () => _ = OpenFullAsync());
             Item(Loc.Get("Compose_CloseKeep"), "\uE711", "ComposeCloseKeep", () => _ = CloseAndKeepAsync());
             f.Items.Add(new MenuFlyoutSeparator());
         }
@@ -845,6 +862,7 @@ public sealed partial class ComposeWindow
         f.Items.Add(new MenuFlyoutSeparator());
         Item(Loc.Get("Compose_SaveNow"), "", "ComposeSaveNow", () => _ = SaveNowAsync());
         Item(Loc.Get("Compose_DiscardDraft"), "", "ComposeDiscardMenu", () => _ = DiscardAsync());
+        if (!UnderConversation) AddPlaceMenu(f);
         f.ShowAt(anchor);
     }
 
@@ -911,7 +929,50 @@ public sealed partial class ComposeWindow
     /// The inline composer's "Open full screen": the message is saved and goes on in a maximized
     /// window of its own (web: the composer leaves the conversation for the full-screen overlay).
     /// </summary>
-    private async Task OpenFullAsync()
+    private Task OpenFullAsync() => MoveToWindowAsync(full: true);
+
+    /// <summary>"Open in its own window": the mail window is free again, and the message goes on in a window.</summary>
+    public async Task PopOutAsync()
+    {
+        if (_loaded && !_closing && !_sending)
+        {
+            CommitRecipients();
+            if (_req.Mode != "draft" && !await HasUserContentAsync())
+            {
+                // Nothing written: the same request again, without leaving an empty draft behind.
+                await CloseAndKeepAsync();
+                Open(_session, _req with { OwnWindow = true });
+                return;
+            }
+        }
+        await MoveToWindowAsync(full: false);
+    }
+
+    /// <summary>Where new messages open: in the reading pane, in the corner, or in a window (also in Settings).</summary>
+    private void AddPlaceMenu(MenuFlyout f)
+    {
+        var sub = new MenuFlyoutSubItem { Text = Loc.Get("ComposePlace_Title"), Icon = new FontIcon { Glyph = "\uE737" } };
+        Id(sub, "ComposePlaceMenu");
+        foreach (var (value, label) in Postern.App.Services.Desktop.DesktopSettings.ComposePlaces)
+        {
+            var r = new RadioMenuFlyoutItem { Text = Loc.Get(label), GroupName = "composePlace", IsChecked = Postern.App.Services.Desktop.DesktopSettings.ComposePlace == value };
+            Id(r, "ComposePlace-" + value);
+            r.Click += (_, _) => _ = ChoosePlaceAsync(value);
+            sub.Items.Add(r);
+        }
+        f.Items.Add(new MenuFlyoutSeparator());
+        f.Items.Add(sub);
+    }
+
+    private async Task ChoosePlaceAsync(string value)
+    {
+        if (Postern.App.Services.Desktop.DesktopSettings.ComposePlace == value) return;
+        Postern.App.Services.Desktop.DesktopSettings.ComposePlace = value;
+        // In the mail window the message moves by itself (MailPage); from a window it goes there as its draft.
+        if (_window is not null) await MoveToWindowAsync(full: false, here: true);
+    }
+
+    private async Task MoveToWindowAsync(bool full, bool here = false)
     {
         if (_sending || _closing) return;
         _closing = true;
@@ -926,7 +987,7 @@ public sealed partial class ComposeWindow
             }
             DropLocal();
             ForceClose();
-            Open(_session, new ComposeRequest("draft", DraftId: id, ThreadId: ThreadId, Full: true));
+            Open(_session, new ComposeRequest("draft", DraftId: id, ThreadId: ThreadId, Full: full, OwnWindow: !here));
         }
         catch (Exception e) when (e is PosternApiException or InvalidOperationException)
         {

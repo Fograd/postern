@@ -161,7 +161,7 @@ public partial class MailActionTests
             link.Click();
             var settings = app.FindWindow("Settings", 60);
             app.Find("nav-rule-queue", root: settings, seconds: 30);
-            settings.Close();
+            app.CloseSettings();
             App.Wait(1000);
 
             // "+" after Mailboxes opens the add-mailbox dialog over the mail window.

@@ -117,7 +117,7 @@ public sealed partial class ComposeWindow
             _ = LoadOriginalRecipientsAsync();
             UpdateSendArchive();
             // Inline, a reply goes under its conversation: no subject to write (web: only a forward has one).
-            if (IsInline && IsReply && _replyMode != "forward")
+            if (UnderConversation && IsReply && _replyMode != "forward")
             {
                 _subjectRow.Visibility = Visibility.Collapsed;
                 if (_subjectDivider is not null) _subjectDivider.Visibility = Visibility.Collapsed;

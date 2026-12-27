@@ -140,6 +140,10 @@ public sealed class ReadingPage : SettingsPage
 
         var sending = SettingsUi.Section(_page.Body, Loc.Get("Reading_Sending"), id: "reading-section-sending");
         (string, string)[] undo = [.. new[] { 0, 5, 10, 20, 30 }.Select(n => (n.ToString(), n == 0 ? Loc.Get("Reading_Off") : Loc.Plural("Reading_Seconds", n)))];
+        sending.Children.Add(SettingsUi.Card(Loc.Get("ComposePlace_Title"), Loc.Get("ComposePlace_Desc"),
+            _live.Choice([.. Postern.App.Services.Desktop.DesktopSettings.ComposePlaces.Select(p => (p.Value, Loc.Get(p.Label)))], () => Postern.App.Services.Desktop.DesktopSettings.ComposePlace,
+                v => Postern.App.Services.Desktop.DesktopSettings.ComposePlace = v, Loc.Get("ComposePlace_Title"), "reading-compose-place", 260),
+            Glyphs.Mail, "reading-compose-place-card"));
         sending.Children.Add(SettingsUi.Card(Loc.Get("Reading_Undo"), Loc.Get("Reading_UndoDesc"),
             _live.Choice(undo, () => GeneralUi.Int(Ctx.Account, "undoSendSeconds", 10).ToString(), v => _ = Ctx.SetAccountAsync("undoSendSeconds", int.Parse(v)), Loc.Get("Reading_Undo"), "reading-undo-send"),
             Glyphs.Undo, "reading-undo-send-card"));

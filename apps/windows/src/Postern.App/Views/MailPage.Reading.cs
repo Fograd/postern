@@ -100,6 +100,7 @@ public sealed partial class MailPage
         ApplyColumnsPane();
         UpdatePaneVisibility();
         UpdateListChrome();
+        LayoutOwn();
     }
 
     private static void Place(FrameworkElement e, int row, int col, int span, Thickness margin)

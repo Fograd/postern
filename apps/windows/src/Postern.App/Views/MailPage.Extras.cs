@@ -373,10 +373,10 @@ public sealed partial class MailPage
         foreach (var sec in Postern.Core.Settings.SettingsSections.Visible(admin))
         {
             var id = sec.Id;
-            Add(Loc.Format("MailPalette_Settings", sec.Label), "App", Do(() => Settings.SettingsWindow.Open(_s, id)));
+            Add(Loc.Format("MailPalette_Settings", sec.Label), "App", Do(() => Settings.SettingsView.Open(_s, id)));
         }
-        Add(Loc.Get("MailPalette_AddMailbox"), "App", Do(() => Settings.SettingsWindow.Open(_s, "mailboxes/add")));
-        Add(Loc.Get("MailPalette_ConnectDevice"), "App", Do(() => Settings.SettingsWindow.Open(_s, "devices/pair")));
+        Add(Loc.Get("MailPalette_AddMailbox"), "App", Do(() => Settings.SettingsView.Open(_s, "mailboxes/add")));
+        Add(Loc.Get("MailPalette_ConnectDevice"), "App", Do(() => Settings.SettingsView.Open(_s, "devices/pair")));
         foreach (var (label, value) in new[] { (Loc.Get("MailPalette_ThemeDark"), "dark"), (Loc.Get("MailPalette_ThemeLight"), "light"), (Loc.Get("MailPalette_ThemeSystem"), "system") })
             if (_s.Setting("theme", "system") != value) Add(label, "App", () => SetAccountSettingAsync("theme", value));
         var compact = _s.Setting("density", "comfortable") == "compact";
@@ -479,7 +479,7 @@ public sealed partial class MailPage
             panel.Children.Add(g);
         }
         var settings = new HyperlinkButton { Content = Loc.Get("MailHelp_ChangeInSettings") };
-        settings.Click += (_, _) => Settings.SettingsWindow.Open(_s, "shortcuts");
+        settings.Click += (_, _) => Settings.SettingsView.Open(_s, "shortcuts");
         panel.Children.Add(settings);
         var help = new ContentDialog
         {

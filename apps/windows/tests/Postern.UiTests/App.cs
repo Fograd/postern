@@ -53,6 +53,8 @@ public sealed class App : IDisposable
         if (extra is not null) args.AddRange(extra);
         var psi = new ProcessStartInfo(Exe!) { UseShellExecute = false };
         foreach (var a in args) psi.ArgumentList.Add(a);
+        // Most tests write in a window of its own; the ones about the other places say so.
+        psi.Environment["POSTERN_COMPOSE_PLACE"] = "window";
         if (env is not null) foreach (var (k, v) in env) psi.Environment[k] = v;
         _app = Application.Launch(psi);
         Window = Retry.WhileNull(() => _app.GetMainWindow(Automation, TimeSpan.FromSeconds(2)), TimeSpan.FromSeconds(40), TimeSpan.FromMilliseconds(250)).Result
@@ -135,7 +137,23 @@ public sealed class App : IDisposable
         Retry.WhileNull(() => (root ?? Window).FindFirstDescendant(byName ? By.ByName(id) : By.ByAutomationId(id)), TimeSpan.FromSeconds(seconds), TimeSpan.FromMilliseconds(200)).Result;
 
     /// <summary>Another top-level window of the app (compose, settings), by title prefix.</summary>
-    public Window FindWindow(string titleStartsWith, double seconds = 20) =>
+    public Window FindWindow(string titleStartsWith, double seconds = 20)
+    {
+        // The settings open in the main window.
+        if (titleStartsWith != "Settings") return OwnWindow(titleStartsWith, seconds);
+        Find("settings-nav", seconds: seconds);
+        return Window;
+    }
+
+    /// <summary>Leaves the settings, back to the mail.</summary>
+    public void CloseSettings()
+    {
+        Window.SetForeground();
+        FlaUI.Core.Input.Keyboard.TypeSimultaneously(FlaUI.Core.WindowsAPI.VirtualKeyShort.CONTROL, FlaUI.Core.WindowsAPI.VirtualKeyShort.KEY_W);
+        Retry.WhileNotNull(() => Window.FindFirstDescendant(By.ByAutomationId("settings-nav")), TimeSpan.FromSeconds(10));
+    }
+
+    private Window OwnWindow(string titleStartsWith, double seconds) =>
         Retry.WhileNull(() => _app.GetAllTopLevelWindows(Automation).FirstOrDefault(w => w.Title.StartsWith(titleStartsWith, StringComparison.Ordinal)),
             TimeSpan.FromSeconds(seconds), TimeSpan.FromMilliseconds(250)).Result ?? throw new InvalidOperationException("no window " + titleStartsWith);
 

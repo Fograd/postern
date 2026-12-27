@@ -26,10 +26,11 @@ public sealed class SettingsContext
     private int _latestSave;
     private bool _dialogOpen;
 
-    internal SettingsContext(AppSession session, SettingsWindow window)
+    internal SettingsContext(AppSession session, Window window, SettingsView view)
     {
         Session = session;
         _window = window;
+        Host = view;
     }
 
     /// <summary>
@@ -43,7 +44,7 @@ public sealed class SettingsContext
         _toast = toast;
     }
 
-    private SettingsWindow? Host => _window as SettingsWindow;
+    private SettingsView? Host { get; }
 
     public AppSession Session { get; }
     public PosternApiClient Api => Session.Api ?? throw new PosternApiException(null, "network", Loc.Get("SettingsCtx_NotConnected"));
@@ -168,6 +169,12 @@ public sealed class SettingsContext
             d.Style ??= Application.Current.Resources["DefaultContentDialogStyle"] as Style;
             return await d.ShowAsync();
         }
+        catch (System.Runtime.InteropServices.COMException e)
+        {
+            // Another dialog of the window is open (a sign-in question, say).
+            Log.Info("dialog: " + e.Message);
+            return ContentDialogResult.None;
+        }
         finally
         {
             _dialogOpen = false;
@@ -192,7 +199,7 @@ public sealed class SettingsContext
     // ───────────────────────────── navigation ──
 
     /// <summary>Goes to another section (id or alias from <see cref="SettingsSections"/>).</summary>
-    public void Navigate(string sectionId) { if (Host is { } h) h.Navigate(sectionId); else SettingsWindow.Open(Session, sectionId); }
+    public void Navigate(string sectionId) { if (Host is { } h) h.Navigate(sectionId); else SettingsView.Open(Session, sectionId); }
 
     /// <summary>Opens a sub-page (rule editor, a reader) inside the current section, with a breadcrumb back.</summary>
     public void Push(string title, UIElement page) => Host?.Push(title, page);
@@ -203,7 +210,8 @@ public sealed class SettingsContext
     /// <summary>Asks before the sub-page closes (unsaved changes); return false to stay.</summary>
     public Func<Task<bool>>? CanLeave { get; set; }
 
-    public void CloseWindow() => _window.Close();
+    /// <summary>Leaves the settings (signed out, say).</summary>
+    public void CloseWindow() => SettingsView.CloseOpen();
 
     /// <summary>Recounts the "needs you" badge on Sending queue (after the queue changed).</summary>
     public void QueueChanged() => Host?.QueueChanged();

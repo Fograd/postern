@@ -10541,4 +10541,34 @@ Click to preview · right-click to save · drag to a folder</value>
   <data name="MailChips_More" xml:space="preserve">
     <value>More filters</value>
   </data>
+  <data name="ComposePlace_Title" xml:space="preserve">
+    <value>Write new messages</value>
+  </data>
+  <data name="ComposePlace_Pane" xml:space="preserve">
+    <value>In the reading pane</value>
+  </data>
+  <data name="ComposePlace_Corner" xml:space="preserve">
+    <value>On a card at the lower right</value>
+  </data>
+  <data name="ComposePlace_Window" xml:space="preserve">
+    <value>In a window of their own</value>
+  </data>
+  <data name="ComposePlace_PopOut" xml:space="preserve">
+    <value>Open in its own window</value>
+  </data>
+  <data name="ComposePlace_Fold" xml:space="preserve">
+    <value>Fold</value>
+  </data>
+  <data name="ComposePlace_Unfold" xml:space="preserve">
+    <value>Unfold</value>
+  </data>
+  <data name="ComposePlace_Continue" xml:space="preserve">
+    <value>Continue writing: {0}</value>
+  </data>
+  <data name="ComposePlace_ContinueTip" xml:space="preserve">
+    <value>Continue writing</value>
+  </data>
+  <data name="ComposePlace_Desc" xml:space="preserve">
+    <value>You can move any message to its own window while you write.</value>
+  </data>
 </root>

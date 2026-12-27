@@ -237,7 +237,7 @@ public class ScamAndColumnsTests
         }
         using (var app = Start("rows", "light", "de", open: "settings:ai"))
         {
-            var w = app.FindWindowWhere(x => x.Title.Contains("Einstellungen") || x.Title.Contains("Settings"), 30);
+            var w = app.FindWindow("Settings", 30);
             w.Patterns.Transform.Pattern.Move(10, 0);
             w.Patterns.Transform.Pattern.Resize(1100, 860);
             App.Wait(3000);
@@ -245,7 +245,7 @@ public class ScamAndColumnsTests
         }
         using (var app = Start("rows", "light", "de", open: "settings:appearance"))
         {
-            var w = app.FindWindowWhere(x => x.Title.Contains("Einstellungen") || x.Title.Contains("Settings"), 30);
+            var w = app.FindWindow("Settings", 30);
             w.Patterns.Transform.Pattern.Move(10, 0);
             w.Patterns.Transform.Pattern.Resize(1100, 860);
             App.Wait(2000);

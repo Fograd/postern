@@ -76,6 +76,33 @@ public static class DesktopSettings
         }
     }
 
+    /// <summary>Where a new message is written, with the label of each choice.</summary>
+    public static readonly (string Value, string Label)[] ComposePlaces =
+        [("pane", "ComposePlace_Pane"), ("corner", "ComposePlace_Corner"), ("window", "ComposePlace_Window")];
+
+    /// <summary>Raised when <see cref="ComposePlace"/> changes: a message being written moves there.</summary>
+    public static event Action? ComposePlaceChanged;
+
+    /// <summary>"pane" (in the reading pane's place), "corner" (a card in the lower right) or "window" (its own).</summary>
+    public static string ComposePlace
+    {
+        get
+        {
+#if DEBUG
+            // UI tests that write in a window of its own.
+            if (Environment.GetEnvironmentVariable("POSTERN_COMPOSE_PLACE") is { Length: > 0 } forced && Data["composePlace"] is null) return forced;
+#endif
+            return Data["composePlace"] is JsonValue v && v.TryGetValue<string>(out var s) && ComposePlaces.Any(p => p.Value == s) ? s : "pane";
+        }
+        set
+        {
+            if (value == ComposePlace) return;
+            Data["composePlace"] = value;
+            Save();
+            ComposePlaceChanged?.Invoke();
+        }
+    }
+
     /// <summary>Closing the window keeps Postern in the notification area, where new mail still notifies.</summary>
     public static bool KeepRunning
     {

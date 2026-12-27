@@ -100,7 +100,7 @@ public sealed partial class MailPage
         Log.Info("mailboxes: add from the mail window");
         if (HostWindow is null)
         {
-            Settings.SettingsWindow.Open(_s, "mailboxes/add");
+            Settings.SettingsView.Open(_s, "mailboxes/add");
             return;
         }
         var ctx = new Settings.SettingsContext(_s, HostWindow, (message, label, action, error, ms) => ShowNotice(message, error, ms, label, action));
@@ -121,7 +121,7 @@ public sealed partial class MailPage
         AutomationProperties.SetName(RuleQueueLink, Loc.Format("MailList_RuleMailAutomation", RuleQueueCount.Text));
     }
 
-    private void OnRuleQueueLink(object sender, RoutedEventArgs e) => Settings.SettingsWindow.Open(_s, "rule-queue");
+    private void OnRuleQueueLink(object sender, RoutedEventArgs e) => Settings.SettingsView.Open(_s, "rule-queue");
 
     // ─────────────────────────────── filter chip and unread spectrum ──
 
@@ -384,7 +384,7 @@ public sealed partial class MailPage
                 SetEmpty("", Loc.Get("MailList_EmptyReconnectTitle"), mb is not null
                     ? Loc.Format("MailList_EmptyReconnectBody", mb.Email)
                     : Loc.Get("MailList_EmptyReconnectBodyNone"));
-                SetAction(Loc.Get("MailList_Reconnect"), () => Settings.SettingsWindow.Open(_s, mb is null ? "mailboxes" : "mailboxes/reconnect:" + mb.Id));
+                SetAction(Loc.Get("MailList_Reconnect"), () => Settings.SettingsView.Open(_s, mb is null ? "mailboxes" : "mailboxes/reconnect:" + mb.Id));
                 break;
             }
             case EmptyKind.Filtered:

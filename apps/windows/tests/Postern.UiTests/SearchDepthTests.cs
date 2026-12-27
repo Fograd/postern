@@ -82,7 +82,7 @@ public partial class MailActionTests
         App.Keys(VirtualKeyShort.CONTROL, (VirtualKeyShort)0xBC /* comma */);
         var settings = again.FindWindow("Settings", 30);
         App.Wait(1500);
-        settings.Close();
+        again.CloseSettings();
         App.Wait(1500);
         Assert.NotEqual("TextBox", again.Automation.FocusedElement().ClassName);
         Assert.Null(again.TryFindText("Clear recent searches", again.Window, 1));

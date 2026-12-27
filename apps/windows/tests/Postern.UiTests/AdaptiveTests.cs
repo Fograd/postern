@@ -183,4 +183,72 @@ public partial class MailActionTests
             Assert.True(Math.Abs(after - before) >= 12, $"{id} ({theme}): {before:0} without the pointer, {after:0} with it");
         }
     }
+
+    /// <summary>The settings take the mail's place in the main window; Back and Esc return to the same mail.</summary>
+    [Fact]
+    public void Settings_OpenInTheMainWindow()
+    {
+        Skip();
+        using var app = new App("light", lang: "de");
+        _current = app;
+        _useEngine = false;
+        List(app);
+        Resize(app, 1400, 900);
+        app.Window.SetForeground();
+        Keyboard.TypeSimultaneously(VirtualKeyShort.CONTROL, VirtualKeyShort.OEM_COMMA);
+        app.Find("settings-nav", seconds: 20);
+        App.Wait(1500);
+        app.Shot("settings-here");
+        Assert.Single(app.WindowTitles());
+        Assert.False(Visible(app, "ThreadList"));
+        Assert.False(Visible(app, "SearchBox"));
+        Resize(app, 780, 600);
+        app.Shot("settings-here-narrow");
+        Keyboard.Press(VirtualKeyShort.ESCAPE);
+        Keyboard.Release(VirtualKeyShort.ESCAPE);
+        WaitUntil(() => Visible(app, "ThreadList"), 10, "the mail after Esc");
+        Assert.Null(app.TryFind("settings-nav", seconds: 0.5));
+    }
+
+    /// <summary>A new message in the reading pane, or on a card: written in the main window, set aside, popped out.</summary>
+    [Theory]
+    [InlineData("pane")]
+    [InlineData("corner")]
+    public void Compose_InTheMainWindow(string place)
+    {
+        Skip();
+        using var app = new App(place == "pane" ? "light" : "dark", lang: "de", env: new Dictionary<string, string> { ["POSTERN_COMPOSE_PLACE"] = place });
+        _current = app;
+        _useEngine = false;
+        var stamp = Stamp();
+        List(app);
+        Resize(app, 1400, 900);
+        app.Window.SetForeground();
+        Keyboard.TypeSimultaneously(VirtualKeyShort.CONTROL, VirtualKeyShort.KEY_N);
+        app.Find("ComposeSubject", seconds: 20).Click();
+        App.Wait(500);
+        App.Type("Hier " + stamp);
+        App.Wait(800);
+        app.Shot("compose-" + place);
+        Assert.Single(app.WindowTitles());
+        Assert.Contains(stamp, Name(app.Find("ComposeHereTitle")), StringComparison.Ordinal);
+        List(app).FindAllChildren(app.Conversation)[1].Click();
+        App.Wait(1500);
+        app.Shot("compose-" + place + "-reading");
+        if (place == "pane")
+        {
+            // Reading: the message stepped aside and comes back as it was.
+            app.Click("ComposeHereContinue");
+            WaitUntil(() => Visible(app, "ComposeSubject"), 10, "the message again");
+        }
+        else Assert.True(Visible(app, "ComposeSubject"));
+        app.Click("ComposeHerePopOut");
+        var w = app.FindWindowWhere(x => (x.Title ?? "").Contains(stamp, StringComparison.Ordinal), 30);
+        WaitUntil(() => app.TryFind("ComposeHereTitle", seconds: 0.5) is not { } t || !Shown(t), 10, "the mail window free again");
+        app.Shot("compose-" + place + "-popped", w);
+        w.SetForeground();
+        Keyboard.Press(VirtualKeyShort.ESCAPE);
+        Keyboard.Release(VirtualKeyShort.ESCAPE);
+        WaitUntil(() => app.WindowTitles().Count == 1, 15, "the window closed");
+    }
 }

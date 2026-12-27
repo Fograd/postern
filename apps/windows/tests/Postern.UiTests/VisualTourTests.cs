@@ -59,7 +59,7 @@ public partial class MailActionTests
         }
 
         using var settings = new App(theme, open: "settings:account", lang: lang);
-        var w = settings.FindWindowWhere(x => (x.Title ?? "").StartsWith("Settings") || (x.Title ?? "").StartsWith("Einstellungen"), 60);
+        var w = settings.FindWindow("Settings", 60);
         w.SetForeground();
         settings.Find("account-name", root: w, seconds: 60);
         App.Wait(1500);

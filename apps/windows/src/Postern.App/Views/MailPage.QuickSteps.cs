@@ -138,10 +138,10 @@ public sealed partial class MailPage
         items.Add(new MenuFlyoutSeparator());
         var add = new MenuFlyoutItem { Text = Loc.Get("QuickStep_New"), Icon = new FontIcon { Glyph = Glyph.Add } };
         AutomationProperties.SetAutomationId(add, "MenuQuickStepNew");
-        add.Click += (_, _) => Settings.SettingsWindow.Open(_s, "rules/new-quick-step");
+        add.Click += (_, _) => Settings.SettingsView.Open(_s, "rules/new-quick-step");
         items.Add(add);
         var manage = new MenuFlyoutItem { Text = Loc.Get("QuickStep_Manage") };
-        manage.Click += (_, _) => Settings.SettingsWindow.Open(_s, "rules");
+        manage.Click += (_, _) => Settings.SettingsView.Open(_s, "rules");
         items.Add(manage);
     }
 
@@ -159,7 +159,7 @@ public sealed partial class MailPage
             var r = await api.RunRuleOnThreadsAsync(q.Id, ids);
             ShowNote(QuickSteps.DoneText(q, r), actionLabel: Loc.Get("QuickStep_Activity"), action: () =>
             {
-                Settings.SettingsWindow.Open(_s, "rule-activity");
+                Settings.SettingsView.Open(_s, "rule-activity");
                 return Task.CompletedTask;
             });
         }

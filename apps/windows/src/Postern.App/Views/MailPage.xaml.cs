@@ -77,12 +77,16 @@ public sealed partial class MailPage : UserControl
         _search.PointerEntered += OnSearchPointerEntered;
         _search.PointerExited += OnSearchPointerExited;
         ComposeWindow.Notice += OnComposeNotice;
+        InitComposePlace();
+        Services.Desktop.DesktopSettings.ComposePlaceChanged += OnComposePlaceChanged;
         Services.Updates.Updater.Current.Changed += UpdateUpdateLink;
         UpdateUpdateLink();
         Unloaded += (_, _) =>
         {
             Services.Updates.Updater.Current.Changed -= UpdateUpdateLink;
             ComposeWindow.Notice -= OnComposeNotice;
+            if (ComposeWindow.Placer == PlaceCompose) ComposeWindow.Placer = null;
+            Services.Desktop.DesktopSettings.ComposePlaceChanged -= OnComposePlaceChanged;
             _s.NavigationChanged -= BuildNav;
             _s.MailChanged -= OnMailChanged;
             _s.ConnectionChanged -= UpdateConnectionBar;
@@ -96,7 +100,7 @@ public sealed partial class MailPage : UserControl
         Loaded += async (_, _) => await InitBodyAsync();
         // Ctrl+, opens Settings (VirtualKey has no name for the comma key, so not in XAML).
         var settingsKey = new KeyboardAccelerator { Key = (Windows.System.VirtualKey)188, Modifiers = Windows.System.VirtualKeyModifiers.Control };
-        settingsKey.Invoked += (_, e) => { e.Handled = true; Settings.SettingsWindow.Open(_s); };
+        settingsKey.Invoked += (_, e) => { e.Handled = true; Settings.SettingsView.Open(_s); };
         KeyboardAccelerators.Add(settingsKey);
 
         InitActions();
@@ -388,7 +392,7 @@ public sealed partial class MailPage : UserControl
         fix.Click += (_, _) =>
         {
             flyout.Hide();
-            Settings.SettingsWindow.Open(_s, (signIn ? "mailboxes/reconnect:" : "mailboxes/show:") + id);
+            Settings.SettingsView.Open(_s, (signIn ? "mailboxes/reconnect:" : "mailboxes/show:") + id);
         };
         panel.Children.Add(fix);
         flyout.Content = panel;
@@ -401,7 +405,7 @@ public sealed partial class MailPage : UserControl
         if (NavList.SelectedItem is not NavItem item) return;
         if (item.Query is null)
         {
-            if (item.Key == "open:subscriptions") Settings.SettingsWindow.Open(_s, "subscriptions");
+            if (item.Key == "open:subscriptions") Settings.SettingsView.Open(_s, "subscriptions");
             // Section headers and folders that hold no mail can't be opened: keep what was selected.
             _suppressNav = true;
             NavList.SelectedItem = _currentNav is null ? null : _nav.FirstOrDefault(i => i.Key == _currentNav.Key);
@@ -784,6 +788,7 @@ public sealed partial class MailPage : UserControl
     {
         var api = _s.Api;
         if (api is null) return;
+        if (threadId != _shownThreadId || !keepMessage) PutOwnAside();
         _readerCts?.Cancel();
         var cts = _readerCts = new CancellationTokenSource();
         var keepId = focusMessage ?? (keepMessage ? _shownMessage?.Id : null);
@@ -1058,7 +1063,7 @@ public sealed partial class MailPage : UserControl
 
     private void OnOpenHub(object sender, RoutedEventArgs e) => OpenHub();
 
-    private void OnOpenSettings(object sender, RoutedEventArgs e) => Settings.SettingsWindow.Open(_s);
+    private void OnOpenSettings(object sender, RoutedEventArgs e) => Settings.SettingsView.Open(_s);
 
     /// <summary>"Restart to update" in the sidebar while a downloaded update waits.</summary>
     private void UpdateUpdateLink()

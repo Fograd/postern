@@ -1609,7 +1609,7 @@ public sealed partial class MailPage : ICommandContext
             case "go.drafts": SelectNav("view:drafts"); break;
             case "go.archive": SelectNav("view:archive"); break;
             case "go.all": SelectNav("view:all"); break;
-            case "go.settings": Settings.SettingsWindow.Open(_s); break;
+            case "go.settings": Settings.SettingsView.Open(_s); break;
             case "app.palette": await ShowPaletteAsync(); break;
             case "app.help": await ShowShortcutHelpAsync(); break;
             case "app.sidebar": ToggleSidebar(); break;

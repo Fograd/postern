@@ -45,6 +45,7 @@ public sealed partial class MainWindow : Window
         _quietStart = quietStart;
         InitializeComponent();
         AppTheme.Register(this);
+        Views.Settings.SettingsView.Place = (this, ShowSettings);
         if (_dev.Theme is { } theme)
         {
             AppTheme.Set(AppTheme.Parse(theme), remember: false);
@@ -189,6 +190,32 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private Views.Settings.SettingsView? _settings;
+
+    /// <summary>The settings take the mail's place, and give it back.</summary>
+    private void ShowSettings(Views.Settings.SettingsView? view)
+    {
+        if (_settings is not null) RootGrid.Children.Remove(_settings);
+        _settings = view;
+        if (view is not null)
+        {
+            Grid.SetRow(view, 1);
+            RootGrid.Children.Insert(RootGrid.Children.IndexOf(Host) + 1, view);
+        }
+        UpdateSurfaces();
+        if (view is null) _mail?.FocusList();
+    }
+
+    /// <summary>What is on screen: the lock screen, the settings, or the mail with its search box.</summary>
+    private void UpdateSurfaces()
+    {
+        var locked = _lock?.Locked == true;
+        Host.Visibility = locked || _settings is not null ? Visibility.Collapsed : Visibility.Visible;
+        if (_settings is not null) _settings.Visibility = locked ? Visibility.Collapsed : Visibility.Visible;
+        SearchBox.Visibility = locked || _settings is not null || _mail is null ? Visibility.Collapsed : Visibility.Visible;
+        UpdateTitleBarRegions();
+    }
+
     private void HideSearch()
     {
         SearchBox.Visibility = Visibility.Collapsed;
@@ -252,8 +279,7 @@ public sealed partial class MainWindow : Window
                         UpdateJumpList();
                     };
                     Host.Content = _mail;
-                    SearchBox.Visibility = _lock?.Locked == true ? Visibility.Collapsed : Visibility.Visible;
-                    UpdateTitleBarRegions();
+                    UpdateSurfaces();
                     if (_dev.Open is { } open) DispatcherQueue.TryEnqueue(() => OpenDevTarget(open));
                     RunWhenReady();
                     // Messages that were still open, unsaved, when Postern last stopped (compose local copies).
@@ -286,7 +312,7 @@ public sealed partial class MainWindow : Window
                 _session = null;
                 Views.ComposeWindow.CloseAll();
                 Views.ConversationWindow.CloseAll();
-                Views.Settings.SettingsWindow.CloseOpen();
+                Views.Settings.SettingsView.CloseOpen();
                 _place = "";
                 Taskbar.SetUnread(Hwnd, 0, AppAccent.Current);
                 // Nothing of the old account stays: no recent conversations, no lock.
@@ -401,9 +427,7 @@ public sealed partial class MainWindow : Window
         if (locked && _lockScreen is null) _lockScreen = BuildLockScreen();
         if (_lockScreen is not null) _lockScreen.Visibility = locked ? Visibility.Visible : Visibility.Collapsed;
         // Collapsed, not covered: nothing of the mail can be read, tabbed to or reached by a screen reader.
-        Host.Visibility = locked ? Visibility.Collapsed : Visibility.Visible;
-        SearchBox.Visibility = locked || _mail is null ? Visibility.Collapsed : Visibility.Visible;
-        UpdateTitleBarRegions();
+        UpdateSurfaces();
         UpdateBadge(force: true);
         if (locked)
         {
@@ -528,16 +552,18 @@ public sealed partial class MainWindow : Window
         if (req.ThreadId is { } thread)
         {
             BringToFront();
-            WhenReady(() => _mail!.ShowThreadAsync(thread));
+            WhenReady(async () =>
+            {
+                if (await Views.Settings.SettingsView.TryCloseAsync()) await _mail!.ShowThreadAsync(thread);
+            });
             return;
         }
         if (req.Inbox)
         {
             BringToFront();
-            WhenReady(() =>
+            WhenReady(async () =>
             {
-                _mail!.GoInbox();
-                return Task.CompletedTask;
+                if (await Views.Settings.SettingsView.TryCloseAsync()) _mail!.GoInbox();
             });
             return;
         }
@@ -559,6 +585,7 @@ public sealed partial class MainWindow : Window
             var wait = TimeSpan.Zero;
             try
             {
+                if (!background && !await Views.Settings.SettingsView.TryCloseAsync()) return;
                 if (a.Action == "inbox")
                 {
                     _mail!.GoInbox();
@@ -726,7 +753,7 @@ public sealed partial class MainWindow : Window
         switch (what)
         {
             case "settings":
-                Views.Settings.SettingsWindow.Open(_session!, arg);
+                Views.Settings.SettingsView.Open(_session!, arg);
                 break;
             default:
                 _mail?.OpenDevTarget(what, arg);

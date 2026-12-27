@@ -26,7 +26,7 @@ public partial class IntegrationTests
     }
 
     private static Window SettingsWindow(App app) =>
-        app.FindWindowWhere(x => (x.Title ?? "").StartsWith("Settings") || (x.Title ?? "").StartsWith("Einstellungen"), 60);
+        app.FindWindow("Settings", 60);
 
     private static void Toggle(AutomationElement t)
     {

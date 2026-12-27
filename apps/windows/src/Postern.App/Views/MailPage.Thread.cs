@@ -597,6 +597,12 @@ public sealed partial class MailPage
         }
         else if (d.Messages.LastOrDefault(m => !m.IsDraft && m.IsReaction != true) is { } last) r = new ComposeRequest(mode, MessageId: last.Id, ThreadId: d.Thread.Id);
         else return;
+        WriteInline(r, d.Thread.Id);
+    }
+
+    /// <summary>Opens the composer under the conversation.</summary>
+    private void WriteInline(ComposeRequest r, string threadId)
+    {
         ReplyBar.Visibility = Visibility.Collapsed;
         InlineHost.Visibility = Visibility.Visible;
         SizeInline();
@@ -608,7 +614,7 @@ public sealed partial class MailPage
             return;
         }
         _inline = w;
-        _inlineThreadId = d.Thread.Id;
+        _inlineThreadId = threadId;
         w.Closed += (_, _) =>
         {
             if (_inline != w) return;
