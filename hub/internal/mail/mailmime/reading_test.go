@@ -120,3 +120,11 @@ func TestBouncesAndEncryption(t *testing.T) {
 		t.Errorf("inline pgp: %q", p.Encrypted)
 	}
 }
+
+func TestInvitationTravelsWithAForward(t *testing.T) {
+	body := "--b\r\nContent-Type: text/plain\r\n\r\nJoin us.\r\n--b\r\nContent-Type: text/calendar; method=REQUEST\r\n\r\nBEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n--b--\r\n"
+	p := readMsg(t, "Content-Type: multipart/alternative; boundary=b", body)
+	if len(p.Attachments) != 1 || !p.Attachments[0].Calendar || p.Attachments[0].Filename != InviteName || p.Attachments[0].Inline {
+		t.Fatalf("attachments: %+v", p.Attachments)
+	}
+}

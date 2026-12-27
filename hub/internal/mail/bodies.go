@@ -342,6 +342,9 @@ func (s *Service) storeBodyParts(ctx context.Context, userID, msgID string, raw 
 	var names []string
 	hasAtt := m.HasAttachments && !parsed.Signed // a provider may count the signature as a file
 	for _, a := range parsed.Attachments {
+		if a.Calendar {
+			continue
+		}
 		if a.Filename != "" {
 			names = append(names, strings.ToLower(a.Filename))
 		}
@@ -499,6 +502,10 @@ func attachmentText(raw []byte, parts []mailmime.Part, omitted []provider.Omitte
 	}
 	return out
 }
+
+// notInvite leaves the invitation listed for forwarding (mailmime
+// Part.Calendar) out of lists of files.
+const notInvite = `NOT (a.filename = 'invite.ics' AND a.content_type = 'text/calendar' AND a.content_id = '')`
 
 // attKey identifies an attachment row as a client sees it.
 func attKey(part int, filename, contentType string, inline bool) string {

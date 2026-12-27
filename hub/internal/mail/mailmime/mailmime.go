@@ -17,6 +17,7 @@ import (
 	"mime"
 	"mime/quotedprintable"
 	"net/textproto"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -38,7 +39,14 @@ type Part struct {
 	Inline      bool   // referenced from the HTML by cid:, or an inline related/unnamed image
 	ContentID   string // without angle brackets
 	Disguised   bool   // a program whose name pretends to be a document
+	// Calendar: the invitation itself, listed as "invite.ics" so that a
+	// forward carries it. Clients show the invite card instead, and it is not
+	// a paperclip.
+	Calendar bool
 }
+
+// InviteName names the invitation listed as a file (Part.Calendar).
+const InviteName = "invite.ics"
 
 // Parsed is the decoded content of a message.
 type Parsed struct {
@@ -755,6 +763,7 @@ type assembler struct {
 	segs     []segment
 	atts     []*node
 	ics      string
+	cal      *node // the part ics came from
 	reaction *Reaction
 	signed   bool // a detached signature was left out of atts
 
@@ -858,6 +867,11 @@ func assemble(root *node) *Parsed {
 			part.Inline = true
 		}
 		p.Attachments = append(p.Attachments, part)
+	}
+	if n := a.cal; n != nil && p.ICS != "" && !slices.ContainsFunc(p.Attachments, func(x Part) bool {
+		return x.ContentType == "text/calendar" || x.ContentType == "application/ics" || strings.HasSuffix(strings.ToLower(x.Filename), ".ics")
+	}) {
+		p.Attachments = append(p.Attachments, Part{Index: n.index, Filename: InviteName, ContentType: "text/calendar", Size: int64(len(n.body)), Calendar: true})
 	}
 	if p.Text == "" && p.HTML == "" {
 		// Outlook sent the only body inside winmail.dat.
@@ -974,7 +988,7 @@ func (a *assembler) leafText(n *node) segment {
 
 func (a *assembler) noteCalendar(n *node) {
 	if a.ics == "" {
-		a.ics = decodeText(n.body, n.params["charset"], n.mediaType)
+		a.ics, a.cal = decodeText(n.body, n.params["charset"], n.mediaType), n
 	}
 }
 
@@ -1060,6 +1074,9 @@ func (a *assembler) walkAlternative(n *node) {
 		sub := &assembler{report: a.report, related: a.related}
 		sub.walk(c, false)
 		alts = append(alts, alt{sub.segs, sub.atts, sub.ics})
+		if a.cal == nil {
+			a.cal = sub.cal
+		}
 		a.machine = append(a.machine, sub.machine...)
 		if a.encrypted == "" {
 			a.encrypted = sub.encrypted
