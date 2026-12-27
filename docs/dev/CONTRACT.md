@@ -167,6 +167,11 @@ the protocol mirrors in `packages/protocol` (owned elsewhere).
   last saved; a newer stored draft answers 409 `conflict` with
   `details.draft` and nothing is sent). Both optional. The Hub lists capability
   `sendWithDraft` in `/info`; the device engine ignores both fields and never lists it.
+- Saving a draft that is already in the outbox (queued, sending, failed or recently sent)
+  answers 409 `already_sending` with `details.item` (the `OutboxItem`): the composer closes as
+  sent instead of saving the text as a second draft. A send without an answer from the provider
+  stays `scheduled` with an `error` while the Hub looks for it in the Sent folder; where nothing can
+  prove it, it is `failed` with `maybeSent: true` and only the person's own send-now repeats it.
 - Signature library (capability `signatureLibrary`, mail-core `signature_library.go`): GET/POST
   `/signatures`, PATCH/DELETE `/signatures/{id}` with `LibrarySignature {id, name, html,
   sortOrder, updatedAt}`; at most 100 per person, html cleaned like signatureHtml, 1 MiB each.

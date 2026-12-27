@@ -106,10 +106,11 @@ Wartet eine Nachricht nach einem vergeblichen Versuch noch, steht dort **Noch ni
 dem Grund und dem Zeitpunkt des nächsten Versuchs. Ist eine Nachricht vielleicht schon angekommen,
 fragt **Erneut versuchen** nach, bevor sie ein zweites Mal gesendet wird.
 
-Stoppt der Hub, während eine Nachricht an den Anbieter übergeben wird, kann er nicht wissen, ob
-der Anbieter sie angenommen hat. Eine solche Nachricht wird als nicht gesendet markiert und nie
-von selbst erneut gesendet, damit niemand sie zweimal bekommt; prüfe deinen Ordner Gesendet, bevor
-du sie noch einmal sendest.
+Bricht die Verbindung zum Anbieter ab oder stoppt der Hub, während eine Nachricht übergeben wird, hat
+dem Hub niemand gesagt, ob sie rausgegangen ist. Er sieht dann in deinem Ordner „Gesendet“ nach: Ist sie
+dort, gilt sie als gesendet; ist sie nach zehn Minuten eindeutig nicht dort, wird sie gesendet. Bei
+Mailservern, die Gesendetes nicht selbst ablegen, beweist der Ordner nichts. Dann steht an der Nachricht,
+dass sie vielleicht schon angekommen ist, und sie wartet auf dich. Von selbst geht sie nie zweimal raus.
 
 ## Senden rückgängig machen
 
