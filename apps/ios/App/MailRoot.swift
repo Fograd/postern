@@ -153,14 +153,17 @@ private struct MailColumns: View {
         }
         .sheet(item: $model.composing) { request in
             ComposeSheet(mail: model, request: request, owner: session.draftOwner(model.store))
+                .modifier(ToastOverlay())
         }
         .sheet(item: $model.personCard) { p in
             SenderCard(model: model, person: p.address, message: p.message)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
+                .modifier(ToastOverlay())
         }
         .sheet(item: $model.picker) { picker in
             PickerSheet(model: model, picker: picker)
+                .modifier(ToastOverlay())
         }
         .folderDialogs(model)
         .sheet(isPresented: $model.showingSettings) {
@@ -168,6 +171,7 @@ private struct MailColumns: View {
         }
         .sheet(isPresented: $model.showingSubscriptions) {
             SubscriptionsView(model: model)
+                .modifier(ToastOverlay())
         }
         .confirmationDialog("Delete forever?", isPresented: Binding(get: { model.confirmDelete != nil }, set: { if !$0 { model.confirmDelete = nil } }), titleVisibility: .visible) {
             Button("Delete Forever", role: .destructive) {

@@ -128,7 +128,7 @@ struct MailboxesView: View {
                                 Image(systemName: "tag.fill").foregroundStyle(Color(hex: tag.color))
                             }
                         }
-                        .mailDrop(threads: wide ? { ids in model.act([.tag(threadIds: Array(ids), tagId: tag.id, add: true)], note: String(localized: "Tagged “\(tag.name)”")) } : nil)
+                        .mailDrop(threads: wide ? { ids in model.act([.tag(threadIds: model.conversations(ids), tagId: tag.id, add: true)], note: String(localized: "Tagged “\(tag.name)”")) } : nil)
                     }
                 }
             }

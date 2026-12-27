@@ -341,6 +341,10 @@ final class MailModel {
     /// Archive is offered where it means something: not for mail already archived, sent, in
     /// Trash or in Spam (there "Move to Inbox" brings it back), as on the Mac and the web.
     var canArchiveHere: Bool { !["archive", "trash", "spam", "sent"].contains(view) }
+    /// The same for an open conversation. A window of its own has no list to go by: its mail says.
+    func offersArchive(_ t: ThreadSummary?) -> Bool { ownWindow ? t?.inInbox != false : canArchiveHere }
+    /// The model of a conversation's own window (iPad).
+    @ObservationIgnored var ownWindow = false
 
     // MARK: Open conversation
 
@@ -427,14 +431,29 @@ final class MailModel {
 
     /// A row of the list by its key (a message in message lists), else the conversation.
     func thread(_ id: ID) -> ThreadSummary? {
-        list.row(id) ?? list.threads.first { $0.id == id } ?? (detail?.threadId == id ? detail?.thread : nil) ?? store.cachedThread(id)
+        list.row(id) ?? list.threads.first { $0.id == id } ?? (detail?.threadId == id || id == focusMessage ? detail?.thread : nil) ?? store.cachedThread(id)
+    }
+
+    /// What the open conversation's own buttons and keys act on: the row it was opened from. With
+    /// conversations off that is one message; else the conversation.
+    func actionRows(of thread: ID) -> Set<ID> {
+        if messageRows {
+            if let m = focusMessage, list.row(m)?.id ?? detail?.threadId == thread { return [m] }
+            if let key = selectedRow, let row = list.row(key), row.id == thread { return [key] }
+        }
+        return [thread]
+    }
+
+    /// The message behind a row key of a message list (also one that has just left the list).
+    private func message(_ key: ID) -> ID? {
+        list.row(key)?.messageId ?? (messageRows && key == focusMessage ? key : nil)
     }
 
     /// Row keys split into the messages of message rows and conversations (every other key).
     private func split(_ keys: Set<ID>) -> (messages: [ID], threads: [ID]) {
         var messages: [ID] = [], threads: [ID] = []
         for k in keys {
-            if let m = list.row(k)?.messageId { messages.append(m) } else { threads.append(k) }
+            if let m = message(k) { messages.append(m) } else { threads.append(k) }
         }
         return (messages, threads)
     }
@@ -443,7 +462,7 @@ final class MailModel {
     /// tags, mute, follow-up, coloured flags).
     func conversations(_ keys: Set<ID>) -> [ID] {
         var seen = Set<ID>()
-        return keys.map { list.row($0)?.id ?? $0 }.filter { seen.insert($0).inserted }
+        return keys.map { list.row($0)?.id ?? ($0 == focusMessage ? openThread ?? $0 : $0) }.filter { seen.insert($0).inserted }
     }
 
     // MARK: Actions
@@ -644,21 +663,21 @@ final class MailModel {
 
     // MARK: Keyboard navigation
 
-    /// j / k: the next or previous conversation in the list.
+    /// j / k: the next or previous row of the list (a message with conversations off).
     func openNext(_ step: Int) {
-        let ids = list.threads.map(\.id)
-        guard !ids.isEmpty else { return }
-        guard let open = openThread, let i = ids.firstIndex(of: open) else {
-            openThread = step > 0 ? ids.first : ids.last
+        let keys = list.threads.map(\.rowKey)
+        guard !keys.isEmpty else { return }
+        guard openThread != nil, let key = selectedRow, let i = keys.firstIndex(of: key) else {
+            selectedRow = step > 0 ? keys.first : keys.last
             return
         }
-        let j = min(max(i + step, 0), ids.count - 1)
-        openThread = ids[j]
-        if j >= ids.count - 5 { Task { await list.loadMore() } }
+        let j = min(max(i + step, 0), keys.count - 1)
+        selectedRow = keys[j]
+        if j >= keys.count - 5 { Task { await list.loadMore() } }
     }
 
-    /// The conversations an action from the keyboard applies to: the open one.
-    var current: Set<ID> { openThread.map { [$0] } ?? [] }
+    /// The rows an action from the keyboard applies to: the open one.
+    var current: Set<ID> { openThread.map { actionRows(of: $0) } ?? [] }
 
     /// The newest message in the open conversation that isn't a draft (Reply from the keyboard).
     var lastMessage: Message? { detail?.messages.last(where: { !$0.isDraft }) }
@@ -773,6 +792,20 @@ final class MailModel {
             note: notSpam ? String(localized: "Moved to Inbox") : String(localized: "Moved to Spam"))
     }
 
+    /// Dropped on Spam: the rows go there, whatever list is on screen.
+    func markSpam(_ keys: Set<ID>) {
+        let (m, t) = split(keys)
+        act(nonEmpty(m.isEmpty ? nil : .messageSpam(messageIds: m, spam: true)) + nonEmpty(t.isEmpty ? nil : .spam(threadIds: t, spam: true)),
+            note: String(localized: "Moved to Spam"))
+    }
+
+    /// Dropped on Starred.
+    func star(_ keys: Set<ID>) {
+        let (m, t) = split(keys)
+        act(nonEmpty(m.isEmpty ? nil : .messageFlag(messageIds: m, flagged: true)) + nonEmpty(t.isEmpty ? nil : .flag(threadIds: t, flagged: true)),
+            note: String(localized: "Starred"))
+    }
+
     /// Asks first: the message moves to Spam and, for Microsoft mailboxes or with a report
     /// address set, is reported too.
     func askReportPhishing(_ ids: Set<ID>) {
@@ -785,7 +818,7 @@ final class MailModel {
 
     /// Like Spam afterwards: it leaves the list, and Undo brings it back from Spam.
     func reportPhishing(_ ids: Set<ID>) {
-        act([.reportPhishing(threadIds: Array(ids))], note: String(localized: "Reported as phishing"))
+        act([.reportPhishing(threadIds: conversations(ids))], note: String(localized: "Reported as phishing"))
     }
 
     func toggleNotifyReplies(_ ids: Set<ID>) {

@@ -42,6 +42,18 @@ struct ThreadListView: View {
                 editMode = .inactive
                 picked = []
             }
+            // Another tab, a search or the mail itself took rows away: their marks go with them, so
+            // nothing is archived or trashed that isn't on screen.
+            .onChange(of: listed) { if let listed { picked.formIntersection(listed) } }
+    }
+
+    /// The rows there are to mark; nil until the list has arrived.
+    private var listed: Set<ID>? {
+        guard list.loaded else { return nil }
+        let extras = model.searchExtras
+        var rows = list.threads + (extras?.top ?? [])
+        if case .done(let found, _)? = extras?.server { rows += found }
+        return Set(rows.map(\.rowKey))
     }
 
     private var mainList: some View {
@@ -90,7 +102,7 @@ struct ThreadListView: View {
                 }
             }
         }
-        .navigationTitle(selecting ? "\(picked.count) selected" : model.title)
+        .navigationTitle(selecting ? String(localized: "\(picked.count) selected") : model.title)
         // Left to itself the field lands in the empty conversation column when there is one.
         .searchable(text: $model.searchText, placement: searchPlace, prompt: "Search mail")
         .searchToolbarBehavior(wide ? .automatic : .minimize)
@@ -120,7 +132,7 @@ struct ThreadListView: View {
 
     private var selection: Binding<Set<ID>> {
         Binding {
-            selecting ? picked : Set(model.openThread.map { [$0] } ?? [])
+            selecting ? picked : Set(model.openThread.map { [model.selectedRow ?? $0] } ?? [])
         } set: { new in
             if selecting {
                 picked = new
@@ -128,7 +140,8 @@ struct ThreadListView: View {
                 picked = new
                 editMode = .active
             } else {
-                model.openThread = new.first
+                model.selectedRow = new.first
+                if new.isEmpty { model.openThread = nil }
             }
         }
     }
@@ -729,8 +742,12 @@ struct ThreadRow: View {
     /// Search terms to mark in the subject and snippet.
     var highlight: [String] = []
     @Environment(\.backgroundProminence) private var prominence
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        // At the accessibility sizes the date and the marks get a line of their own, and the
+        // subject two, instead of being squeezed to a few letters.
+        let large = typeSize.isAccessibilitySize
         let unread = thread.isUnread
         let compact = store.settings.density == "compact"
         HStack(alignment: .top, spacing: 8) {
@@ -746,45 +763,21 @@ struct ThreadRow: View {
                     Text(sender).fontWeight(unread ? .bold : .medium).lineLimit(1).layoutPriority(1)
                     if let risk = thread.risk { RiskMark(level: risk).layoutPriority(0.5) }
                     Spacer(minLength: 4)
-                    if thread.messageCount > 1 { Text("\(thread.messageCount)").font(.footnote).foregroundStyle(.secondary).lineLimit(1).fixedSize() }
-                    ForEach(thread.mailboxIds.prefix(3), id: \.self) { id in
-                        if store.mailboxes.count > 1, let m = store.mailbox(id) {
-                            Circle().fill(Color(hex: m.color)).frame(width: 7, height: 7)
-                        }
-                    }
-                    Text(sort == .size ? ByteSize.label(thread.size ?? 0) : MailDate.short(thread.lastMessageAt))
-                        .font(.footnote)
-                        .foregroundStyle(unread && prominence != .increased ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                        .lineLimit(1)
-                        .fixedSize()
+                    if !large { when(unread) }
                 }
                 HStack(spacing: 6) {
                     if thread.pinned { Image(systemName: "pin.fill").font(.caption2).foregroundStyle(.orange) }
                     Text(marked(thread.subject.isEmpty ? String(localized: "(no subject)") : thread.subject))
                         .font(.subheadline)
                         .fontWeight(unread ? .semibold : .regular)
-                        .lineLimit(1)
+                        .lineLimit(large ? 2 : 1)
                     Spacer(minLength: 4)
-                    if thread.flagged, let due = thread.flagDueAt {
-                        Text(FlagDue.label(due))
-                            .font(.caption)
-                            .foregroundStyle(FlagDue.overdue(due) ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
-                            .lineLimit(1)
-                    }
-                    if thread.hasAttachments { Image(systemName: "paperclip").font(.caption).foregroundStyle(.secondary) }
-                    if thread.flagged {
-                        // A coloured flag from Hubs that keep colours; the star otherwise.
-                        if let c = thread.flagColor {
-                            Image(systemName: "flag.fill").font(.caption).foregroundStyle(Color(hex: FlagColors.hex(c)))
-                                .accessibilityLabel(String(localized: "Flagged \(FlagColors.name(c))"))
-                        } else {
-                            Image(systemName: "star.fill").font(.caption).foregroundStyle(Color.star)
-                        }
-                    }
-                    if thread.muted { Image(systemName: "speaker.slash").font(.caption).faintText() }
-                    else if thread.notifyReplies {
-                        Image(systemName: "bell.fill").font(.caption).foregroundStyle(.secondary)
-                            .accessibilityLabel("Notifies about replies")
+                    if !large { marks }
+                }
+                if large {
+                    Flow(spacing: Gap.s) {
+                        when(unread)
+                        marks
                     }
                 }
                 if previewLines > 0, !thread.snippet.isEmpty || thread.draftCount > 0 {
@@ -811,6 +804,48 @@ struct ThreadRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityValue([thread.risk?.word, unread ? String(localized: "Unread") : nil, thread.color.map { String(localized: "Color: \(FlagColors.name($0))") }].compactMap { $0 }.joined(separator: ", "))
+    }
+
+    /// How many messages, the mailbox's colour and the date.
+    @ViewBuilder
+    private func when(_ unread: Bool) -> some View {
+        if thread.messageCount > 1 { Text("\(thread.messageCount)").font(.footnote).foregroundStyle(.secondary).lineLimit(1).fixedSize() }
+        ForEach(thread.mailboxIds.prefix(3), id: \.self) { id in
+            if store.mailboxes.count > 1, let m = store.mailbox(id) {
+                Circle().fill(Color(hex: m.color)).frame(width: 7, height: 7)
+            }
+        }
+        Text(sort == .size ? ByteSize.label(thread.size ?? 0) : MailDate.short(thread.lastMessageAt))
+            .font(.footnote)
+            .foregroundStyle(unread && prominence != .increased ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+            .lineLimit(1)
+            .fixedSize()
+    }
+
+    /// Due date, attachment, flag and notification marks.
+    @ViewBuilder
+    private var marks: some View {
+        if thread.flagged, let due = thread.flagDueAt {
+            Text(FlagDue.label(due))
+                .font(.caption)
+                .foregroundStyle(FlagDue.overdue(due) ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
+                .lineLimit(1)
+        }
+        if thread.hasAttachments { Image(systemName: "paperclip").font(.caption).foregroundStyle(.secondary) }
+        if thread.flagged {
+            // A coloured flag from Hubs that keep colours; the star otherwise.
+            if let c = thread.flagColor {
+                Image(systemName: "flag.fill").font(.caption).foregroundStyle(Color(hex: FlagColors.hex(c)))
+                    .accessibilityLabel(String(localized: "Flagged \(FlagColors.name(c))"))
+            } else {
+                Image(systemName: "star.fill").font(.caption).foregroundStyle(Color.star)
+            }
+        }
+        if thread.muted { Image(systemName: "speaker.slash").font(.caption).faintText() }
+        else if thread.notifyReplies {
+            Image(systemName: "bell.fill").font(.caption).foregroundStyle(.secondary)
+                .accessibilityLabel("Notifies about replies")
+        }
     }
 
     /// The account's preview lines; compact rows show at most one.
@@ -857,7 +892,7 @@ struct ThreadMenu: View {
     var body: some View {
         let threads = ids.compactMap(model.thread)
         if Windows.available, ids.count == 1, let id = ids.first {
-            Button("Open in New Window", systemImage: "macwindow.badge.plus") { openWindow(value: MessageWindowValue(threadId: id)) }
+            Button("Open in New Window", systemImage: "macwindow.badge.plus") { openWindow(value: MessageWindowValue(threadId: model.conversations(ids).first ?? id)) }
         }
         Section {
             if model.canArchiveHere {

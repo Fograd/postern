@@ -30,7 +30,10 @@ struct ConversationView: View {
 
     private var store: MailStore { model.store }
     private var thread: ThreadSummary? { detail.thread }
-    private var ids: Set<ID> { [detail.threadId] }
+    /// The row the conversation was opened from: one message with conversations off.
+    private var ids: Set<ID> { model.actionRows(of: detail.threadId) }
+    /// That row, for what the flag button shows.
+    private var row: ThreadSummary? { ids.first.flatMap(model.thread) ?? thread }
     /// Reaction mails show as chips on the message they answer, not as cards of their own.
     private var messages: [Message] { detail.messages.withoutReactionMails }
 
@@ -231,24 +234,24 @@ struct ConversationView: View {
             ToolbarSpacer(.fixed, placement: .primaryAction)
         }
         ToolbarItemGroup(placement: .primaryAction) {
-            if let c = thread?.flagColor, thread?.flagged == true {
+            if let c = row?.flagColor, row?.flagged == true {
                 // A coloured flag (Hubs that keep colours): its colour, and a tap takes it off.
                 Button("Unflag", systemImage: "flag.fill") { model.toggleFlag(ids) }
                     .tint(Color(hex: FlagColors.hex(c)))
             } else {
-                Button(thread?.flagged == true ? "Unstar" : "Star", systemImage: thread?.flagged == true ? "star.fill" : "star") {
+                Button(row?.flagged == true ? "Unstar" : "Star", systemImage: row?.flagged == true ? "star.fill" : "star") {
                     model.toggleFlag(ids)
                 }
             }
             if !QuickStepCenter.shared.quickSteps.isEmpty {
                 Menu("Quick Steps", systemImage: "bolt") {
-                    QuickStepsMenu(ids: ids, toasts: model.toasts)
+                    QuickStepsMenu(ids: [detail.threadId], toasts: model.toasts)
                 }
             }
             Menu("More", systemImage: "ellipsis") {
                 ThreadMenu(model: model, ids: ids)
                 if !QuickStepCenter.shared.quickSteps.isEmpty {
-                    Section("Quick Steps") { QuickStepsMenu(ids: ids, toasts: model.toasts) }
+                    Section("Quick Steps") { QuickStepsMenu(ids: [detail.threadId], toasts: model.toasts) }
                 }
                 if let thread, !thread.lastFrom.email.isEmpty, store.identities.allSatisfy({ $0.email.caseInsensitiveCompare(thread.lastFrom.email) != .orderedSame }) {
                     let sender = thread.lastFrom
@@ -322,8 +325,16 @@ struct ConversationView: View {
         }
     }
 
+    /// Archive where it means something; in Spam, Trash, Archive and Sent the way back, in its place.
+    @ViewBuilder
     private var archiveButton: some View {
-        Button("Archive", systemImage: "archivebox") { model.archive(ids) }
+        if model.offersArchive(thread) {
+            Button("Archive", systemImage: "archivebox") { model.archive(ids) }
+        } else if model.view == "spam" {
+            Button("Not Spam", systemImage: "tray.and.arrow.down") { model.spam(ids) }
+        } else {
+            Button("Move to Inbox", systemImage: "tray.and.arrow.down") { model.moveToInbox(ids) }
+        }
     }
 
     private var trashButton: some View {

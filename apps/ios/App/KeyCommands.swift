@@ -24,7 +24,7 @@ enum ShortcutAction {
         case "nav.open": if model.openThread == nil { model.openNext(1) }
         case "nav.back": model.openThread = nil
         case "nav.search": model.focusSearch()
-        case "thread.archive": if has { model.canArchiveHere ? model.archive(ids) : model.moveToInbox(ids) }
+        case "thread.archive": if has { model.offersArchive(model.detail?.thread) ? model.archive(ids) : model.moveToInbox(ids) }
         case "thread.trash": if has { model.trash(ids) }
         case "thread.spam": if has { model.spam(ids) }
         case "thread.star": if has { model.toggleFlag(ids) }
@@ -402,7 +402,7 @@ struct CommandPalette: View {
             if open {
                 let ids = model.current
                 out.append(Item(id: "tt:\(t.id)", title: String(localized: "Tag with \(t.name)"), group: String(localized: "Tags"), symbol: "tag.fill") {
-                    model.act([.tag(threadIds: Array(ids), tagId: t.id, add: true)], note: String(localized: "Tagged \(t.name)"))
+                    model.act([.tag(threadIds: model.conversations(ids), tagId: t.id, add: true)], note: String(localized: "Tagged \(t.name)"))
                 })
             }
         }
