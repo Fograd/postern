@@ -1491,9 +1491,10 @@ mark.hl {
     flex: 1 1 100%;
   }
   .local-row > .row-actions-static {
+    flex: 1 1 100%;
     flex-wrap: wrap;
     justify-content: flex-end;
-    margin-left: auto;
+    min-width: 0;
   }
 }
 

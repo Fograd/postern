@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Toaster, useSonner } from "sonner";
 
 /** What a toast must never lie on: the composer's Send, the reply buttons, a dialog's buttons. */
-const KEEP_CLEAR = ".composer-foot, .reply-bar, .dialog-footer";
+const KEEP_CLEAR = ".composer-foot, .composer .format-bar, .reply-bar, .dialog-footer";
 const REST = 20;
 const GAP = 8;
 /** As wide as .toast, plus a little. */

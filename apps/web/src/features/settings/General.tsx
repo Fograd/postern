@@ -74,6 +74,15 @@ export function AppearanceSettings() {
         <Row label={t("Reading pane")} description={t("Where an open conversation appears next to the list.")}>
           <Segmented label={t("Reading pane")} value={s.readingPane} onChange={(v) => set({ readingPane: v })} options={[{ value: "right", label: t("Right") }, { value: "bottom", label: t("Bottom") }, { value: "off", label: t("Off") }]} />
         </Row>
+        <Row label={t("Above the message")} description={t("What stays in view while you scroll a message. This choice is for this device.")}>
+          <select className="select select-sm" aria-label={t("Above the message")} value={head} onChange={(e) => setReadingHead(e.target.value as ReadingHead)}>
+            {READING_HEADS.map((h) => (
+              <option key={h.value} value={h.value}>
+                {t(h.label)}
+              </option>
+            ))}
+          </select>
+        </Row>
         <Row label={t("Time format")}>
           <Segmented label={t("Time format")} value={s.timeFormat} onChange={(v) => set({ timeFormat: v })} options={[{ value: "system", label: t("System") }, { value: "12h", label: t("12-hour") }, { value: "24h", label: t("24-hour") }]} />
         </Row>
@@ -101,15 +110,6 @@ export function AppearanceSettings() {
               { value: "3", label: "3" },
             ]}
           />
-        </Row>
-        <Row label={t("Above the message")} description={t("What stays in view while you scroll a message. This choice is for this device.")}>
-          <select className="select select-sm" aria-label={t("Above the message")} value={head} onChange={(e) => setReadingHead(e.target.value as ReadingHead)}>
-            {READING_HEADS.map((h) => (
-              <option key={h.value} value={h.value}>
-                {t(h.label)}
-              </option>
-            ))}
-          </select>
         </Row>
         <Row label={t("Sender pictures")} description={t("A picture or initials next to each conversation. Not in compact rows.")}>
           <Switch checked={s.showAvatars !== false} onChange={(v) => set({ showAvatars: v })} label={t("Sender pictures")} />
