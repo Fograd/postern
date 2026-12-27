@@ -54,7 +54,9 @@ export function SignatureBodyEditor({ initialHTML, onChange, onReady: ready, onB
   const ref = useRef<EditorHandle>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(0);
-  const [drawing, setDrawing] = useState(!!drawFirst);
+  const [drawing, setDrawing] = useState(false);
+  /** "Draw first": once, when the editor is there (and the dialog around it has taken its focus). */
+  const drawn = useRef(false);
   const [, force] = useState(0);
   /** Where the page can't load a picture's address itself: address shown → address kept. */
   const toStored = useRef(new Map<string, string>());
@@ -80,6 +82,10 @@ export function SignatureBodyEditor({ initialHTML, onChange, onReady: ready, onB
     force((n) => n + 1);
     const html = stored();
     ready(html);
+    if (drawFirst && !drawn.current) {
+      drawn.current = true;
+      setTimeout(() => live.current && setDrawing(true), 50);
+    }
     void resolveSignaturePictures(mc, html).then((shown) => {
       if (!live.current) return;
       for (const [url, path] of shown) {

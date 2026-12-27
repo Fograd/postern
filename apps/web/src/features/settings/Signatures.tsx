@@ -1,6 +1,6 @@
 import type { ID, Identity, LibrarySignature } from "@postern/protocol";
 import { Copy, Ellipsis, Pencil, Plus, Signature as SignatureIcon, TextCursorInput, Trash2 } from "lucide-react";
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useHasCapability, useSingleton, useSorted } from "../../app/hooks";
 import { useMC } from "../../app/session";
@@ -50,7 +50,8 @@ const startName = (start: Start) => (start === "company" ? t("Company") : start 
 /** The signature as a recipient sees it, on white paper, scaled to fit its box. */
 export function SignaturePreview({ html }: { html: string }) {
   const mc = useMC();
-  const shown = useShownSignature(mc, html);
+  // Cleaned first: the addresses shown here (object URLs) would not survive the cleaning.
+  const shown = useShownSignature(mc, useMemo(() => sanitizeHtml(html), [html]));
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.8);
@@ -70,7 +71,7 @@ export function SignaturePreview({ html }: { html: string }) {
   }, [shown]);
   return (
     <div className="sig-card" ref={box} aria-hidden>
-      {html ? <div className="sig-card-in" ref={inner} style={{ transform: `scale(${scale})` }} dangerouslySetInnerHTML={{ __html: sanitizeHtml(shown) }} /> : <span className="sig-card-empty">{t("Empty")}</span>}
+      {html ? <div className="sig-card-in" ref={inner} style={{ transform: `scale(${scale})` }} dangerouslySetInnerHTML={{ __html: shown }} /> : <span className="sig-card-empty">{t("Empty")}</span>}
     </div>
   );
 }
@@ -369,12 +370,12 @@ export function SignatureSettings() {
       description={t("Write a signature once and choose which of your addresses use it.")}
       actions={
         has ? (
-          <>
+          <div className="inline-controls">
             <button type="button" className="btn btn-sm" onClick={() => setEditing({ start: "handwritten" })}>
               <SignatureIcon aria-hidden /> {t("Draw")}
             </button>
             {newButton}
-          </>
+          </div>
         ) : undefined
       }
     >

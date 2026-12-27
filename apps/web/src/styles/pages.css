@@ -2387,6 +2387,7 @@
 
 .sig-tools {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 2px;
   margin-left: auto;
@@ -2492,6 +2493,15 @@
   }
 }
 
+/* In the dialog the editor and the list shrink with it: the format bar folds, nothing sticks out. */
+.sig-dialog .field,
+.sig-dialog .sig-paper,
+.sig-dialog .sig-editor,
+.sig-dialog .sig-uses {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* The text being written is white paper too, so what is typed, pictured or drawn looks as sent. */
 .sig-paper .editor-content {
   background: #fff;
@@ -2551,13 +2561,13 @@
 
 @media (max-width: 640px) {
   .sig-use {
-    grid-template-columns: auto auto;
-    justify-content: start;
+    display: flex;
+    flex-wrap: wrap;
     padding: 4px 0;
   }
 
   .sig-use-who {
-    grid-column: 1 / -1;
+    flex-basis: 100%;
   }
 
   .sig-use-box {
@@ -2572,6 +2582,8 @@
 /* "Draw signature": white paper in every theme, so dark ink always shows while signing. */
 .sig-pad {
   display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -2603,6 +2615,7 @@
 
 .sig-pad-tools {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -2619,6 +2632,10 @@
 @media (max-width: 560px) {
   .sig-pad-paper {
     height: 160px;
+  }
+
+  .dialog-footer:has(.sig-pad-upload) {
+    flex-wrap: wrap;
   }
 
   .dialog-footer .sig-pad-upload {
