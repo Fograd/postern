@@ -378,7 +378,8 @@ function MarkAllReadButton() {
   );
 }
 
-export function ThreadList() {
+/** `maxPreviewLines`: a list below a low message shows fewer preview lines, so five conversations fit. */
+export function ThreadList({ maxPreviewLines }: { maxPreviewLines?: number } = {}) {
   const mc = useMC();
   const route = useMailRoute();
   const settings = useSettings();
@@ -400,7 +401,7 @@ export function ThreadList() {
   const actions = useThreadActions();
   const parentRef = useRef<HTMLDivElement>(null);
   const compact = settings.density === "compact";
-  const previewLines = settings.previewLines ?? 2;
+  const previewLines = Math.min(settings.previewLines ?? 2, maxPreviewLines ?? 3);
   // The table: only when chosen, offered by the Hub and the list is wide enough for it.
   const listColumnsCap = useHasCapability("listColumns");
   const wantsTable = listColumnsCap && settings.listLayout === "columns";

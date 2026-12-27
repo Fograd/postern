@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampListWidth, effectivePane, usualListWidth, type Room } from "../src/features/mail/layout";
+import { clampListWidth, effectivePane, previewLinesThatFit, usualListWidth, type Room } from "../src/features/mail/layout";
 import { toastOffset } from "../src/app/Toasts";
 
 const room: Room = { width: 1200, height: 800, table: true, listMinHeight: 350 };
@@ -28,6 +28,18 @@ describe("where the message goes", () => {
     expect(clampListWidth(500, 1200)).toBe(500);
     expect(usualListWidth(1200)).toBe(672);
     expect(usualListWidth(800)).toBe(419);
+  });
+});
+
+describe("rows below the list", () => {
+  const listMin = (lines: number) => 150 + 5 * (54 + 17 * lines);
+
+  it("gives up preview lines before the list gives up its place", () => {
+    expect(previewLinesThatFit(2, 1000, listMin)).toBe(2);
+    expect(previewLinesThatFit(2, 800, listMin)).toBe(1);
+    expect(previewLinesThatFit(2, 700, listMin)).toBe(0);
+    expect(previewLinesThatFit(2, 500, listMin)).toBe(0);
+    expect(previewLinesThatFit(2, 0, listMin)).toBe(2);
   });
 });
 

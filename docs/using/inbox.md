@@ -73,7 +73,8 @@ In the web app, with the message beside the table, drag the line between them to
 focus it and press the arrow keys); a double click brings back the usual division, and this device
 remembers yours. Neither side gets narrower than 380 pixels. In a window too small for both, the
 message takes the list's place and the arrow at its top goes back. The same happens with the message
-below the list when the window is too low for five conversations and the message.
+below the list when the window is too low for five conversations and the message; rows show fewer preview lines
+first.
 
 The columns you choose and their order apply to all your devices, the widths only to this one.
 

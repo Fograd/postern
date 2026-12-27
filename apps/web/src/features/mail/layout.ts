@@ -24,6 +24,16 @@ export interface Room {
   listMinHeight: number;
 }
 
+/**
+ * Below the list, rows give up preview lines before the message is given the list's place: the
+ * most lines (at most `wanted`) with which the list still fits. `listMin(lines)` is its minimum.
+ */
+export function previewLinesThatFit(wanted: number, height: number, listMin: (lines: number) => number): number {
+  let lines = wanted;
+  while (lines > 0 && height && height < listMin(lines) + BOTTOM_MESSAGE_MIN) lines--;
+  return lines;
+}
+
 export function effectivePane(setting: Pane, room: Room): Pane {
   if (!room.width || setting === "off") return setting;
   if (setting === "right") return room.table && room.width < SPLIT_LIST_MIN + DIVIDER_WIDTH + SPLIT_MESSAGE_MIN ? "off" : "right";

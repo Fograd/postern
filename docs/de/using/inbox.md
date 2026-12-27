@@ -81,7 +81,7 @@ In der Web-App kannst du, wenn die Nachricht neben der Tabelle steht, die Linie 
 her, und dieses Gerät merkt sich deine. Keine Seite wird schmaler als 380 Pixel. Ist das Fenster für
 beides zu klein, nimmt die Nachricht den Platz der Liste ein, und der Pfeil oben führt zurück. Ebenso
 bei der Nachricht unter der Liste, wenn das Fenster für fünf Unterhaltungen und die Nachricht zu
-niedrig ist.
+niedrig ist; Zeilen zeigen zuerst weniger Vorschauzeilen.
 
 Welche Spalten du wählst und ihre Reihenfolge gelten für alle deine Geräte, die
 Breiten nur für dieses.

@@ -14,7 +14,7 @@ import { bodyFromText } from "../compose/shared";
 import { compose, openCompose } from "../compose/store";
 import { AttachmentsView } from "./AttachmentsView";
 import { isPhone } from "./columns";
-import { BOTTOM_MIN_ROWS, clampListWidth, effectivePane, loadListWidth, saveListWidth, usualListWidth } from "./layout";
+import { BOTTOM_MIN_ROWS, clampListWidth, effectivePane, loadListWidth, previewLinesThatFit, saveListWidth, usualListWidth } from "./layout";
 import { ListDivider } from "./ListDivider";
 import { HEADER_HEIGHT, rowHeight, TABLE_HEAD_HEIGHT, TABLE_ROW_HEIGHT, TABLE_SECTION_HEIGHT } from "./listModel";
 import { DraftsList, ScheduledList } from "./LocalViews";
@@ -129,8 +129,13 @@ export function MailLayout() {
   const local = isLocalView(route.view);
   const table = columns && !isPhone();
   const compact = settings.density === "compact";
-  const listRow = table ? TABLE_ROW_HEIGHT[compact ? "compact" : "comfortable"] : rowHeight(settings.density, settings.previewLines ?? 2);
-  const listMinHeight = room.head + (table ? TABLE_HEAD_HEIGHT + TABLE_SECTION_HEIGHT : HEADER_HEIGHT) + BOTTOM_MIN_ROWS * listRow;
+  // The list's head and five conversations; two section headings ("Pinned", "Today") must not cost one.
+  // (+4: the pane's lines.)
+  const listMin = (lines: number) =>
+    4 + room.head + (table ? TABLE_HEAD_HEIGHT + 2 * TABLE_SECTION_HEIGHT + BOTTOM_MIN_ROWS * TABLE_ROW_HEIGHT[compact ? "compact" : "comfortable"] : 2 * HEADER_HEIGHT + BOTTOM_MIN_ROWS * rowHeight(settings.density, lines));
+  const wantedLines = settings.previewLines ?? 2;
+  const previewLines = settings.readingPane === "bottom" && !table && !compact ? previewLinesThatFit(wantedLines, room.height, listMin) : wantedLines;
+  const listMinHeight = listMin(previewLines);
   const pane = effectivePane(settings.readingPane, { width: room.width, height: room.height, table, listMinHeight });
   // Beside each other, the table's width is the person's own (this device).
   const divided = table && pane === "right" && room.width > 0 && !local;
@@ -155,7 +160,7 @@ export function MailLayout() {
           </ErrorBoundary>
         ) : (
           <ErrorBoundary variant="pane" resetKey={`${route.view}|${route.q ?? ""}`}>
-            {route.view === "drafts" ? <DraftsList /> : route.view === "scheduled" ? <ScheduledList /> : route.view === "attachments" ? <AttachmentsView /> : <ThreadList />}
+            {route.view === "drafts" ? <DraftsList /> : route.view === "scheduled" ? <ScheduledList /> : route.view === "attachments" ? <AttachmentsView /> : <ThreadList maxPreviewLines={pane === "bottom" ? previewLines : undefined} />}
           </ErrorBoundary>
         )}
         {divided && !welcome && main && (
