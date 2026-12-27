@@ -24,7 +24,7 @@ struct MailRoot: View {
                     // not in the phone's default mail app.
                     .environment(\.openURL, OpenURLAction { url in
                         guard url.scheme?.lowercased() == "mailto", let link = MailtoLink.parse(url.absoluteString) else { return .systemAction }
-                        model.composing = ComposeRequest(kind: .mailto(link))
+                        model.present(ComposeRequest(kind: .mailto(link)))
                         return .handled
                     })
             } else {
@@ -48,7 +48,7 @@ struct MailRoot: View {
     private func takeMailto() {
         guard let link = pendingMailto, let model else { return }
         pendingMailto = nil
-        model.composing = ComposeRequest(kind: .mailto(link))
+        model.present(ComposeRequest(kind: .mailto(link)))
     }
 }
 
@@ -151,7 +151,7 @@ private struct MailColumns: View {
         .sheet(isPresented: $model.showingShortcuts) {
             ShortcutsHelp(model: model)
         }
-        .sheet(item: $model.composing) { request in
+        .sheet(item: $model.composing, onDismiss: model.composeClosed) { request in
             ComposeSheet(mail: model, request: request, owner: session.draftOwner(model.store))
         }
         .sheet(item: $model.personCard) { p in

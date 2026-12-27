@@ -34,6 +34,10 @@ const DEFAULT_MAX_UPLOAD = 25 * 1024 * 1024;
 // A file that could not be attached is said once, wherever the window is at that moment.
 setComposeNotifier((n) => {
   if (n.kind === "uploadFailed") toast.error(t("Couldn't attach {name}", { name: n.name }), { description: n.message });
+  if (n.kind === "alreadySent") {
+    const i = n.item;
+    toast(i.status === "sent" ? t("This message was already sent.") : i.status === "scheduled" && !i.isUndoWindow ? t("This message is scheduled to be sent.") : t("This message is being sent."), { id: `send:${i.draftId}` });
+  }
 });
 
 

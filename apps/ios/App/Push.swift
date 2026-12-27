@@ -303,12 +303,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUser
         }
         let m = ComposeModel(store: store, request: ComposeRequest(kind: .reply(mode: .reply, messageId: target.id, threadId: threadId)), owner: session.draftOwner(store))
         await m.load()
-        if case .failed(let e) = m.phase {
+        if case .unopened(let e) = m.phase {
             await notifyFailure(e)
             return
         }
         m.editor.setHTML(MailtoLink.textToHTML(text))
-        if await m.send() == nil {
+        // Nil with `.done`: the Hub had it already.
+        if await m.send() == nil, m.phase != .done {
             if case .failed(let e) = m.phase { await notifyFailure(e) } else { await notifyFailure(String(localized: "It is in your drafts.")) }
         } else {
             _ = try? await store.run([.markRead(threadIds: [threadId], read: true)])

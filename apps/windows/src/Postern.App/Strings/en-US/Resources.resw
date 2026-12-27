@@ -1790,6 +1790,42 @@
   <data name="Compose_Saved" xml:space="preserve">
     <value>Saved</value>
   </data>
+  <data name="Compose_AlreadySent" xml:space="preserve">
+    <value>This message was already sent.</value>
+  </data>
+  <data name="Compose_BeingSent" xml:space="preserve">
+    <value>This message is being sent.</value>
+  </data>
+  <data name="Compose_ScheduledToSend" xml:space="preserve">
+    <value>This message is scheduled to be sent.</value>
+  </data>
+  <data name="Compose_EarlierSent" xml:space="preserve">
+    <value>An earlier version of this message has already been sent. Your latest changes are not in it.</value>
+  </data>
+  <data name="Compose_EarlierScheduled" xml:space="preserve">
+    <value>An earlier version of this message is scheduled to be sent. Your latest changes are not in it.</value>
+  </data>
+  <data name="Compose_EarlierSending" xml:space="preserve">
+    <value>An earlier version of this message is already being sent. Your latest changes are not in it.</value>
+  </data>
+  <data name="Compose_SavingAfterUploads" xml:space="preserve">
+    <value>Saving when the files are uploaded…</value>
+  </data>
+  <data name="MailSpecial_NotSentYet" xml:space="preserve">
+    <value>Not sent yet: {0} Trying again {1}.</value>
+  </data>
+  <data name="MailSpecial_SendAgainTitle" xml:space="preserve">
+    <value>Send it again?</value>
+  </data>
+  <data name="MailSpecial_SendAgainBody" xml:space="preserve">
+    <value>It may already have been delivered. Send it again?</value>
+  </data>
+  <data name="MailSpecial_SendAgain" xml:space="preserve">
+    <value>Send again</value>
+  </data>
+  <data name="Compose_SendAgainQuestion" xml:space="preserve">
+    <value>It may already have been delivered. Send it again?</value>
+  </data>
   <data name="Compose_SavedToDrafts" xml:space="preserve">
     <value>Saved to Drafts</value>
   </data>

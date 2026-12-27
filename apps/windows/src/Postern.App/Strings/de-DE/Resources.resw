@@ -1726,6 +1726,42 @@
   <data name="Compose_Saved" xml:space="preserve">
     <value>Gespeichert</value>
   </data>
+  <data name="Compose_AlreadySent" xml:space="preserve">
+    <value>Diese Nachricht wurde schon gesendet.</value>
+  </data>
+  <data name="Compose_BeingSent" xml:space="preserve">
+    <value>Diese Nachricht wird gesendet.</value>
+  </data>
+  <data name="Compose_ScheduledToSend" xml:space="preserve">
+    <value>Diese Nachricht ist zum Senden geplant.</value>
+  </data>
+  <data name="Compose_EarlierSent" xml:space="preserve">
+    <value>Eine frühere Version dieser Nachricht wurde schon gesendet. Deine letzten Änderungen sind darin nicht enthalten.</value>
+  </data>
+  <data name="Compose_EarlierScheduled" xml:space="preserve">
+    <value>Eine frühere Version dieser Nachricht ist zum Senden geplant. Deine letzten Änderungen sind darin nicht enthalten.</value>
+  </data>
+  <data name="Compose_EarlierSending" xml:space="preserve">
+    <value>Eine frühere Version dieser Nachricht wird bereits gesendet. Deine letzten Änderungen sind darin nicht enthalten.</value>
+  </data>
+  <data name="Compose_SavingAfterUploads" xml:space="preserve">
+    <value>Wird gespeichert, sobald die Dateien hochgeladen sind…</value>
+  </data>
+  <data name="MailSpecial_NotSentYet" xml:space="preserve">
+    <value>Noch nicht gesendet: {0} Nächster Versuch {1}.</value>
+  </data>
+  <data name="MailSpecial_SendAgainTitle" xml:space="preserve">
+    <value>Noch einmal senden?</value>
+  </data>
+  <data name="MailSpecial_SendAgainBody" xml:space="preserve">
+    <value>Sie ist vielleicht schon angekommen. Noch einmal senden?</value>
+  </data>
+  <data name="MailSpecial_SendAgain" xml:space="preserve">
+    <value>Erneut senden</value>
+  </data>
+  <data name="Compose_SendAgainQuestion" xml:space="preserve">
+    <value>Sie ist vielleicht schon angekommen. Noch einmal senden?</value>
+  </data>
   <data name="Compose_SavedToDrafts" xml:space="preserve">
     <value>In Entwürfen gespeichert</value>
   </data>
