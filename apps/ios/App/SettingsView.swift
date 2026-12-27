@@ -198,6 +198,7 @@ struct SettingsView: View {
             }
         }
         .tint(Color(hex: model?.account.accent ?? mail.store.settings.accent))
+        .environment(\.closeSheet, dismiss)
         .modifier(ToastOverlay())
         .task {
             let m = SettingsModel(store: mail.store, toasts: toasts)

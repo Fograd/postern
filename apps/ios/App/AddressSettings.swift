@@ -125,6 +125,7 @@ private struct IdentitySettingsPage: View {
     @State private var editing: String?
     @State private var confirmDiscard = false
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.closeSheet) private var closeSheet
 
     init(model: AddressSettingsModel, identity: SettingsIdentity) {
         self.model = model
@@ -229,6 +230,7 @@ private struct IdentitySettingsPage: View {
         .navigationTitle(original.email)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(dirty)
+        .asksBeforeDiscarding(dirty) { closeSheet?() }
         .navigationDestination(item: $editing) { id in editor(id) }
         .disabled(saving)
         .toolbar {
@@ -237,6 +239,7 @@ private struct IdentitySettingsPage: View {
                     Button("Cancel") { confirmDiscard = true }
                         .confirmationDialog("Discard your changes?", isPresented: $confirmDiscard, titleVisibility: .visible) {
                             Button("Discard Changes", role: .destructive) { dismiss() }
+                            Button("Keep Editing", role: .cancel) {}
                         }
                 }
             }

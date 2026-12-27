@@ -10,6 +10,9 @@ struct RuleEditorScreen: View {
     var quickStep = false
 
     @State private var d = RuleDraft()
+    /// What the editor opened with: anything else is an edit that Cancel or a swipe would lose.
+    @State private var opened = RuleDraft()
+    @State private var confirmDiscard = false
     @State private var started = false
     @State private var tried = false
     @State private var serverErrors: RuleDraft.FieldErrors = [:]
@@ -105,7 +108,13 @@ struct RuleEditorScreen: View {
         .navigationTitle(rule == nil ? (quickStep ? String(localized: "New Quick Step") : String(localized: "New Rule")) : rule!.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Cancel") { if dirty { confirmDiscard = true } else { dismiss() } }
+                    .confirmationDialog("Discard your changes?", isPresented: $confirmDiscard, titleVisibility: .visible) {
+                        Button("Discard Changes", role: .destructive) { dismiss() }
+                        Button("Keep Editing", role: .cancel) {}
+                    }
+            }
             ToolbarItem(placement: .confirmationAction) {
                 if saving { ProgressView() } else { Button("Save") { save() } }
             }
@@ -114,8 +123,12 @@ struct RuleEditorScreen: View {
             guard !started else { return }
             started = true
             if let rule { d = RuleDraft(rule: rule) } else if quickStep { d = .newQuickStep() }
+            opened = d
         }
+        .asksBeforeDiscarding(dirty) { dismiss() }
     }
+
+    private var dirty: Bool { started && d != opened }
 
     // MARK: When
 
