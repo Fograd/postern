@@ -169,6 +169,8 @@ If the same draft was changed on another device meanwhile, Postern asks: **This 
 on another device. Which version do you want to keep?** Choose **Keep mine** or **Use the other
 version**.
 
+In the **Drafts** list, deleting a draft offers **Undo** for a few seconds before it is gone for good.
+
 **Discard draft** (under **More options**) deletes it; the notice offers **Undo** for a few
 seconds. A draft you close without writing anything is deleted by itself (**Empty draft
 deleted**).

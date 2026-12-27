@@ -192,6 +192,9 @@ Wurde derselbe Entwurf inzwischen auf einem anderen Gerät geändert, fragt Post
 Entwurf wurde auf einem anderen Gerät geändert. Welche Version möchtest du behalten?** Wähle
 **Meine behalten** oder **Die andere Version verwenden**.
 
+In der Liste **Entwürfe** bietet das Löschen ein paar Sekunden **Rückgängig** an, bevor der Entwurf
+endgültig weg ist.
+
 **Entwurf verwerfen** (unter **Weitere Optionen**) löscht ihn; die Meldung bietet für ein paar
 Sekunden **Rückgängig** an. Ein Entwurf, den du schließt, ohne etwas zu schreiben, wird von selbst
 gelöscht (**Leerer Entwurf gelöscht**).

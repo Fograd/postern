@@ -41,7 +41,9 @@ it shows or hides its folders, which start closed.
 
 A list sorted by date has headings such as **Today** and **Yesterday** (turn them off with
 **Settings → Appearance → Group by date**). **Settings → Appearance → Group messages into
-conversations** turns conversations off, so every message has a row of its own.
+conversations** turns conversations off, so every message has a row of its own. An action on an
+open message (its buttons, the keyboard, VoiceOver) then acts on that message, not on the whole
+conversation.
 
 In **Sent**, a conversation is ordered and dated by your own newest message, not by the replies
 that came after it, and opens at that message.
@@ -332,6 +334,9 @@ The selection bar offers **Archive** (or **Move to Inbox** in Trash and Spam), *
 (or **Delete forever**), **Mark as read** / **Mark as unread**, **Snooze**, and under **More
 actions**: **Star**, **Move to folder…**, **Tag…** and **Report spam** (or **Not spam**).
 Keyboard shortcuts act on the whole selection.
+
+A mark goes with its row: when you switch tabs, filter or search, or mail is moved on another
+device, rows that are no longer listed lose their mark, so an action only reaches mail you can see.
 
 ## Unsubscribe
 

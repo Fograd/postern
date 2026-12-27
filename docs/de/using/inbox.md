@@ -45,7 +45,9 @@ Postfachs. Der Pfeil daneben blendet seine Ordner ein oder aus; anfangs sind sie
 Eine nach Datum sortierte Liste hat Überschriften wie **Heute** und **Gestern** (abschaltbar unter
 **Einstellungen → Darstellung → Nach Datum gruppieren**). **Einstellungen → Darstellung →
 Nachrichten zu Unterhaltungen gruppieren** schaltet Unterhaltungen ab; dann hat jede Nachricht
-eine eigene Zeile.
+eine eigene Zeile. Eine Aktion
+an einer geöffneten Nachricht (ihre Tasten, die Tastatur, VoiceOver) wirkt dann auf diese Nachricht,
+nicht auf die ganze Unterhaltung.
 
 In **Gesendet** richten sich Reihenfolge und Datum einer Unterhaltung nach deiner eigenen neuesten
 Nachricht, nicht nach späteren Antworten, und sie öffnet sich an dieser Nachricht.
@@ -361,6 +363,10 @@ und Spam), **In den Papierkorb legen** (oder **Endgültig löschen**), **Als gel
 **Als ungelesen markieren**, **Zurückstellen** und unter **Weitere Aktionen**: **Mit Stern
 markieren**, **In Ordner verschieben…**, **Tag…** und **Als Spam melden** (oder **Kein Spam**).
 Tastenkürzel wirken auf die ganze Auswahl.
+
+Eine Markierung gehört zu ihrer Zeile: Wechselst du den Tab, filterst oder suchst du, oder wird
+Mail auf einem anderen Gerät verschoben, verlieren Zeilen, die nicht mehr in der Liste stehen,
+ihre Markierung. Eine Aktion trifft so nur Mail, die du siehst.
 
 ## Abbestellen mit einem Klick
 
