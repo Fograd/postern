@@ -237,6 +237,15 @@ struct ColumnTable: NSViewRepresentable {
             }
         }
 
+        private static func header(_ symbol: String, _ title: String, size: CGFloat) -> NSAttributedString {
+            guard let image = NSImage(systemSymbolName: symbol, accessibilityDescription: title) else { return NSAttributedString() }
+            let attachment = NSTextAttachment()
+            attachment.image = image.withSymbolConfiguration(.init(pointSize: size, weight: .medium))
+            let text = NSMutableAttributedString(attachment: attachment)
+            text.addAttribute(.foregroundColor, value: NSColor.headerTextColor, range: NSRange(location: 0, length: text.length))
+            return text
+        }
+
         private func setUpColumns(_ table: NSTableView) {
             for c in table.tableColumns.reversed() { table.removeTableColumn(c) }
             let dot = NSTableColumn(identifier: Self.dot)
@@ -244,7 +253,9 @@ struct ColumnTable: NSViewRepresentable {
             dot.minWidth = 10
             dot.maxWidth = 10
             dot.resizingMask = []
-            dot.headerCell.stringValue = ""
+            // The unread dots have a column too: a hollow one names it.
+            dot.headerCell.attributedStringValue = Self.header("circle", String(localized: "Unread"), size: 8)
+            dot.headerToolTip = String(localized: "Unread")
             table.addTableColumn(dot)
             let widths = storedWidths
             for c in view.shown {
@@ -255,12 +266,8 @@ struct ColumnTable: NSViewRepresentable {
                 column.width = preferredWidth(c, widths)
                 column.resizingMask = w.min == w.max ? [] : .userResizingMask
                 let title = c.title(recipients: view.recipients)
-                if let symbol = c.symbol, let image = NSImage(systemSymbolName: symbol, accessibilityDescription: title) {
-                    let attachment = NSTextAttachment()
-                    attachment.image = image.withSymbolConfiguration(.init(pointSize: 10, weight: .medium))
-                    let text = NSMutableAttributedString(attachment: attachment)
-                    text.addAttribute(.foregroundColor, value: NSColor.headerTextColor, range: NSRange(location: 0, length: text.length))
-                    column.headerCell.attributedStringValue = text
+                if let symbol = c.symbol {
+                    column.headerCell.attributedStringValue = Self.header(symbol, title, size: 10)
                 } else {
                     column.title = title
                 }
@@ -523,6 +530,11 @@ struct ColumnTable: NSViewRepresentable {
                 if t.notifyReplies && !t.muted { marks.append(("bell.fill", .secondaryLabelColor)) }
                 if t.followUpAt != nil { marks.append(("arrowshape.turn.up.backward.badge.clock", .systemPurple)) }
                 if t.snoozedUntil != nil { marks.append(("clock.fill", .systemPurple)) }
+                // In a list too narrow for their columns.
+                if t.flagged, view.columns.contains(.flag), !view.shown.contains(.flag) {
+                    if let c = t.flagColor { marks.append(("flag.fill", NSColor(Color(hex: FlagColors.hex(c))))) } else { marks.append(("star.fill", .systemOrange)) }
+                }
+                if t.hasAttachments, view.columns.contains(.attachment), !view.shown.contains(.attachment) { marks.append(("paperclip", .secondaryLabelColor)) }
                 cell.show(text, marks: marks, swatch: view.selection.contains(t.rowKey) ? t.color.flatMap { Color(hex: FlagColors.hex($0)) }.map { NSColor($0) } : nil)
                 var spoken = [subject]
                 if let color = t.color { spoken.append(String(localized: "Color: \(FlagColors.name(color))")) }

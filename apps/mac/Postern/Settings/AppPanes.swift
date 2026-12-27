@@ -292,6 +292,7 @@ private struct AlertChannelEditor: View {
 
 /// Theme, accent, density, reading pane, folding, time format (web AppearanceSettings).
 struct AppearancePane: View {
+    @AppStorage(ReadingHeader.key) private var readingHeader = ReadingHeader.scrolls
     @Environment(SettingsStore.self) private var store
     @Environment(AppSession.self) private var session
 
@@ -329,6 +330,12 @@ struct AppearancePane: View {
                     Text("Where an open conversation appears next to the list.")
                 }
                 .pickerStyle(.segmented)
+                Picker(selection: $readingHeader) {
+                    ForEach(ReadingHeader.allCases) { Text($0.title).tag($0) }
+                } label: {
+                    Text("Above the message")
+                    Text("What stays in view while you scroll a message. This choice is for this Mac.")
+                }
                 if session.store?.has("listColumns") ?? false {
                     Picker(selection: store.binding(\.listLayout, .listLayout)) {
                         Text("Rows").tag(ListLayout.rows)

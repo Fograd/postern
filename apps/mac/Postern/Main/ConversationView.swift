@@ -10,6 +10,7 @@ struct ConversationView: View {
     let model: WindowModel
     @State private var showFolded = false
     @State private var summarizing = false
+    @AppStorage(ReadingHeader.key) private var stays = ReadingHeader.scrolls
 
     private var store: MailStore { model.store }
 
@@ -28,18 +29,24 @@ struct ConversationView: View {
             } else {
                 ScrollViewReader { proxy in
                     ScrollView {
-                        VStack(alignment: .leading, spacing: 0) {
-                            header
-                            if detail.thread?.screened == true, let sender = detail.messages.last(where: { !$0.isDraft })?.from {
-                                ScreenerBanner(email: sender.email, name: sender.displayName, model: model)
-                                    .padding(.horizontal, 20)
-                                    .padding(.bottom, 12)
+                        Group {
+                            if stays == .everything {
+                                // Each message's header stays until the next one pushes it away.
+                                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: .sectionHeaders) { parts }
+                            } else {
+                                VStack(alignment: .leading, spacing: 0) { parts }
                             }
-                            messages
-                            replyArea
-                                .id("reply")
                         }
                         .padding(.bottom, 28)
+                    }
+                    .safeAreaInset(edge: .top, spacing: 0) {
+                        if stays != .scrolls {
+                            VStack(spacing: 0) {
+                                header.frame(maxWidth: .infinity, alignment: .leading)
+                                Divider()
+                            }
+                            .background(Color(nsColor: .textBackgroundColor))
+                        }
                     }
                     .accessibilityIdentifier("conversation")
                     .modifier(LinkHoverHost())
@@ -73,6 +80,20 @@ struct ConversationView: View {
         }
     }
 
+    @ViewBuilder
+    private var parts: some View {
+        if stays == .scrolls { header }
+        if detail.thread?.screened == true, let sender = detail.messages.last(where: { !$0.isDraft })?.from {
+            ScreenerBanner(email: sender.email, name: sender.displayName, model: model)
+                .padding(.horizontal, 20)
+                .padding(.vertical, stays == .scrolls ? 0 : 12)
+                .padding(.bottom, stays == .scrolls ? 12 : 0)
+        }
+        messages
+        replyArea
+            .id("reply")
+    }
+
     // MARK: Header
 
     private var header: some View {
@@ -80,6 +101,9 @@ struct ConversationView: View {
             Text(subject)
                 .font(.system(size: 20, weight: .semibold))
                 .textSelection(.enabled)
+                // What stays must leave the message its room.
+                .lineLimit(stays == .scrolls ? nil : 2)
+                .help(stays == .scrolls ? "" : subject)
                 .fixedSize(horizontal: false, vertical: true)
             FlowLayout(spacing: 6) {
                 ForEach(mailboxes) { mb in
@@ -154,11 +178,17 @@ struct ConversationView: View {
         return ThreadDetailStore.items(shown, foldRead: !showFolded && store.settings.conversationView, isExpanded: detail.isExpanded)
     }
 
+    /// The line under the subject that stays is enough above the first one.
+    private var firstShown: ID? {
+        if case .message(let m)? = items.first { return m.id }
+        return nil
+    }
+
     private var messages: some View {
         ForEach(items) { item in
             switch item {
             case .message(let m):
-                Divider().padding(.horizontal, 20)
+                if stays == .scrolls || m.id != firstShown { Divider().padding(.horizontal, 20) }
                 MessageView(message: m, detail: detail, model: model)
                     .id(m.id)
             case .folded(let ms):
@@ -300,6 +330,7 @@ struct MessageView: View {
     @State private var reacting = false
     @State private var darkened: Bool?
     @AppStorage("darkenDesignedMail") private var darkenByDefault = false
+    @AppStorage(ReadingHeader.key) private var stays = ReadingHeader.scrolls
     @Environment(\.colorScheme) private var scheme
     /// The system translation over this message.
     @State private var translating = false
@@ -311,49 +342,22 @@ struct MessageView: View {
     private var store: MailStore { model.store }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            headerRow
-            if expanded {
-                VStack(alignment: .leading, spacing: 10) {
-                    if let risk = message.risk {
-                        RiskBanner(level: risk, email: message.from.email, senderDomain: message.senderDomain, reasons: message.riskReasons,
-                                   moveToSpam: model.query.view == "spam" ? nil : { model.spam([message.threadId]) },
-                                   markSafe: { model.markSafe(message.threadId) })
+        Group {
+            if stays == .everything {
+                Section {
+                    content
+                } header: {
+                    VStack(alignment: .leading, spacing: 0) {
+                        headerRow
+                        if expanded, let line = trackersLine { trackers(line).padding(.leading, 68).padding(.trailing, 20).padding(.bottom, 10) }
                     }
-                    if model.checkingAI.contains(message.id) {
-                        HStack(spacing: 8) {
-                            ProgressView().controlSize(.small)
-                            Text("Checking with AI…").font(.callout).foregroundStyle(.secondary)
-                        }
-                    }
-                    ForEach(Array(message.plainWarnings.enumerated()), id: \.offset) { i, w in
-                        // A kind this build doesn't know still warns, with a general text when
-                        // the Hub sent none. The first banner offers the report.
-                        Banner(symbol: "exclamationmark.shield.fill", tint: .red,
-                               text: w.message.isEmpty ? String(localized: "This message may not be what it seems. Be careful with links and attachments.") : w.message,
-                               action: i == 0 && !message.isDraft && model.query.view != "spam"
-                                   ? (String(localized: "Report Phishing…"), { model.askReportPhishing([message.threadId]) }) : nil)
-                    }
-                    if let invite = message.invite {
-                        InviteCardView(message: message, invite: invite, model: model).id(message.id)
-                    }
-                    if case .loaded(let b) = detail.bodies[message.id], let rr = b.readReceipt, rr.isPending,
-                       store.settings.readReceipts != "never", store.hub?.has(MailCapability.readReceipts) == true {
-                        ReadReceiptBanner(message: message, api: store.api)
-                    }
-                    bodyView
-                    if !message.visibleAttachments.isEmpty {
-                        AttachmentStrip(attachments: message.visibleAttachments, api: store.api,
-                                        replyWith: { url in model.compose(ComposeRequest(kind: .reply(mode: .reply, messageId: message.id, threadId: detail.threadId), files: [url])) },
-                                        newMessageWith: { url in model.compose(.new(files: [url])) })
-                    }
-                    if !message.reactions.isEmpty {
-                        ReactionChips(message: message, model: model)
-                    }
+                    .background(Color(nsColor: .textBackgroundColor))
                 }
-                // The full width, not indented under the name: designed mail needs the room.
-                .padding(.horizontal, Self.inset)
-                .padding(.bottom, 16)
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    headerRow
+                    content
+                }
             }
         }
         .onHover { hovering = $0 }
@@ -361,6 +365,65 @@ struct MessageView: View {
         .translationPresentation(isPresented: $translating, text: translationText)
         .task(id: message.from.email) { await model.store.loadVIP(message.from.email) }
         .task(id: store.settings.aiEnabled) { await store.refreshAIProvider() }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if expanded {
+            VStack(alignment: .leading, spacing: 10) {
+                if let risk = message.risk {
+                    RiskBanner(level: risk, email: message.from.email, senderDomain: message.senderDomain, reasons: message.riskReasons,
+                               moveToSpam: model.query.view == "spam" ? nil : { model.spam([message.threadId]) },
+                               markSafe: { model.markSafe(message.threadId) })
+                }
+                if model.checkingAI.contains(message.id) {
+                    HStack(spacing: 8) {
+                        ProgressView().controlSize(.small)
+                        Text("Checking with AI…").font(.callout).foregroundStyle(.secondary)
+                    }
+                }
+                ForEach(Array(message.plainWarnings.enumerated()), id: \.offset) { i, w in
+                    // A kind this build doesn't know still warns, with a general text when
+                    // the Hub sent none. The first banner offers the report.
+                    Banner(symbol: "exclamationmark.shield.fill", tint: .red,
+                           text: w.message.isEmpty ? String(localized: "This message may not be what it seems. Be careful with links and attachments.") : w.message,
+                           action: i == 0 && !message.isDraft && model.query.view != "spam"
+                               ? (String(localized: "Report Phishing…"), { model.askReportPhishing([message.threadId]) }) : nil)
+                }
+                if let invite = message.invite {
+                    InviteCardView(message: message, invite: invite, model: model).id(message.id)
+                }
+                if case .loaded(let b) = detail.bodies[message.id], let rr = b.readReceipt, rr.isPending,
+                   store.settings.readReceipts != "never", store.hub?.has(MailCapability.readReceipts) == true {
+                    ReadReceiptBanner(message: message, api: store.api)
+                }
+                bodyView
+                if !message.visibleAttachments.isEmpty {
+                    AttachmentStrip(attachments: message.visibleAttachments, api: store.api,
+                                    replyWith: { url in model.compose(ComposeRequest(kind: .reply(mode: .reply, messageId: message.id, threadId: detail.threadId), files: [url])) },
+                                    newMessageWith: { url in model.compose(.new(files: [url])) })
+                }
+                if !message.reactions.isEmpty {
+                    ReactionChips(message: message, model: model)
+                }
+            }
+            // The full width, not indented under the name: designed mail needs the room.
+            .padding(.horizontal, Self.inset)
+            .padding(.bottom, 16)
+        }
+    }
+
+    private var trackersLine: String? {
+        guard !plain, case .loaded(let b) = detail.shownBody(message.id) else { return nil }
+        return TrackerText.line(blocked: b.trackersBlocked, names: b.trackers, linksCleaned: b.linksCleaned)
+    }
+
+    private func trackers(_ line: String) -> some View {
+        Label(line, systemImage: "shield.lefthalf.filled")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("trackersLine")
     }
 
     private var headerRow: some View {
@@ -590,13 +653,7 @@ struct MessageView: View {
                 Text("This message has no text.")
                     .foregroundStyle(.secondary)
             }
-            if !plain, let line = TrackerText.line(blocked: b.trackersBlocked, names: b.trackers, linksCleaned: b.linksCleaned) {
-                Label(line, systemImage: "shield.lefthalf.filled")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("trackersLine")
-            }
+            if stays != .everything, let line = trackersLine { trackers(line) }
         case .failed(let error):
             Banner(symbol: "exclamationmark.triangle.fill", tint: .orange, text: error,
                    action: plain ? (String(localized: "Show Formatted"), { detail.setPlainText(message.id, false) })

@@ -174,6 +174,7 @@ Details in [Notifications](notifications.md) and [Rule alerts](../rules/alerts.m
 | **Density** | **Comfortable**, **Compact** (more conversations on screen, one line each) | **Comfortable** |
 | **Reading pane** | **Right**, **Bottom**, **Off** (the conversation replaces the list) | **Right** |
 | **Mail list** | **Rows** (sender, subject and preview below each other), **Columns** (a table, see [Column layout](inbox.md#column-layout)) | **Rows** |
+| **Above the message** | What stays in view while you scroll a message: **Scrolls with the message**, **Subject stays**, **Subject and sender stay**. For this device only. On Windows subject and sender always stay. | **Scrolls with the message** |
 | **Fold messages you've read** | In a conversation, only the newest and unread messages open in full. | On |
 | **Group messages into conversations** | On or off | On |
 | **Preview lines** | Lines of message text under the subject | |

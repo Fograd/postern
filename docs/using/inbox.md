@@ -53,8 +53,9 @@ If you prefer one line per conversation in a table, like in a classic mail progr
 
 - Click a column's title to sort by it, and again to turn the order round. **From**, **Subject**,
   **Date** and **Size** can be sorted.
-- Drag a title to move the column, and drag its edge to change the width.
-- Right-click the titles to choose the columns: flag, attachment, from, subject, tags, date, mailbox
+- Drag a title to move the column: it lifts, the others make room, and a tinted place shows where it
+  will go. Drag its edge to change the width.
+- Right-click the titles to choose the columns, on the iPad with the button at their right end: flag, attachment, from, subject, tags, date, mailbox
   and size. **Reset columns** brings back the standard set.
 
 Where the message opens is up to you, with rows as well as with columns: beside the list, below it or
@@ -63,10 +64,13 @@ menu, in the web and Windows apps in the list's sort menu, on the iPad (column l
 **Layout** in the list's menu. It is the same setting as **Settings → Appearance → Reading pane**.
 
 When the list gets narrow, **Mailbox**, then **Size** and **Tags** step aside so the subject stays
-readable. They come back with more room.
+readable. Narrower still, the paperclip and the flag stand behind the subject. All come back with more
+room. Beside a message the list stays a table: the divider between the two stops before either gets too
+small, and a double-click (double-tap) on it brings back the usual division. Where both don't fit, the
+message opens in the list's place.
 
 The columns you choose and their order apply to all your devices, the widths only to this one. Phones
-and narrow windows show the usual rows.
+show the usual rows.
 
 ## Unified folders
 

@@ -58,8 +58,10 @@ Spaltenlayout verwenden**.
 
 - Ein Klick auf einen Spaltentitel sortiert danach, ein zweiter dreht die Reihenfolge um. Sortieren
   lässt sich nach **Von**, **Betreff**, **Datum** und **Größe**.
-- Ziehe einen Titel, um die Spalte zu verschieben, und ihren Rand, um die Breite zu ändern.
-- Mit einem Rechtsklick auf die Titel wählst du die Spalten: Markierung, Anhang, Von, Betreff, Tags,
+- Ziehe einen Titel, um die Spalte zu verschieben: Er hebt sich ab, die anderen machen Platz, und eine
+  farbige Stelle zeigt, wo er landet. Ziehe ihren Rand, um die Breite zu ändern.
+- Mit einem Rechtsklick auf die Titel wählst du die Spalten, auf dem iPad mit dem Knopf an ihrem
+  rechten Ende: Markierung, Anhang, Von, Betreff, Tags,
   Datum, Postfach und Größe. **Spalten zurücksetzen** bringt die Standardauswahl zurück.
 
 Wo sich die Nachricht öffnet, bestimmst du, bei Zeilen wie bei Spalten: neben der Liste, darunter
@@ -69,10 +71,13 @@ oder im Sortiermenü der Liste, in der Web- und der Windows-App im Sortiermenü 
 **Einstellungen → Darstellung → Lesebereich**.
 
 Wird die Liste schmal, machen erst **Postfach**, dann **Größe** und **Tags** Platz, damit der Betreff
-lesbar bleibt. Mit mehr Platz kommen sie zurück.
+lesbar bleibt. Wird es noch enger, stehen Büroklammer und Markierung hinter dem Betreff. Mit mehr Platz
+kommt alles zurück. Neben einer Nachricht bleibt die Liste eine Tabelle: Der Trenner zwischen beiden
+hält an, bevor eine Seite zu klein wird, und ein Doppelklick (Doppeltipp) darauf stellt die übliche
+Aufteilung wieder her. Passen beide nicht nebeneinander, öffnet sich die Nachricht an Stelle der Liste.
 
 Welche Spalten du wählst und ihre Reihenfolge gelten für alle deine Geräte, die
-Breiten nur für dieses. Handys und schmale Fenster zeigen die gewohnten Zeilen.
+Breiten nur für dieses. Handys zeigen die gewohnten Zeilen.
 
 ## Gemeinsame Ordner
 

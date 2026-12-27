@@ -81,6 +81,16 @@
         }
       }
     },
+    "Above the message" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über der Nachricht"
+          }
+        }
+      }
+    },
     "AI check: %lld of 100 – %@" : {
       "localizations" : {
         "de" : {
@@ -713,6 +723,16 @@
         }
       }
     },
+    "Scrolls with the message" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrollt mit"
+          }
+        }
+      }
+    },
     "Serif" : {
       "localizations" : {
         "de" : {
@@ -799,6 +819,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Angehalten, um eine Schleife zu vermeiden: %@ gehört zu dem Postfach, in dem diese Nachricht liegt"
+          }
+        }
+      }
+    },
+    "Subject and sender stay" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betreff und Absender bleiben stehen"
+          }
+        }
+      }
+    },
+    "Subject stays" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betreff bleibt stehen"
           }
         }
       }
@@ -9327,6 +9367,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uhrzeit am Wochenende"
+          }
+        }
+      }
+    },
+    "What stays in view while you scroll a message. This choice is for this Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was beim Scrollen einer Nachricht sichtbar bleibt. Gilt nur für diesen Mac."
           }
         }
       }

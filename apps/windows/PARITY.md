@@ -175,6 +175,8 @@ Verified against a dev Hub with `--dev-fake-scam` (the real Hub part was still b
 - [~] AI settings: Anthropic / OpenAI / other; "Check new mail for scams" — PUT /ai/config, settings.aiScreening
 - [~] Message menu "Check with AI" — POST /ai/check (aiScreening)
 - [~] Column layout: sort, reorder, resize, choose and reset columns, narrow fallbacks, pane bottom/right/off — settings listLayout, listColumns (listColumns); widths in %LOCALAPPDATA%\Postern\columns.json
+- [~] Column header: the unread dots' own column (hollow circle), the held header lifts and the others make room; divider between list and message with limits, double-click resets (desktop.json `division`) — built, not run with a pointer yet
+- [-] "Above the message" (what stays while scrolling) — subject, sender and tracker line always stay on Windows; only the message scrolls
 - [~] "Mail list: Rows / Columns" in Settings → Appearance and the command palette
 - [~] Sent view shows who the message went to — ThreadSummary.sentTo
 

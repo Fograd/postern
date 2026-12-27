@@ -179,6 +179,7 @@ Einzelheiten unter [Benachrichtigungen](notifications.md) und [Regelwarnungen](.
 | **Dichte** | **Komfortabel**, **Kompakt** (mehr Unterhaltungen auf dem Bildschirm, je eine Zeile) | **Komfortabel** |
 | **Lesebereich** | **Rechts**, **Unten**, **Aus** (die Unterhaltung ersetzt die Liste) | **Rechts** |
 | **Mailliste** | **Zeilen** (Absender, Betreff und Vorschau untereinander), **Spalten** (eine Tabelle, siehe [Spaltenlayout](inbox.md#spaltenlayout)) | **Zeilen** |
+| **Über der Nachricht** | Was beim Scrollen einer Nachricht sichtbar bleibt: **Scrollt mit**, **Betreff bleibt stehen**, **Betreff und Absender bleiben stehen**. Nur für dieses Gerät. Unter Windows bleiben Betreff und Absender immer stehen. | **Scrollt mit** |
 | **Gelesene Nachrichten einklappen** | In einer Unterhaltung werden nur die neueste und die ungelesenen Nachrichten vollständig geöffnet. | An |
 | **Nachrichten zu Unterhaltungen gruppieren** | An oder aus | An |
 | **Vorschauzeilen** | Zeilen Nachrichtentext unter dem Betreff | |

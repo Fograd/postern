@@ -82,7 +82,7 @@ public sealed partial class MailPage
         Grid.SetRow(PaneDivider, below ? 2 : 1);
         Grid.SetColumn(PaneDivider, below ? 1 : 2);
         Grid.SetColumnSpan(PaneDivider, below ? 2 : 1);
-        (PaneDivider.Width, PaneDivider.Height) = below ? (double.NaN, 10) : (10, double.NaN);
+        (PaneDivider.Width, PaneDivider.Height) = below ? (double.NaN, 10.0) : (10.0, double.NaN);
         PaneDivider.HorizontalAlignment = below ? HorizontalAlignment.Stretch : HorizontalAlignment.Left;
         PaneDivider.VerticalAlignment = below ? VerticalAlignment.Top : VerticalAlignment.Stretch;
         PaneDivider.Margin = below ? new Thickness(0, -5, 8, 0) : new Thickness(-5, 0, 0, 8);
