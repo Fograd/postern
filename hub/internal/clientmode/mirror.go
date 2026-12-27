@@ -216,7 +216,8 @@ func (e *Engine) syncHub(ctx context.Context) error {
 
 func (e *Engine) syncHubLocked(ctx context.Context) error {
 	cursor, ok := e.hubCursor(ctx)
-	if !ok {
+	// Once after an update: what the old engine read past comes with a snapshot.
+	if _, known := e.getState(ctx, stSignatureLibrary); !ok || !known {
 		return e.bootstrapHub(ctx)
 	}
 	for page := 0; page < 1000; page++ {
@@ -374,6 +375,9 @@ func (e *Engine) bootstrapHub(ctx context.Context) error {
 		e.mirrorErr("replace", err)
 	}
 	return e.st.Tx(ctx, func(tx *store.Tx) error {
+		if err := setState(tx, stSignatureLibrary, "1"); err != nil {
+			return err
+		}
 		return setState(tx, stHubCursor, strconv.FormatInt(cursor, 10))
 	})
 }
