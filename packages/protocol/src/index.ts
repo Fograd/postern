@@ -50,7 +50,15 @@ export type ErrorCode =
   | "internal";
 
 export interface ApiErrorBody {
-  error: { code: ErrorCode; message: string; details?: unknown };
+  error: {
+    code: ErrorCode;
+    message: string;
+    details?: unknown;
+    /** `message` is a sentence written for the person, in their language: show it as it is. */
+    userText?: boolean;
+    /** The technical cause (a server's own words), for a "Details" disclosure. Never a message. */
+    detail?: string;
+  };
 }
 
 /** Product name — change here (and in hub/internal/version) to rebrand. */

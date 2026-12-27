@@ -1,4 +1,4 @@
-import { ApiError, runImport, type ImportProgress, type ImportResult } from "@postern/core";
+import { ApiError, runImport, type ImportProgress, type ImportResult, ImportInterruptedError } from "@postern/core";
 import type { Folder, ID } from "@postern/protocol";
 import { Download, FileUp, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
@@ -92,7 +92,8 @@ function ImportCard() {
       if (input.current) input.current.value = "";
       toast(importSummary(r));
     } catch (e) {
-      if (!c.signal.aborted) setError(ApiError.is(e, "invalid_request") ? errorText(e) : t("The import stopped. {reason}", { reason: errorText(e) }));
+      if (e instanceof ImportInterruptedError) setError(t("The import stopped because your Hub restarted. Messages imported so far stay in the folder: check it before you import again."));
+      else if (!c.signal.aborted) setError(ApiError.is(e, "invalid_request") ? errorText(e) : t("The import stopped. {reason}", { reason: errorText(e) }));
       else setError(t("Import cancelled."));
     } finally {
       ctrl.current = null;
@@ -104,6 +105,8 @@ function ImportCard() {
 
   return (
     <Section title={t("Import")} description={t("Bring in mail saved from another app: mbox files (Thunderbird, Apple Mail, Google Takeout) or single .eml files. The messages are added to the folder you choose, at your mail provider too.")}>
+      <p className="hint">{t("Apple Mail's Export Mailbox saves a folder ending in .mbox: open it and pick the file named mbox inside.")}</p>
+      <p className="hint">{t("Outlook for Windows saves mail as a .pst file, which Postern can't read. Import it into Thunderbird first, then save the folders as .mbox.")}</p>
       <Row label={t("Into folder")} htmlFor="imp-folder">
         <FolderSelect id="imp-folder" value={folderId} onChange={setFolderId} filter={importable} disabled={running} />
       </Row>
@@ -112,7 +115,6 @@ function ImportCard() {
           ref={input}
           type="file"
           multiple
-          accept=".mbox,.mbx,.eml,application/mbox,message/rfc822"
           className="sr-only"
           id="imp-files"
           onChange={(e) => {

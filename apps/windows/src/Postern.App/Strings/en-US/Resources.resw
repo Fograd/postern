@@ -281,7 +281,7 @@
     <value>Check the server settings below and try again.</value>
   </data>
   <data name="AddMailbox_ProviderErrorTitle" xml:space="preserve">
-    <value>The mail server didn't answer</value>
+    <value>Couldn't connect to the mail server</value>
     <comment>Error title; a period is appended.</comment>
   </data>
   <data name="AddMailbox_Recommended" xml:space="preserve">
@@ -2194,7 +2194,7 @@
     <value>Import</value>
   </data>
   <data name="ImportExport_ImportDescription" xml:space="preserve">
-    <value>Postern stores the messages in the folder you choose, at your mail provider. Thunderbird and Apple Mail export .mbox files; most apps save single messages as .eml.</value>
+    <value>Postern stores the messages in the folder you choose, at your mail provider. Thunderbird and Apple Mail export .mbox files; most apps save single messages as .eml. Apple Mail's Export Mailbox saves a folder ending in .mbox: open it and pick the file named mbox inside. Outlook for Windows saves mail as a .pst file, which Postern can't read. Import it into Thunderbird first, then save the folders as .mbox.</value>
   </data>
   <data name="ImportExport_IntoFolder" xml:space="preserve">
     <value>Into folder</value>
@@ -2244,7 +2244,7 @@
   <data name="ImportExport_Processing" xml:space="preserve">
     <value>Importing: {0:N0} of {1:N0} messages</value>
   </data>
-  <data name="ImportExport_ProcessingCount" xml:space="preserve">
+  <data name="ImportExport_ProcessingCount_Other" xml:space="preserve">
     <value>Importing: {0:N0} messages so far</value>
   </data>
   <data name="ImportExport_Done_One" xml:space="preserve">
@@ -2272,7 +2272,7 @@
     <value>Your Hub can't import mail yet. Update it to the latest version.</value>
   </data>
   <data name="ImportExport_NoPst" xml:space="preserve">
-    <value>Your Hub can't read .pst files. Export the mail from Outlook to .mbox or .eml first.</value>
+    <value>Outlook for Windows saves mail as a .pst file, which Postern can't read. Import it into Thunderbird first, then save the folders as .mbox.</value>
   </data>
   <data name="ImportExport_NoMailboxes" xml:space="preserve">
     <value>Add a mailbox first to import or export mail.</value>
@@ -2823,7 +2823,7 @@
     <value>Your Hub answered, but not with a sign-in.</value>
   </data>
   <data name="HubApi_NotAHub" xml:space="preserve">
-    <value>This address answers, but it is not a Postern Hub.</value>
+    <value>Checked {0}. A Hub address looks like mail.example.com.</value>
   </data>
   <data name="HubApi_Redirect" xml:space="preserve">
     <value>Your Hub's address redirects somewhere else. Enter the address you use in the browser.</value>
@@ -3820,7 +3820,7 @@
   <data name="MailBulk_More" xml:space="preserve">
     <value>More</value>
   </data>
-  <data name="MailBulk_ReaderSelected" xml:space="preserve">
+  <data name="MailBulk_ReaderSelected_Other" xml:space="preserve">
     <value>{0} conversations selected</value>
   </data>
   <data name="MailBulk_SelectAll" xml:space="preserve">
@@ -5236,7 +5236,7 @@ Click to preview · right-click to save · drag to a folder</value>
     <value>Your Hub didn't answer</value>
   </data>
   <data name="Onboarding_NotAHub" xml:space="preserve">
-    <value>That's not a Postern Hub</value>
+    <value>There is no Postern Hub at this address</value>
   </data>
   <data name="Onboarding_NotSetUpDetail" xml:space="preserve">
     <value>Open it in your browser to create the first account, then come back and continue.</value>
@@ -6984,7 +6984,7 @@ Click to preview · right-click to save · drag to a folder</value>
   <data name="RuleTest_NoMatch" xml:space="preserve">
     <value>No match</value>
   </data>
-  <data name="RuleTest_OfLast" xml:space="preserve">
+  <data name="RuleTest_OfLast_Other" xml:space="preserve">
     <value>of your last {0} messages match. Nothing was changed.</value>
     <comment>Follows a big number, e.g. "12" then "of your last 50 messages match."</comment>
   </data>
@@ -10603,5 +10603,29 @@ Click to preview · right-click to save · drag to a folder</value>
   </data>
   <data name="ComposePlace_Desc" xml:space="preserve">
     <value>You can move any message to its own window while you write.</value>
+  </data>
+  <data name="Err_HubNotAnswering" xml:space="preserve">
+    <value>Your Hub isn't answering. Try again in a moment.</value>
+  </data>
+  <data name="Notif_TurnedOff" xml:space="preserve">
+    <value>Notifications are switched off for Postern in Windows Settings.</value>
+  </data>
+  <data name="Notif_OpenWindowsSettings" xml:space="preserve">
+    <value>Open Windows Settings</value>
+  </data>
+  <data name="MailBulk_ReaderSelected_One" xml:space="preserve">
+    <value>{0} conversation selected</value>
+  </data>
+  <data name="RuleTest_OfLast_One" xml:space="preserve">
+    <value>of your last {0} message matches. Nothing was changed.</value>
+  </data>
+  <data name="ImportExport_ProcessingCount_One" xml:space="preserve">
+    <value>Importing: {0:N0} message so far</value>
+  </data>
+  <data name="ImportExport_Interrupted" xml:space="preserve">
+    <value>The import stopped because your Hub restarted. Messages imported so far stay in the folder: check it before you import again.</value>
+  </data>
+  <data name="Err_HubTooOld" xml:space="preserve">
+    <value>Your Hub can't do this yet. Update it to the latest version.</value>
   </data>
 </root>

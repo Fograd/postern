@@ -275,7 +275,7 @@
     <value>Prüfe die Servereinstellungen unten und versuche es noch einmal.</value>
   </data>
   <data name="AddMailbox_ProviderErrorTitle" xml:space="preserve">
-    <value>Der Mailserver antwortet nicht</value>
+    <value>Keine Verbindung zum Mailserver</value>
   </data>
   <data name="AddMailbox_Recommended" xml:space="preserve">
     <value>Empfohlen</value>
@@ -2107,7 +2107,7 @@
     <value>Importieren</value>
   </data>
   <data name="ImportExport_ImportDescription" xml:space="preserve">
-    <value>Postern legt die Nachrichten im gewählten Ordner bei deinem Mail-Anbieter ab. Thunderbird und Apple Mail exportieren .mbox-Dateien, die meisten Apps speichern einzelne Nachrichten als .eml.</value>
+    <value>Postern legt die Nachrichten im gewählten Ordner bei deinem Mail-Anbieter ab. Thunderbird und Apple Mail exportieren .mbox-Dateien, die meisten Apps speichern einzelne Nachrichten als .eml. „Postfach exportieren“ in Apple Mail speichert einen Ordner, der auf .mbox endet: Öffne ihn und wähle die Datei mbox darin. Outlook für Windows speichert E-Mails als .pst-Datei, die Postern nicht lesen kann. Importiere sie zuerst in Thunderbird und speichere die Ordner dann als .mbox.</value>
   </data>
   <data name="ImportExport_IntoFolder" xml:space="preserve">
     <value>In Ordner</value>
@@ -2157,7 +2157,7 @@
   <data name="ImportExport_Processing" xml:space="preserve">
     <value>Wird importiert: {0:N0} von {1:N0} Nachrichten</value>
   </data>
-  <data name="ImportExport_ProcessingCount" xml:space="preserve">
+  <data name="ImportExport_ProcessingCount_Other" xml:space="preserve">
     <value>Wird importiert: bisher {0:N0} Nachrichten</value>
   </data>
   <data name="ImportExport_Done_One" xml:space="preserve">
@@ -2185,7 +2185,7 @@
     <value>Dein Hub kann noch keine Mails importieren. Aktualisiere ihn auf die neueste Version.</value>
   </data>
   <data name="ImportExport_NoPst" xml:space="preserve">
-    <value>Dein Hub kann keine .pst-Dateien lesen. Exportiere die Mails aus Outlook zuerst als .mbox oder .eml.</value>
+    <value>Outlook für Windows speichert E-Mails als .pst-Datei, die Postern nicht lesen kann. Importiere sie zuerst in Thunderbird und speichere die Ordner dann als .mbox.</value>
   </data>
   <data name="ImportExport_NoMailboxes" xml:space="preserve">
     <value>Füge zuerst ein Postfach hinzu, um Mails zu importieren oder zu exportieren.</value>
@@ -2736,7 +2736,7 @@
     <value>Dein Hub hat geantwortet, aber nicht mit einer Anmeldung.</value>
   </data>
   <data name="HubApi_NotAHub" xml:space="preserve">
-    <value>Diese Adresse antwortet, ist aber kein Postern-Hub.</value>
+    <value>Geprüft: {0}. Die Adresse eines Hubs sieht zum Beispiel so aus: mail.example.com.</value>
   </data>
   <data name="HubApi_Redirect" xml:space="preserve">
     <value>Die Adresse deines Hubs leitet woandershin weiter. Gib die Adresse ein, die du im Browser verwendest.</value>
@@ -3719,7 +3719,7 @@
   <data name="MailBulk_More" xml:space="preserve">
     <value>Mehr</value>
   </data>
-  <data name="MailBulk_ReaderSelected" xml:space="preserve">
+  <data name="MailBulk_ReaderSelected_Other" xml:space="preserve">
     <value>{0} Unterhaltungen ausgewählt</value>
   </data>
   <data name="MailBulk_SelectAll" xml:space="preserve">
@@ -5135,7 +5135,7 @@ Klicken für die Vorschau · Rechtsklick zum Speichern · in einen Ordner ziehen
     <value>Dein Hub antwortet nicht</value>
   </data>
   <data name="Onboarding_NotAHub" xml:space="preserve">
-    <value>Das ist kein Postern Hub</value>
+    <value>Unter dieser Adresse gibt es keinen Postern Hub</value>
   </data>
   <data name="Onboarding_NotSetUpDetail" xml:space="preserve">
     <value>Öffne ihn im Browser, um das erste Konto zu erstellen, und komm dann zurück.</value>
@@ -6871,7 +6871,7 @@ Klicken für die Vorschau · Rechtsklick zum Speichern · in einen Ordner ziehen
   <data name="RuleTest_NoMatch" xml:space="preserve">
     <value>Kein Treffer</value>
   </data>
-  <data name="RuleTest_OfLast" xml:space="preserve">
+  <data name="RuleTest_OfLast_Other" xml:space="preserve">
     <value>von deinen letzten {0} E-Mails passen. Nichts wurde geändert.</value>
   </data>
   <data name="RuleTest_OnlyMatches" xml:space="preserve">
@@ -10374,5 +10374,29 @@ Klicken für die Vorschau · Rechtsklick zum Speichern · in einen Ordner ziehen
   </data>
   <data name="ComposePlace_Desc" xml:space="preserve">
     <value>Du kannst jede Nachricht beim Schreiben in ein eigenes Fenster verschieben.</value>
+  </data>
+  <data name="Err_HubNotAnswering" xml:space="preserve">
+    <value>Dein Hub antwortet nicht. Versuche es gleich noch einmal.</value>
+  </data>
+  <data name="Notif_TurnedOff" xml:space="preserve">
+    <value>Benachrichtigungen sind für Postern in den Windows-Einstellungen ausgeschaltet.</value>
+  </data>
+  <data name="Notif_OpenWindowsSettings" xml:space="preserve">
+    <value>Windows-Einstellungen öffnen</value>
+  </data>
+  <data name="MailBulk_ReaderSelected_One" xml:space="preserve">
+    <value>{0} Unterhaltung ausgewählt</value>
+  </data>
+  <data name="RuleTest_OfLast_One" xml:space="preserve">
+    <value>deiner letzten {0} Nachricht passt. Es wurde nichts geändert.</value>
+  </data>
+  <data name="ImportExport_ProcessingCount_One" xml:space="preserve">
+    <value>Wird importiert: bisher {0:N0} Nachricht</value>
+  </data>
+  <data name="ImportExport_Interrupted" xml:space="preserve">
+    <value>Der Import wurde abgebrochen, weil dein Hub neu gestartet ist. Die bisher importierten Nachrichten bleiben im Ordner: Sieh dort nach, bevor du noch einmal importierst.</value>
+  </data>
+  <data name="Err_HubTooOld" xml:space="preserve">
+    <value>Dein Hub kann das noch nicht. Aktualisiere ihn auf die neueste Version.</value>
   </data>
 </root>
