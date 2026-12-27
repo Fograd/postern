@@ -80,6 +80,22 @@ Starte Postern, gib die Adresse deines Hubs ein und melde dich im Fenster an, da
 - Postern kann die Standard-Mail-App sein: Postern registriert sich für `mailto:`, und du wählst es unter Windows **Einstellungen › Standard-Apps** aus.
 - **Postern beim Anmelden bei Windows öffnen**, in den **Einstellungen › Benachrichtigungen** von Postern.
 
+### Wo du unter Windows neue E-Mails schreibst
+
+**Einstellungen → Lesen & Senden → Neue E-Mails schreiben** bietet drei Orte. Dieselbe Wahl steht im
+**⋯**-Menü einer Nachricht; die Nachricht, die du gerade schreibst, zieht sofort um.
+
+- **Im Lesebereich** (Standard): Die Nachricht füllt den Lesebereich. Öffnest du eine Unterhaltung,
+  tritt sie unverändert zur Seite; **Weiterschreiben** unten rechts holt sie zurück.
+- **Auf einer Karte unten rechts**: Die Karte bleibt beim Lesen obenauf und lässt sich auf ihren Titel
+  einklappen.
+- **In einem eigenen Fenster**.
+
+Bei den ersten beiden öffnet der Knopf oben rechts in der Nachricht sie in einem eigenen Fenster. Was du
+geschrieben hast, kommt als Entwurf mit. Eine zweite neue Nachricht, und eine, die du bei offenen
+Einstellungen beginnst, bekommt ein eigenes Fenster. Eine Antwort auf die offene Unterhaltung steht
+darunter. Die Wahl gilt für diesen Computer.
+
 ### Updates unter Windows
 
 Postern sucht 8 Sekunden nach dem Start und alle 30 Minuten nach Updates, solange **Einstellungen › Updates › Automatisch nach Updates suchen** an ist, und wenn du auf **Nach Updates suchen** drückst. Es lädt das neue Installationsprogramm im Hintergrund herunter und prüft seine Signatur. **Für Update neu starten** (in der Seitenleiste, unter **Einstellungen › Updates** und im Menü des Infobereichs) installiert es sofort; sonst wird es installiert, wenn du Postern beendest. Der Kanal ist **Stabil** oder **Beta**. Eine Kopie, die nicht mit dem Installationsprogramm installiert wurde, weist nur auf eine neue Version hin und verlinkt den Download. Siehe [Updates](../updates.md).

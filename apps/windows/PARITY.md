@@ -364,7 +364,7 @@ Verified against a dev Hub with `--dev-fake-scam` (the real Hub part was still b
 - [x] Reply all — features/compose/ComposeHost.tsx — POST /compose/prefill {mode:"replyAll"} — MessageMenu
 - [x] Forward — features/compose/ComposeHost.tsx — POST /compose/prefill {mode:"forward"} — MessageMenu
 - [x] Open a saved draft (from Drafts, Scheduled, or "Continue your draft…") — features/compose/ComposeHost.tsx — GET /drafts — from Drafts (DraftsAndScheduled)
-- [~] Docked compose windows: at most 3 by width (`floor((width-20)/452)`, 1 when the width is 760 or less) — features/compose/ComposeHost.tsx — client-side — each message is its own Windows window instead of docked panels
+- [~] Docked compose windows: at most 3 by width (`floor((width-20)/452)`, 1 when the width is 760 or less) — features/compose/ComposeHost.tsx — client-side — a new message opens in the reading pane, on a card at the lower right or in its own window (DesktopSettings.ComposePlace); a second one gets its own window
 - [~] Minimized compose window — features/compose/ComposeWindow.tsx — client-side — Windows minimize
 - [~] Full-screen compose; Tab is trapped inside it — features/compose/ComposeWindow.tsx — client-side — Windows maximize
 - [x] Inline compose within the thread for replies — features/compose/InlineCompose.tsx — client-side — the reply is written under the conversation (no subject field), kept as a draft when another conversation opens, then sent from there (Reading_ReplyBarInlineReplyAndSending, reply-inline-light/dark)

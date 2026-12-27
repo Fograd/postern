@@ -116,6 +116,20 @@ menu signs this computer out at the Hub and deletes the mail kept on it.
   Windows **Settings › Default apps**.
 - **Open Postern when you sign in to Windows**, in Postern's **Settings › Notifications**.
 
+### Where you write new mail on Windows
+
+**Settings → Reading & sending → Write new messages** offers three places. The same choice is in a
+message's **⋯** menu, and the message you are writing moves there at once.
+
+- **In the reading pane** (default): the message fills the reading pane. Opening a conversation sets
+  it aside unchanged; **Continue writing** at the lower right brings it back.
+- **On a card at the lower right**: the card stays on top while you read. It folds down to its title.
+- **In a window of their own**.
+
+In the first two, the button at the top right of the message opens it in its own window. Anything you
+wrote comes along as a draft. A second new message, and one started while the settings are open, gets
+its own window. A reply to the open conversation goes below it. The choice is kept on this computer.
+
 ### Updates on Windows
 
 Postern checks 8 seconds after it starts and every 30 minutes while **Settings › Updates ›
