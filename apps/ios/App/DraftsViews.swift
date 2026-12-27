@@ -37,15 +37,13 @@ struct DraftsView: View {
         }
     }
 
+    /// Off the list at once; deleted when the Undo is over, or when the app leaves.
     private func delete(_ id: ID) {
-        Task {
-            do {
-                try await model.store.api.deleteDraft(id)
-                model.store.forgetDraft(id)
-            } catch {
-                model.toasts.show(String(localized: "Couldn’t delete the draft: \(error.localizedDescription)"))
-            }
+        let store = model.store, toasts = model.toasts
+        store.deleteDraft(id) { error in
+            toasts.show(String(localized: "Couldn’t delete the draft: \(error.localizedDescription)"))
         }
+        toasts.show(String(localized: "Draft deleted"), undo: { store.keepDraft(id) }, seconds: 6)
     }
 }
 

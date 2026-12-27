@@ -32,7 +32,11 @@ public final class MailStore {
     /// Inbox unread per Space (GET /counts?space=).
     public private(set) var spaceUnread: [ID: Int] = [:]
     public private(set) var identities: [Identity] = []
-    public private(set) var drafts: [Draft] = []
+    /// The drafts to show: not the ones just deleted, whose Undo is still offered.
+    public var drafts: [Draft] { deletingDrafts.isEmpty ? allDrafts : allDrafts.filter { !deletingDrafts.contains($0.id) } }
+    private var allDrafts: [Draft] = []
+    private var deletingDrafts: Set<ID> = []
+    @ObservationIgnored private var draftDeletions: [ID: DraftDeletion] = [:]
     public private(set) var outbox: [OutboxItem] = []
     public private(set) var splits: [Split] = []
     public private(set) var templates: [MailTemplate] = []
@@ -176,7 +180,7 @@ public final class MailStore {
         folders = b.folders
         folderIndex = FolderIndex(b.folders)
         identities = b.identities.sorted { $0.sortOrder < $1.sortOrder }
-        drafts = b.drafts
+        allDrafts = b.drafts
         outbox = b.outbox
         splits = b.splits.sorted { $0.sortOrder < $1.sortOrder }
         templates = b.templates.sorted { $0.sortOrder < $1.sortOrder }
@@ -290,9 +294,9 @@ public final class MailStore {
             case ("identity", _) where ch.isDelete:
                 identities.removeAll { $0.id == ch.id }
             case ("draft", .draft(let d)):
-                upsert(&drafts, d)
+                upsert(&allDrafts, d)
             case ("draft", _) where ch.isDelete:
-                drafts.removeAll { $0.id == ch.id }
+                allDrafts.removeAll { $0.id == ch.id }
             case ("outbox", .outbox(let o)):
                 upsert(&outbox, o)
             case ("outbox", _) where ch.isDelete:
@@ -575,12 +579,60 @@ public final class MailStore {
 
     // MARK: Drafts and outbox
 
-    public func noteDraft(_ d: Draft) { upsert(&drafts, d) }
-    public func forgetDraft(_ id: ID) { drafts.removeAll { $0.id == id } }
+    public func noteDraft(_ d: Draft) { upsert(&allDrafts, d) }
+    public func forgetDraft(_ id: ID) { allDrafts.removeAll { $0.id == id } }
+    // MARK: Deleting a draft, with an Undo
+
+    private struct DraftDeletion {
+        var timer: Task<Void, Never>
+        let failed: @MainActor (Error) -> Void
+    }
+
+    /// Takes the draft off the list at once and deletes it when the Undo is over, or when
+    /// `flushDraftDeletions` runs (the app leaves). A delete that fails brings it back and says so.
+    public func deleteDraft(_ id: ID, after delay: Duration = .seconds(6), failed: @escaping @MainActor (Error) -> Void) {
+        draftDeletions[id]?.timer.cancel()
+        deletingDrafts.insert(id)
+        let timer = Task { [weak self] in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled else { return }
+            await self?.finishDraftDeletion(id)
+        }
+        draftDeletions[id] = DraftDeletion(timer: timer, failed: failed)
+    }
+
+    /// Undo: the draft is back.
+    public func keepDraft(_ id: ID) {
+        guard let pending = draftDeletions.removeValue(forKey: id) else { return }
+        pending.timer.cancel()
+        deletingDrafts.remove(id)
+    }
+
+    public var hasDraftDeletions: Bool { !draftDeletions.isEmpty }
+
+    public func flushDraftDeletions() async {
+        for id in Array(draftDeletions.keys) { await finishDraftDeletion(id) }
+    }
+
+    private func finishDraftDeletion(_ id: ID) async {
+        // Taken out first: an Undo from now on comes too late and changes nothing.
+        guard let pending = draftDeletions.removeValue(forKey: id) else { return }
+        pending.timer.cancel()
+        do {
+            try await api.deleteDraft(id)
+            forgetDraft(id)
+        } catch let e as APIError where e.isNotFound {
+            forgetDraft(id)
+        } catch {
+            pending.failed(error)
+        }
+        deletingDrafts.remove(id)
+    }
+
     public func noteOutbox(_ o: OutboxItem) { upsert(&outbox, o) }
 
     public func refreshDrafts() async {
-        if let d = try? await api.drafts() { drafts = d }
+        if let d = try? await api.drafts() { allDrafts = d }
     }
 
     public func refreshOutbox() async {

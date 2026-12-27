@@ -162,6 +162,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
     }
 
+    /// Drafts deleted a moment ago, whose Undo is still up, are deleted before the app goes.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard let store = Self.session?.store, store.hasDraftDeletions else { return .terminateNow }
+        var replied = false
+        let reply = {
+            guard !replied else { return }
+            replied = true
+            NSApp.reply(toApplicationShouldTerminate: true)
+        }
+        Task {
+            await store.flushDraftDeletions()
+            reply()
+        }
+        // A Hub that doesn't answer keeps the draft; quitting doesn't hang on it.
+        Task {
+            try? await Task.sleep(for: .seconds(3))
+            reply()
+        }
+        return .terminateLater
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         Self.session?.shutdown()
         #if POSTERN_UPDATER

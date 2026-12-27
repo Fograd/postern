@@ -55,6 +55,14 @@ struct ThreadListView: View {
 
     private var density: ListDensity { .effective(account: model.store.settings.density, local: localDensity) }
 
+    /// The rows there are to mark; nil until the list has arrived.
+    private var listedKeys: Set<ID>? {
+        guard model.list.loaded else { return nil }
+        var rows = model.list.threads + (model.searchExtras?.top ?? [])
+        if case .done(let found, _)? = model.searchExtras?.server { rows += found }
+        return Set(rows.map(\.rowKey))
+    }
+
     var body: some View {
         Group {
             switch model.sidebar {
@@ -101,6 +109,11 @@ struct ThreadListView: View {
         }
         // A setting from another device (sort, conversations) or the Hub's capabilities changed.
         .onChange(of: model.query) { _, _ in model.syncList() }
+        // Marked rows that left the list (moved or archived on another device) lose their mark, so no
+        // action reaches mail that isn't on screen. (A single open row may leave a filtered list.)
+        .onChange(of: listedKeys) { _, listed in
+            if let listed, model.marking || model.selection.count > 1 { model.selection.formIntersection(listed) }
+        }
         .navigationTitle(model.title)
         .navigationSubtitle(model.subtitle)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
@@ -1120,16 +1133,12 @@ private struct DraftsList: View {
     }
 
     private func delete(_ d: Draft) {
-        let store = model.store
-        Task {
-            try? await store.api.deleteDraft(d.id)
-            store.forgetDraft(d.id)
-            ToastCenter.shared.show(String(localized: "Draft deleted")) {
-                var body = d.input
-                body.baseUpdatedAt = nil
-                if let back = try? await store.api.createDraft(body) { store.noteDraft(back) }
-            }
+        let store = model.store, id = d.id
+        // Off the list at once; deleted when the Undo is over, or when the app quits.
+        store.deleteDraft(id) { error in
+            ToastCenter.shared.show(String(localized: "Couldn't delete the draft: \(error.localizedDescription)"))
         }
+        ToastCenter.shared.show(String(localized: "Draft deleted"), stays: .seconds(6)) { store.keepDraft(id) }
     }
 }
 
