@@ -14,6 +14,7 @@ import { AlertChannelSettings } from "./RulePages";
 import { ColorPicker, errorMessage, Loaded, Page, Row, SavedInput, savedToast, Section, useLoad, useUpdateSettings } from "./common";
 import { providerReady } from "../mail/MessageTools";
 import { providerChoice, providerRequest, type AiProviderChoice } from "./aiProvider";
+import { READING_HEADS, setReadingHead, useReadingHead, type ReadingHead } from "../mail/readingHead";
 
 /** Accent colours are picked to work as button and selection colours in both themes. */
 const ACCENTS = ["#3b6cf6", "#4b63e6", "#7a5af8", "#d9467a", "#e0623f", "#169873", "#0e7490", "#17181c"];
@@ -38,6 +39,7 @@ export function LanguageSection() {
 
 export function AppearanceSettings() {
   const s = useSettings();
+  const head = useReadingHead();
   const update = useUpdateSettings();
   const listPower = useHasCapability("listPower");
   const listColumns = useHasCapability("listColumns");
@@ -99,6 +101,15 @@ export function AppearanceSettings() {
               { value: "3", label: "3" },
             ]}
           />
+        </Row>
+        <Row label={t("Above the message")} description={t("What stays in view while you scroll a message. This choice is for this device.")}>
+          <select className="select select-sm" aria-label={t("Above the message")} value={head} onChange={(e) => setReadingHead(e.target.value as ReadingHead)}>
+            {READING_HEADS.map((h) => (
+              <option key={h.value} value={h.value}>
+                {t(h.label)}
+              </option>
+            ))}
+          </select>
         </Row>
         <Row label={t("Sender pictures")} description={t("A picture or initials next to each conversation. Not in compact rows.")}>
           <Switch checked={s.showAvatars !== false} onChange={(v) => set({ showAvatars: v })} label={t("Sender pictures")} />

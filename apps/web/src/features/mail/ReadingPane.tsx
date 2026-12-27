@@ -40,7 +40,7 @@ import {
   WandSparkles,
   X,
 } from "lucide-react";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
 import { desktop } from "../../app/client";
 import { useCollection, useDateFormat, useHasCapability, useListSelect, useMyEmails, useSettings, useShortcutKeys, useSingleton, useThread, useThreadMessages } from "../../app/hooks";
 import { toast } from "sonner";
@@ -55,6 +55,7 @@ import { useResolvedTheme } from "../../lib/theme";
 import { ComposerView } from "../compose/LazyComposer";
 import { compose, openCompose } from "../compose/store";
 import { useThreadActions } from "./actions";
+import { useReadingHead } from "./readingHead";
 import { useCleanUp } from "./cleanUp";
 import { AttachmentList } from "./Attachments";
 import { refocusMail } from "./focus";
@@ -300,6 +301,13 @@ const MessageCard = memo(function MessageCard({ m, expanded, onToggle, thread, i
   const toggle = () => onToggle(m.id);
   const [reportPhishing, reportDialog] = useReportPhishing();
   const privacy = body ? privacyText(body) : null;
+  // When the sender stays in view, the tracker line stays with them.
+  const headStays = useReadingHead() === "sender";
+  const privacyLine = privacy && (
+    <div className="msg-privacy">
+      <ShieldCheck aria-hidden /> <span>{privacy}</span>
+    </div>
+  );
 
   if (!expanded) {
     return (
@@ -346,6 +354,8 @@ const MessageCard = memo(function MessageCard({ m, expanded, onToggle, thread, i
 
   return (
     <article className={cx("msg", !m.seen && "is-unread")} aria-label={t("Message from {name}", { name })} data-msg-id={m.id}>
+      {/* What stays in view while the message scrolls (Settings, Appearance, "Above the message"). */}
+      <div className="msg-stick">
       {/* Dragged out of the window, the message becomes an .eml file. */}
       <header
         className="msg-head"
@@ -458,6 +468,8 @@ const MessageCard = memo(function MessageCard({ m, expanded, onToggle, thread, i
           </Menu>
         </div>
       </header>
+      {headStays && privacyLine}
+      </div>
 
       {risk && (
         <RiskBanner
@@ -492,11 +504,7 @@ const MessageCard = memo(function MessageCard({ m, expanded, onToggle, thread, i
         </div>
       )}
 
-      {privacy && (
-        <div className="msg-privacy">
-          <ShieldCheck aria-hidden /> <span>{privacy}</span>
-        </div>
-      )}
+      {!headStays && privacyLine}
 
       {m.invite && <InviteCard invite={m.invite} messageId={m.id} />}
 
@@ -974,6 +982,8 @@ function ThreadView({ threadId }: { threadId: ID }) {
   const [expanded, setExpanded] = useState<Set<ID> | null>(null);
   const [showAll, setShowAll] = useState(false);
   const markedRef = useRef(false);
+  const headMode = useReadingHead();
+  const [stickRef, stickHeight] = useStickyHeight();
   const windows = compose.useStore((s) => s.windows);
   const inlineComposers = windows.filter((w) => w.threadId === threadId && !w.full);
   const listIds = ui.useStore((s) => s.listIds);
@@ -1165,9 +1175,9 @@ function ThreadView({ threadId }: { threadId: ID }) {
   return (
     <section className="reading-pane" aria-label={thread?.subject || t("Conversation")}>
       {thread && <ThreadToolbar thread={thread} />}
-      <div className="reading-scroll" tabIndex={-1} data-focus-home>
+      <div className="reading-scroll" tabIndex={-1} data-focus-home data-head={headMode} style={{ "--stick-head": headMode === "scroll" ? "0px" : `${stickHeight}px` } as React.CSSProperties}>
         <div className="reading-inner">
-          <header className="thread-head">
+          <header ref={stickRef} className="thread-head">
             <h1 className="thread-subject display" dir="auto">{thread ? thread.subject || t("(no subject)") : list[0]?.subject || " "}</h1>
             <div className="thread-chips">
               {thread?.mailboxIds.map((id) => {
@@ -1212,8 +1222,14 @@ function ThreadView({ threadId }: { threadId: ID }) {
               )}
               {unsub && thread?.risk !== "dangerous" && <UnsubscribeButton threadId={threadId} sender={thread?.lastFrom} inInbox={!!thread?.inInbox} />}
             </div>
-            {aiAvailable && <AiSummary threadId={threadId} />}
+            {aiAvailable && headMode === "scroll" && <AiSummary threadId={threadId} />}
           </header>
+          {/* A summary can be long: it scrolls away, whatever stays above it. */}
+          {aiAvailable && headMode !== "scroll" && (
+            <div className="thread-after">
+              <AiSummary threadId={threadId} />
+            </div>
+          )}
 
           {thread?.screened && <ScreenerBanner thread={thread} />}
 
@@ -1284,6 +1300,21 @@ function ThreadView({ threadId }: { threadId: ID }) {
       </div>
     </section>
   );
+}
+
+/** The conversation's head, measured: a message's own header stays right under it. */
+function useStickyHeight(): [(el: HTMLElement | null) => void, number] {
+  const [el, setEl] = useState<HTMLElement | null>(null);
+  const [height, setHeight] = useState(0);
+  useLayoutEffect(() => {
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const measure = () => setHeight(el.offsetHeight);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el]);
+  return [setEl, height];
 }
 
 /**

@@ -2870,4 +2870,6 @@ export const de: Record<string, string> = {
   "Subject and sender stay": "Betreff und Absender bleiben stehen",
   "Select all {n} in {place}": "Alle {n} in {place} auswählen",
   "Select all in {place}": "Alles in {place} auswählen",
+  "Above the message": "Über der Nachricht",
+  "What stays in view while you scroll a message. This choice is for this device.": "Was beim Scrollen einer Nachricht sichtbar bleibt. Gilt nur für dieses Gerät.",
 };

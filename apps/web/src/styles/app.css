@@ -2002,6 +2002,51 @@ mark.hl {
   overflow-wrap: anywhere;
 }
 
+/* "Subject stays" / "Subject and sender stay" (features/mail/readingHead.ts). */
+.reading-scroll:is([data-head="subject"], [data-head="sender"]) {
+  scroll-padding-top: calc(var(--stick-head) + 8px);
+}
+.reading-scroll:is([data-head="subject"], [data-head="sender"]) .reading-inner {
+  padding-top: 0;
+}
+.reading-scroll:is([data-head="subject"], [data-head="sender"]) .thread-head {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  margin: 0 -8px;
+  padding: 14px 24px 10px;
+  background: var(--surface);
+}
+.reading-scroll:is([data-head="subject"], [data-head="sender"]) .thread-subject {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.thread-after {
+  padding: 0 16px 14px;
+}
+.reading-scroll[data-head="sender"] .msg-stick {
+  position: sticky;
+  top: var(--stick-head);
+  z-index: 5;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--raised);
+  /* The strip above it, between head and header, stays covered as the message passes under. */
+  box-shadow: 0 1px 0 var(--line);
+}
+.reading-scroll[data-head="sender"] .msg-stick .msg-privacy {
+  margin-bottom: 0;
+  padding-bottom: 8px;
+}
+/* On a very low window nothing may stay: there would be no room left to read. */
+@media (max-height: 480px) {
+  .reading-scroll[data-head] .thread-head,
+  .reading-scroll[data-head] .msg-stick {
+    position: static;
+  }
+}
+
 .thread-chips {
   display: flex;
   flex-wrap: wrap;
@@ -4999,11 +5044,73 @@ button.col-h-btn:hover {
 .col-h.col-size .col-h-btn {
   justify-content: flex-end;
 }
-.col-h.drop-before {
-  box-shadow: inset 2px 0 0 var(--accent);
+.col-h-dot {
+  justify-content: center;
+  align-items: center;
 }
-.col-h.drop-after {
-  box-shadow: inset -2px 0 0 var(--accent);
+.col-h-ring {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--muted);
+}
+/* A column can be held and moved; a finger on the header drags it, not the page. */
+.col-h[data-col] {
+  touch-action: none;
+}
+/* Only while one is held: the others slide to make room. */
+.col-head.is-moving .col-h[data-col] {
+  transition: transform 160ms var(--ease-out);
+}
+.col-head.is-moving .col-h::before,
+.col-head.is-moving .col-resize {
+  display: none;
+}
+/* The place it would take, tinted. The held title itself is on the chip. */
+.col-h.is-held {
+  background: var(--accent-soft);
+  border-radius: var(--radius-xs);
+}
+.col-h.is-held > * {
+  visibility: hidden;
+}
+.col-chip {
+  position: absolute;
+  left: 0;
+  top: 1px;
+  bottom: 2px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  box-shadow:
+    0 0 0 1px var(--line-strong),
+    var(--shadow-pop);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+  pointer-events: none;
+}
+.col-chip svg {
+  width: 12px;
+  height: 12px;
+}
+.col-chip.is-dropping {
+  transition: transform 160ms var(--ease-out);
+}
+.is-moving-column,
+.is-moving-column * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .col-head.is-moving .col-h[data-col],
+  .col-chip.is-dropping {
+    transition: none;
+  }
 }
 .col-resize {
   position: absolute;
