@@ -427,10 +427,12 @@ struct SidebarSelection: View {
     var inset: CGFloat = 8
     @Environment(\.colorScheme) private var scheme
     var body: some View {
-        RoundedRectangle(cornerRadius: 10, style: .continuous)
+        // iOS cuts the first and last row of a section with its own, larger corner. This shape stays inside
+        // it: with a smaller corner or closer to the top, the cut showed as a kink at both ends.
+        RoundedRectangle(cornerRadius: 16, style: .continuous)
             .fill(selected ? AnyShapeStyle(.tint.opacity(focused ? 1 : scheme == .dark ? 0.3 : 0.15)) : AnyShapeStyle(Color.clear))
             .padding(.horizontal, inset)
-            .padding(.vertical, 1)
+            .padding(.vertical, 2)
     }
 }
 
