@@ -2143,6 +2143,15 @@
   <data name="Doc_MissingBody" xml:space="preserve">
     <value>This message's text isn't available on this computer.</value>
   </data>
+  <data name="Doc_UnknownSender" xml:space="preserve">
+    <value>Unknown sender</value>
+  </data>
+  <data name="Doc_EncryptedSmime" xml:space="preserve">
+    <value>This message is encrypted and Postern can't open it. Open it with a mail program that has your certificate, such as Apple Mail or Outlook.</value>
+  </data>
+  <data name="Doc_EncryptedPgp" xml:space="preserve">
+    <value>This message is encrypted and Postern can't open it. Open it with a program that has your PGP key, such as Thunderbird.</value>
+  </data>
   <data name="Doc_NoSubject" xml:space="preserve">
     <value>(no subject)</value>
   </data>

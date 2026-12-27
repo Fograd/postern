@@ -2056,6 +2056,15 @@
   <data name="Doc_MissingBody" xml:space="preserve">
     <value>Der Text dieser E-Mail ist auf diesem Computer nicht verfügbar.</value>
   </data>
+  <data name="Doc_UnknownSender" xml:space="preserve">
+    <value>Unbekannter Absender</value>
+  </data>
+  <data name="Doc_EncryptedSmime" xml:space="preserve">
+    <value>Diese Nachricht ist verschlüsselt und Postern kann sie nicht öffnen. Öffne sie mit einem E-Mail-Programm, das dein Zertifikat hat, etwa Apple Mail oder Outlook.</value>
+  </data>
+  <data name="Doc_EncryptedPgp" xml:space="preserve">
+    <value>Diese Nachricht ist verschlüsselt und Postern kann sie nicht öffnen. Öffne sie mit einem Programm, das deinen PGP-Schlüssel hat, etwa Thunderbird.</value>
+  </data>
   <data name="Doc_NoSubject" xml:space="preserve">
     <value>(kein Betreff)</value>
   </data>
