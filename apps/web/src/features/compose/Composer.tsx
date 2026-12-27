@@ -18,7 +18,8 @@ import { FormatBar, MailEditor, type EditorHandle } from "./Editor";
 import { hasFormatting, toPlainText } from "./composeHtml";
 import { RecipientField, type RecipientHandle } from "./Recipients";
 import { useShownSignature } from "./signaturePictures";
-import { identitySignatures } from "./signatures";
+import { identitySignatures, signatureChoices } from "./signatures";
+import { useSignatureLibrary } from "./useSignatureLibrary";
 import { certificateFor, useCertificates } from "./certificates";
 import { bodyHasContent, type ComposeSession, type EditorPort, type SessionView } from "./session";
 import { dropCompose, sessionFor, setComposeNotifier, updateCompose, type ComposeWindow } from "./store";
@@ -153,6 +154,9 @@ function ComposerForm({ win, inline, session, v }: { win: ComposeWindow; inline?
   const identities = useSorted("identity");
   const mailboxes = useCollection("mailbox");
   const templates = useSorted("template");
+  const library = useSorted("signature");
+  const hasSignatureLibrary = useHasCapability("signatureLibrary");
+  useSignatureLibrary();
   const contacts = useCollection("contact");
   const aiAvailable = useHasCapability("ai") && settings.aiEnabled;
   const hub = useSingleton("hub");
@@ -563,7 +567,8 @@ function ComposerForm({ win, inline, session, v }: { win: ComposeWindow; inline?
               </span>
             </div>
   ) : null;
-  const sigChoices = identity ? identitySignatures(identity) : [];
+  // The whole library, the one assigned to this kind of message first (an older Hub: the sender's own).
+  const sigChoices = !identity ? [] : hasSignatureLibrary ? signatureChoices(library, identity, v.fields.replyMode ? "reply" : "new") : identitySignatures(identity);
   // Which of the sender's signatures this message has: "" none, "custom" one changed for it.
   const currentSig = v.signatureRemoved || !v.signature ? "" : (sigChoices.find((s) => s.html === v.signature)?.id ?? "custom");
 

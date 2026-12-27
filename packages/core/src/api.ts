@@ -70,6 +70,8 @@ import {
   type ID,
   type Identity,
   type IdentityInput,
+  type LibrarySignature,
+  type SignatureInput,
   type Invite,
   type InviteInfo,
   type InviteConflicts,
@@ -869,6 +871,14 @@ export class ApiClient {
     create: (input: IdentityInput) => this.post<Identity>("/identities", withId("identity", input)),
     update: (id: ID, patch: Partial<IdentityInput>) => this.patch<Identity>(`/identities/${enc(id)}`, patch),
     remove: (id: ID) => this.del(`/identities/${enc(id)}`),
+  };
+
+  /** The signature library (capability "signatureLibrary"). */
+  readonly signatures = {
+    list: () => this.get<{ signatures: LibrarySignature[] }>("/signatures"),
+    create: (input: SignatureInput) => this.post<LibrarySignature>("/signatures", withId("signature", input)),
+    update: (id: ID, patch: Partial<SignatureInput>) => this.patch<LibrarySignature>(`/signatures/${enc(id)}`, patch),
+    remove: (id: ID) => this.del(`/signatures/${enc(id)}`),
   };
 
   readonly spaces = {

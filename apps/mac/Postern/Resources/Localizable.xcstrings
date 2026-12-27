@@ -28618,6 +28618,516 @@
           }
         }
       }
+    },
+    "%@ (new mail)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (neue E-Mails)"
+          }
+        }
+      }
+    },
+    "%@ (replies and forwards)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (Antworten und Weiterleitungen)"
+          }
+        }
+      }
+    },
+    "Not used by any address" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von keiner Adresse verwendet"
+          }
+        }
+      }
+    },
+    "No address uses it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Adresse verwendet sie."
+          }
+        }
+      }
+    },
+    "%@ uses it and will have no signature there." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ verwendet sie und hat dort dann keine Signatur mehr."
+          }
+        }
+      }
+    },
+    "These addresses use it and will have no signature there: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Adressen verwenden sie und haben dort dann keine Signatur mehr: %@"
+          }
+        }
+      }
+    },
+    "Name and Closing Line" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name und Grußformel"
+          }
+        }
+      }
+    },
+    "Company" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firma"
+          }
+        }
+      }
+    },
+    "Handwritten" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handschriftlich"
+          }
+        }
+      }
+    },
+    "Empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer"
+          }
+        }
+      }
+    },
+    "Kind regards" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viele Grüße"
+          }
+        }
+      }
+    },
+    "Your role" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Funktion"
+          }
+        }
+      }
+    },
+    "Company name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firmenname"
+          }
+        }
+      }
+    },
+    "Phone number" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefonnummer"
+          }
+        }
+      }
+    },
+    "www.example.com" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "www.beispiel.de"
+          }
+        }
+      }
+    },
+    "Legal notice: registered office, register number, managing directors" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pflichtangaben: Sitz, Registernummer, Geschäftsführung"
+          }
+        }
+      }
+    },
+    "Identities" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identitäten"
+          }
+        }
+      }
+    },
+    "Update your Hub to keep one list of signatures. Until then, each address has its own under Identities." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisiere deinen Hub, um alle Signaturen in einer Liste zu führen. Bis dahin hat jede Adresse ihre eigenen unter Identitäten."
+          }
+        }
+      }
+    },
+    "Write a signature once and choose which of your addresses use it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreib eine Signatur einmal und wähle, welche deiner Adressen sie verwenden."
+          }
+        }
+      }
+    },
+    "The signature “%@” was deleted." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Signatur „%@“ wurde gelöscht."
+          }
+        }
+      }
+    },
+    "Rename Signature" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signatur umbenennen"
+          }
+        }
+      }
+    },
+    "The signature wasn’t saved. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Signatur wurde nicht gesichert. Versuch es noch einmal."
+          }
+        }
+      }
+    },
+    "The signature wasn’t deleted. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Signatur wurde nicht gelöscht. Versuch es noch einmal."
+          }
+        }
+      }
+    },
+    "The signature wasn’t restored. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Signatur wurde nicht wiederhergestellt. Versuch es noch einmal."
+          }
+        }
+      }
+    },
+    "Delete the signature “%@”?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signatur „%@“ löschen?"
+          }
+        }
+      }
+    },
+    "Delete Signature" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signatur löschen"
+          }
+        }
+      }
+    },
+    "No Signatures Yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Signaturen"
+          }
+        }
+      }
+    },
+    "Create your first one and choose which addresses use it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstelle die erste und wähle, welche Adressen sie verwenden."
+          }
+        }
+      }
+    },
+    "Create a Signature" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signatur erstellen"
+          }
+        }
+      }
+    },
+    "Draw…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeichnen …"
+          }
+        }
+      }
+    },
+    "New Signature" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Signatur"
+          }
+        }
+      }
+    },
+    "New Signature…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Signatur …"
+          }
+        }
+      }
+    },
+    "Edit %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bearbeiten"
+          }
+        }
+      }
+    },
+    "Edit Signature" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signatur bearbeiten"
+          }
+        }
+      }
+    },
+    "Duplicate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplizieren"
+          }
+        }
+      }
+    },
+    "%@ copy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Kopie"
+          }
+        }
+      }
+    },
+    "Changes apply everywhere this signature is used." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen gelten überall, wo diese Signatur verwendet wird."
+          }
+        }
+      }
+    },
+    "Used by" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwendet von"
+          }
+        }
+      }
+    },
+    "Use for All Addresses" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für alle Adressen verwenden"
+          }
+        }
+      }
+    },
+    "Replies and forwards" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antworten und Weiterleitungen"
+          }
+        }
+      }
+    },
+    "New messages" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue E-Mails"
+          }
+        }
+      }
+    },
+    "Write your signature" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreib deine Signatur"
+          }
+        }
+      }
+    },
+    "Signature for new mail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signatur für neue E-Mails"
+          }
+        }
+      }
+    },
+    "That wasn’t saved. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das wurde nicht gesichert. Versuch es noch einmal."
+          }
+        }
+      }
+    },
+    "You can no longer send from this address. Your signatures stay, and so does mail you already sent." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von dieser Adresse kannst du nicht mehr senden. Deine Signaturen bleiben, ebenso bereits gesendete E-Mails."
+          }
+        }
+      }
+    },
+    "The addresses you send from, each with its own name. A reply starts from the address the message was sent to." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Adressen, von denen du sendest, jede mit eigenem Namen. Eine Antwort geht von der Adresse aus, an die die Nachricht ging."
+          }
+        }
+      }
+    },
+    "The addresses you send from, each with its own name." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Adressen, von denen du sendest, jede mit eigenem Namen."
+          }
+        }
+      }
+    },
+    "Couldn’t load your signatures: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Signaturen konnten nicht geladen werden: %@"
+          }
+        }
+      }
+    },
+    "That couldn’t be saved: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das konnte nicht gesichert werden: %@"
+          }
+        }
+      }
+    },
+    "Discard your changes?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen verwerfen?"
+          }
+        }
+      }
+    },
+    "Discard Changes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen verwerfen"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

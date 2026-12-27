@@ -32,6 +32,8 @@ public final class MailStore {
     /// Inbox unread per Space (GET /counts?space=).
     public private(set) var spaceUnread: [ID: Int] = [:]
     public private(set) var identities: [Identity] = []
+    /// The signature library, in its order (capability "signatureLibrary").
+    public private(set) var signatureLibrary: [LibrarySignature] = []
     public private(set) var drafts: [Draft] = []
     public private(set) var outbox: [OutboxItem] = []
     public private(set) var splits: [Split] = []
@@ -180,6 +182,7 @@ public final class MailStore {
         outbox = b.outbox
         splits = b.splits.sorted { $0.sortOrder < $1.sortOrder }
         templates = b.templates.sorted { $0.sortOrder < $1.sortOrder }
+        signatureLibrary = b.signatures.sorted { $0.sortOrder < $1.sortOrder }
         spaces = b.spaces.sorted { $0.sortOrder < $1.sortOrder }
         tags = b.tags.sorted { $0.sortOrder < $1.sortOrder }
         if let online = b.hub.hubOnline { hubOnline = online }
@@ -302,6 +305,11 @@ public final class MailStore {
                 splits.sort { $0.sortOrder < $1.sortOrder }
             case ("split", _) where ch.isDelete:
                 splits.removeAll { $0.id == ch.id }
+            case ("signature", .signature(let sg)):
+                upsert(&signatureLibrary, sg)
+                signatureLibrary.sort { $0.sortOrder < $1.sortOrder }
+            case ("signature", _) where ch.isDelete:
+                signatureLibrary.removeAll { $0.id == ch.id }
             case ("template", .template(let t)):
                 upsert(&templates, t)
                 templates.sort { $0.sortOrder < $1.sortOrder }

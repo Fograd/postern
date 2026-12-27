@@ -941,8 +941,10 @@ public struct Bootstrap: Decodable, Sendable {
     public var outbox: [OutboxItem]
     public var splits: [Split]
     public var templates: [MailTemplate]
+    /// The signature library (older Hubs: none).
+    public var signatures: [LibrarySignature]
 
-    enum CodingKeys: String, CodingKey { case cursor, hub, user, device, settings, mailboxes, folders, spaces, tags, identities, drafts, outbox, splits, templates }
+    enum CodingKeys: String, CodingKey { case cursor, hub, user, device, settings, mailboxes, folders, spaces, tags, identities, drafts, outbox, splits, templates, signatures }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -960,6 +962,7 @@ public struct Bootstrap: Decodable, Sendable {
         outbox = (try? c.list(.outbox)) ?? []
         splits = (try? c.list(.splits)) ?? []
         templates = (try? c.list(.templates)) ?? []
+        signatures = (try? c.list(.signatures)) ?? []
     }
 }
 
@@ -977,6 +980,7 @@ public struct Change: Decodable, Sendable {
         case outbox(OutboxItem)
         case split(Split)
         case template(MailTemplate)
+        case signature(LibrarySignature)
         case message(Message)
         case invalidate(what: String, mailboxId: ID?)
         case none
@@ -1016,6 +1020,7 @@ public struct Change: Decodable, Sendable {
         case "draft": payload = (try? c.decode(Draft.self, forKey: .data)).map(Payload.draft) ?? .none
         case "outbox": payload = (try? c.decode(OutboxItem.self, forKey: .data)).map(Payload.outbox) ?? .none
         case "split": payload = (try? c.decode(Split.self, forKey: .data)).map(Payload.split) ?? .none
+        case "signature": payload = (try? c.decode(LibrarySignature.self, forKey: .data)).map(Payload.signature) ?? .none
         case "template": payload = (try? c.decode(MailTemplate.self, forKey: .data)).map(Payload.template) ?? .none
         case "message": payload = (try? c.decode(Message.self, forKey: .data)).map(Payload.message) ?? .none
         case "invalidate":

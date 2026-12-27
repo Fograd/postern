@@ -90,6 +90,8 @@ var mailCapabilities = []string{
 	"sendAndArchive", "readReceipts", "templateAttachments", "nudges", "threadCleanup", "reactions",
 	// Provider extras (mail/grants.go, provcontacts.go, shared.go, cloudlinks.go).
 	"providerContacts", "sharedMailboxes", "aliasDiscovery", "cloudLinks",
+	// One signature library per person (mail/signature_library.go).
+	"signatureLibrary",
 }
 
 // isLocalHost reports whether host (no port) is a loopback name, which
