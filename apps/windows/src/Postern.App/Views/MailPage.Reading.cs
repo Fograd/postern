@@ -98,6 +98,8 @@ public sealed partial class MailPage
                 break;
         }
         ApplyColumnsPane();
+        PlaceDivider();
+        SizePanes();
         UpdatePaneVisibility();
         UpdateListChrome();
         LayoutOwn();

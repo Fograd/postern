@@ -5,6 +5,8 @@ struct ThreadListView: View {
     @Bindable var model: MailModel
     /// Several columns are showing, so search belongs to this one rather than the screen's corner.
     var wide = false
+    /// The column layout: where the message goes; nil for rows beside it.
+    var place: ReadingPlace?
     @State private var editMode = EditMode.inactive
     @State private var picked: Set<ID> = []
     @State private var longOffline = false
@@ -71,6 +73,9 @@ struct ThreadListView: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { listWidth = $0 }
         .environment(\.editMode, $editMode)
         .overlay { emptyState }
+        // Touching Mailboxes, the rows would reach under it, and a row swiped to the right would be
+        // pushed along by its width as well: a hole behind the button.
+        .padding(.leading, wide ? 1 : 0)
         .safeAreaInset(edge: .top, spacing: 0) {
             VStack(spacing: 0) {
                 OutOfOfficeBanner(store: store)
@@ -85,7 +90,7 @@ struct ThreadListView: View {
         }
         .navigationTitle(selecting ? "\(picked.count) selected" : model.title)
         // Left to itself the field lands in the empty conversation column when there is one.
-        .searchable(text: $model.searchText, placement: wide ? .navigationBarDrawer(displayMode: .always) : .automatic, prompt: "Search mail")
+        .searchable(text: $model.searchText, placement: searchPlace, prompt: "Search mail")
         .searchToolbarBehavior(wide ? .automatic : .minimize)
         .searchSuggestions { SearchSuggestionList(model: model) }
         .modifier(SearchScopes(model: model))
@@ -95,11 +100,20 @@ struct ThreadListView: View {
         .onSubmit(of: .search) { model.submitSearch() }
     }
 
+    /// In the bar where the list has the whole width: a field below the bar comes in late when a
+    /// message closes, and takes a line from the list.
+    private var searchPlace: SearchFieldPlacement {
+        guard wide else { return .automatic }
+        return place == .instead ? .toolbar : .navigationBarDrawer(displayMode: .always)
+    }
+
     /// The columns on screen and their widths; nil while the list shows rows.
     private var columns: (shown: [ListColumn], widths: [ListColumn: CGFloat])? {
-        guard model.showsColumns, listWidth >= ColumnLayout.fullMinWidth else { return nil }
-        let shown = ColumnLayout.shown(store.settings.listColumns, width: listWidth)
-        return (shown, ColumnList.widths(shown, total: listWidth, stored: ColumnList.stored(storedWidths)))
+        guard wide, model.showsColumns else { return nil }
+        // Not measured yet: a table all the same, or rows would flash first.
+        let width = listWidth > 0 ? listWidth : 700
+        let shown = ColumnLayout.shown(store.settings.listColumns, width: width)
+        return (shown, ColumnList.widths(shown, total: width, stored: ColumnList.stored(storedWidths)))
     }
 
     private var selection: Binding<Set<ID>> {
@@ -127,8 +141,8 @@ struct ThreadListView: View {
             }
     }
 
-    /// The message is under the table: buttons at the bottom would float over it.
-    private var buttonsOnTop: Bool { wide && model.showsColumns && store.settings.readingPane == "bottom" }
+    /// The table has room for its buttons in the bar; at the bottom they would lie on rows or on the message.
+    private var buttonsOnTop: Bool { wide && place != nil }
 
     @ViewBuilder
     private var rows: some View {
@@ -171,7 +185,7 @@ struct ThreadListView: View {
             .selectionDisabled()
         }
         if model.showsNudges && !model.nudges.isEmpty && !selecting {
-            NudgesSection(model: model)
+            NudgesSection(model: model, inset: table ? ColumnList.inset : 16)
         }
         let loadAt = list.threads.suffix(5).first?.rowKey
         if !top.isEmpty {
@@ -186,7 +200,11 @@ struct ThreadListView: View {
                 Section {
                     ForEach(section.rows, id: \.rowKey) { row($0, loadAt: loadAt) }
                 } header: {
-                    Text(title)
+                    if table {
+                        Text(title).listRowInsets(EdgeInsets(top: Gap.m, leading: ColumnList.inset, bottom: Gap.xs, trailing: ColumnList.inset))
+                    } else {
+                        Text(title)
+                    }
                 }
             } else {
                 ForEach(section.rows, id: \.rowKey) { row($0, loadAt: loadAt) }
@@ -220,14 +238,15 @@ struct ThreadListView: View {
         let columns = columns
         return Group {
             if let columns {
-                ColumnRow(thread: thread, store: store, view: model.view, columns: columns.shown, widths: columns.widths, highlight: highlightTerms)
+                ColumnRow(thread: thread, store: store, view: model.view, columns: columns.shown, widths: columns.widths, highlight: highlightTerms,
+                          beside: ColumnLayout.besideSubject(store.settings.listColumns, width: listWidth))
             } else {
                 ThreadRow(thread: thread, store: store, view: model.view, sort: list.query.effectiveSort, highlight: highlightTerms)
             }
         }
             .tag(thread.rowKey)
             .listRowInsets(columns == nil ? EdgeInsets(top: 10, leading: 6, bottom: 10, trailing: 16)
-                                          : EdgeInsets(top: 0, leading: ColumnList.inset, bottom: 0, trailing: ColumnList.inset))
+                                          : EdgeInsets(top: 0, leading: ColumnList.inset, bottom: 0, trailing: ColumnList.inset + ColumnList.trail))
             .listRowBackground(surface(thread))
             // A full swipe does the long action; a shorter one shows both buttons when they differ.
             .swipeActions(edge: .trailing, allowsFullSwipe: left.long != "none") { swipeButtons(left, thread) }
@@ -541,7 +560,8 @@ struct ThreadListView: View {
                 ToolbarSpacer(.fixed, placement: .primaryAction)
             } else {
             if model.listPower {
-                ToolbarItem(placement: .bottomBar) { filterButton }
+                // Beside other columns with the list's other choices; on a phone in reach of the thumb.
+                ToolbarItem(placement: wide ? .primaryAction : .bottomBar) { filterButton }
             }
             ToolbarSpacer(.flexible, placement: .bottomBar)
             if !wide {

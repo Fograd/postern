@@ -24,6 +24,7 @@ struct ConversationView: View {
     /// Wide (iPad, the opened iPhone Duo): the mail actions sit in the top bar. Narrow: along the bottom.
     @Environment(\.horizontalSizeClass) private var width
     @AppStorage(ReadingBar.key) private var bar = ReadingBar.replyApart
+    @AppStorage(ReadingHeader.key) private var stays = ReadingHeader.scrolls
     /// The room for one button when all five share the bar.
     @State private var barButton: CGFloat = 66
 
@@ -36,12 +37,12 @@ struct ConversationView: View {
     var body: some View {
         ScrollViewReader { proxy in
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                header
+            LazyVStack(alignment: .leading, spacing: 0, pinnedViews: stays == .everything ? .sectionHeaders : []) {
+                if stays == .scrolls { header }
                 if let thread, thread.screened {
                     ScreenerBanner(model: model, sender: thread.lastFrom)
                 }
-                Divider()
+                if stays == .scrolls || thread?.screened == true { Divider() }
                 ForEach(ThreadDetailStore.items(messages, foldRead: !showFolded && store.settings.conversationView, isExpanded: detail.isExpanded)) { item in
                     switch item {
                     case .message(let message):
@@ -60,8 +61,8 @@ struct ConversationView: View {
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(Color.accentColor)
+                        Divider()
                     }
-                    Divider()
                 }
                 if let last = messages.last(where: { !$0.isDraft }) {
                     replyRow(last)
@@ -69,6 +70,15 @@ struct ConversationView: View {
             }
             // The full width of the pane, also on a wide iPad.
             .frame(maxWidth: .infinity)
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if stays != .scrolls {
+                VStack(spacing: 0) {
+                    header.frame(maxWidth: .infinity, alignment: .leading)
+                    Divider()
+                }
+                .background(Color(uiColor: .systemBackground))
+            }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barButton = min(80, max(44, ($0 - 72) / 5)) }
         // Opened from a message row (conversations off): that message, open and in view.
@@ -163,6 +173,8 @@ struct ConversationView: View {
             Text(thread?.subject.isEmpty == false ? thread!.subject : String(localized: "(no subject)"))
                 .font(.title2.bold())
                 .textSelection(.enabled)
+                // What stays must leave the message its room.
+                .lineLimit(stays == .scrolls ? nil : 2)
             if let thread {
                 Flow(spacing: 8) {
                     ForEach(thread.mailboxIds, id: \.self) { id in
@@ -421,6 +433,29 @@ private struct MessageView: View {
     }
 
     var body: some View {
+        // A section, so that its header can stay while the message scrolls under it.
+        Section {
+            VStack(alignment: .leading, spacing: Gap.m) {
+                if expanded && !message.isDraft { content }
+            }
+            .padding(.horizontal, MessageLines.edge)
+            .padding(.bottom, expanded && !message.isDraft ? Gap.m : 0)
+            .translationPresentation(isPresented: $translating, text: translationText)
+            .task(id: model.store.settings.aiEnabled) { await model.store.refreshAIProvider() }
+            .sheet(item: $sharing) { items in
+                ActivityView(items: items.urls).presentationDetents([.medium, .large])
+            }
+            .fileExporter(isPresented: Binding(get: { zip != nil }, set: { if !$0 { zip = nil } }), document: zip, contentType: .zip, defaultFilename: zipName) { result in
+                if case .failure(let e) = result { model.toasts.show(String(localized: "Couldn’t save: \(e.localizedDescription)")) }
+            }
+            Divider()
+        } header: {
+            top
+        }
+    }
+
+    /// Who, when, and what was noted about the message.
+    private var top: some View {
         VStack(alignment: .leading, spacing: Gap.m) {
             // The picture and the rest are two buttons side by side: stacked, the one
             // underneath kept taking the first tap.
@@ -467,61 +502,64 @@ private struct MessageView: View {
                 }
                 .buttonStyle(.plain)
                 if showDetails { details.padding(.leading, MessageLines.text) }
-                if let risk = message.risk {
-                    RiskBanner(level: risk, email: message.from.email, senderDomain: message.senderDomain, reasons: message.riskReasons,
-                               moveToSpam: model.view == "spam" ? nil : { model.spam([message.threadId]) },
-                               markSafe: { model.markSafe(message.threadId) })
+                if case .loaded(let body) = detail.shownBody(message.id) {
+                    MessageNotes(detail: detail, message: message, content: body, alwaysLoad: alwaysLoad)
                 }
-                if model.checkingAI.contains(message.id) {
-                    HStack(spacing: 8) {
-                        ProgressView()
-                        Text("Checking with AI…").font(.subheadline).foregroundStyle(.secondary)
-                    }
-                }
-                let warnings = message.plainWarnings
-                if !warnings.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
-                        ForEach(warnings, id: \.self) { w in
-                            Label(Self.text(w), systemImage: "exclamationmark.shield")
-                                .font(.subheadline)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        if model.view != "spam" {
-                            Button("Report Phishing", systemImage: "exclamationmark.shield") { model.askReportPhishing([message.threadId]) }
-                                .font(.subheadline.weight(.semibold))
-                                .buttonStyle(.bordered)
-                                .tint(.red)
-                        }
-                    }
-                    .padding(Gap.m)
-                    .background(.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: Radius.card))
-                }
-                if let invite = message.invite {
-                    InviteCard(model: model, message: message, invite: invite).id(message.id)
-                }
-                if askingReceipt {
-                    ReadReceiptBanner(model: model, message: message)
-                }
-                MessageBodyView(detail: detail, message: message, engineOrigin: model.engineOrigin, stripLinks: model.store.settings.stripLinkTracking,
-                                translating: $translating, translationDismissed: $translationDismissed) {
-                    let email = message.from.email
-                    model.act([.senderAllowImages(email: email, allow: true)], note: String(localized: "Pictures from \(message.from.displayName) will load from now on"))
-                    detail.loadRemoteImages(message.id)
-                }
-                attachments
-                ReactionBar(model: model, message: message, canReact: canReact)
             }
         }
         .padding(.horizontal, MessageLines.edge)
         .padding(.vertical, Gap.m)
-        .translationPresentation(isPresented: $translating, text: translationText)
-        .task(id: model.store.settings.aiEnabled) { await model.store.refreshAIProvider() }
-        .sheet(item: $sharing) { items in
-            ActivityView(items: items.urls).presentationDetents([.medium, .large])
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(uiColor: .systemBackground))
+    }
+
+    private func alwaysLoad() {
+        let email = message.from.email
+        model.act([.senderAllowImages(email: email, allow: true)], note: String(localized: "Pictures from \(message.from.displayName) will load from now on"))
+        detail.loadRemoteImages(message.id)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if let risk = message.risk {
+            RiskBanner(level: risk, email: message.from.email, senderDomain: message.senderDomain, reasons: message.riskReasons,
+                       moveToSpam: model.view == "spam" ? nil : { model.spam([message.threadId]) },
+                       markSafe: { model.markSafe(message.threadId) })
         }
-        .fileExporter(isPresented: Binding(get: { zip != nil }, set: { if !$0 { zip = nil } }), document: zip, contentType: .zip, defaultFilename: zipName) { result in
-            if case .failure(let e) = result { model.toasts.show(String(localized: "Couldn’t save: \(e.localizedDescription)")) }
+        if model.checkingAI.contains(message.id) {
+            HStack(spacing: 8) {
+                ProgressView()
+                Text("Checking with AI…").font(.subheadline).foregroundStyle(.secondary)
+            }
         }
+        let warnings = message.plainWarnings
+        if !warnings.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(warnings, id: \.self) { w in
+                    Label(Self.text(w), systemImage: "exclamationmark.shield")
+                        .font(.subheadline)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                if model.view != "spam" {
+                    Button("Report Phishing", systemImage: "exclamationmark.shield") { model.askReportPhishing([message.threadId]) }
+                        .font(.subheadline.weight(.semibold))
+                        .buttonStyle(.bordered)
+                        .tint(.red)
+                }
+            }
+            .padding(Gap.m)
+            .background(.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: Radius.card))
+        }
+        if let invite = message.invite {
+            InviteCard(model: model, message: message, invite: invite).id(message.id)
+        }
+        if askingReceipt {
+            ReadReceiptBanner(model: model, message: message)
+        }
+        MessageBodyView(detail: detail, message: message, engineOrigin: model.engineOrigin, stripLinks: model.store.settings.stripLinkTracking,
+                        translating: $translating, translationDismissed: $translationDismissed)
+        attachments
+        ReactionBar(model: model, message: message, canReact: canReact)
     }
 
     /// The message's text without quoted history, for the translation.

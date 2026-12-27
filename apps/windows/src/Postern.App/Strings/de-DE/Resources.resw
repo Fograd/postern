@@ -10234,6 +10234,9 @@ Klicken für die Vorschau · Rechtsklick zum Speichern · in einen Ordner ziehen
   <data name="MailAi_CheckFailed" xml:space="preserve">
     <value>Die KI-Prüfung hat nicht geklappt. {0}</value>
   </data>
+  <data name="Column_Unread" xml:space="preserve">
+    <value>Ungelesen</value>
+  </data>
   <data name="Column_Flag" xml:space="preserve">
     <value>Markierung</value>
   </data>

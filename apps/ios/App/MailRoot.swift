@@ -68,10 +68,22 @@ private struct MailColumns: View {
     /// column instead of lying over it (the sidebar button swaps the two).
     @State private var placesInList = false
 
-    /// Columns with the reading pane below or off: the list takes the whole width beside Mailboxes.
-    private var stacked: String? {
-        let pane = model.store.settings.readingPane
-        return width == .regular && model.showsColumns && pane != "right" ? pane : nil
+    /// Too little room beside Mailboxes for a table and a message next to each other.
+    @State private var tight = false
+
+    /// The column layout: Mailboxes, and one wide column that the list and the message share.
+    private var stacked: ReadingPlace? {
+        guard width == .regular, model.showsColumns else { return nil }
+        // Drafts, Scheduled and Attachments have no message to show.
+        switch model.shown {
+        case .drafts, .scheduled, .attachments: return .instead
+        default: break
+        }
+        return switch model.store.settings.readingPane {
+        case "bottom": .below
+        case "off": .instead
+        default: tight ? .instead : .beside
+        }
     }
 
     var body: some View {
@@ -185,26 +197,20 @@ private struct MailColumns: View {
             NavigationSplitView(columnVisibility: $columns, preferredCompactColumn: $compactColumn) {
                 MailboxesView(model: model, wide: true)
             } detail: {
-                if stacked == "bottom" {
-                    NavigationStack {
-                        BottomSplit { listColumn } bottom: { conversation }
-                    }
-                } else {
-                    NavigationStack {
-                        listColumn
-                            .navigationDestination(isPresented: Binding(get: { model.openThread != nil },
-                                                                        set: { if !$0 { model.selectedRow = nil; model.openThread = nil } })) {
-                                conversation
-                            }
-                    }
+                NavigationStack {
+                    ReadingSplit(place: stacked) { listColumn } message: { conversation }
+                        .onGeometryChange(for: Bool.self) { $0.size.width < ReadingSplitSize.besideMin } action: { tight = $0 }
+                        .navigationDestination(isPresented: Binding(get: { stacked == .instead && model.openThread != nil },
+                                                                    set: { if !$0, stacked == .instead { model.selectedRow = nil; model.openThread = nil } })) {
+                            conversation
+                        }
                 }
             }
         } else {
             NavigationSplitView(columnVisibility: $columns, preferredCompactColumn: $compactColumn) {
                 MailboxesView(model: model, wide: width == .regular)
             } content: {
-                // A table needs a wide column.
-                listColumn.modifier(WideColumn(wide: width == .regular && model.showsColumns))
+                listColumn
             } detail: {
                 conversation
             }
@@ -225,7 +231,7 @@ private struct MailColumns: View {
                 if relaying {
                     Color.clear.navigationTitle(model.title)
                 } else {
-                    ThreadListView(model: model, wide: width == .regular)
+                    ThreadListView(model: model, wide: width == .regular, place: stacked)
                 }
             }
             }
@@ -264,13 +270,5 @@ private struct MailColumns: View {
             return spam ? String(localized: "Permanently delete everything in Spam? This can’t be undone.")
                 : String(localized: "Permanently delete everything in Trash? This can’t be undone.")
         }
-    }
-}
-
-private struct WideColumn: ViewModifier {
-    let wide: Bool
-
-    func body(content: Content) -> some View {
-        if wide { content.navigationSplitViewColumnWidth(min: 320, ideal: 640, max: 900) } else { content }
     }
 }

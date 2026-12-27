@@ -10463,6 +10463,9 @@ Click to preview · right-click to save · drag to a folder</value>
   <data name="MailAi_CheckFailed" xml:space="preserve">
     <value>The AI check didn't work. {0}</value>
   </data>
+  <data name="Column_Unread" xml:space="preserve">
+    <value>Unread</value>
+  </data>
   <data name="Column_Flag" xml:space="preserve">
     <value>Flag</value>
   </data>

@@ -281,6 +281,12 @@
                         <FontIcon Glyph="&#xE91C;" FontSize="11" Margin="6,0,0,0" Visibility="{x:Bind NotifyIcon}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" x:Uid="MailPage_IconNotifyReplies" />
                         <FontIcon Glyph="&#xEA8F;" FontSize="11" Margin="6,0,0,0" Visibility="{x:Bind FollowUpIcon}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" x:Uid="MailPage_IconFollowUp" />
                         <TextBlock Text="{x:Bind DueText}" Margin="6,0,0,0" Visibility="{x:Bind DueVisibility}" Foreground="{x:Bind DueBrush}" FontSize="11" VerticalAlignment="Center" />
+                        <Grid local:ColumnsPanel.Beside="flag" Visibility="Collapsed">
+                            <FontIcon Glyph="&#xE735;" FontSize="12" Margin="6,0,0,0" Visibility="{x:Bind FlagIcon}" Foreground="{x:Bind FlagBrush}" />
+                        </Grid>
+                        <Grid local:ColumnsPanel.Beside="attachment" Visibility="Collapsed">
+                            <FontIcon Glyph="&#xE723;" FontSize="12" Margin="6,0,0,0" Visibility="{x:Bind AttachmentIcon}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </Grid>
                     </local:ShrinkPanel>
                 </Grid>
                 <ItemsControl local:ColumnsPanel.Column="tags" ItemsSource="{x:Bind TagChips}" Margin="6,0" VerticalAlignment="Center" IsTabStop="False">
@@ -828,6 +834,9 @@
         </Grid>
 
         <!-- Reading pane -->
+        <!-- Between list and message: drag to divide, double-click for the usual division (MailPage.Divider.cs). -->
+        <local:PaneGrip x:Name="PaneDivider" Grid.Row="1" Grid.Column="2" Width="10" HorizontalAlignment="Left" Margin="-5,0,0,8" Canvas.ZIndex="3"
+                        AutomationProperties.AutomationId="PaneDivider" />
         <Grid x:Name="ReaderPane" Grid.Row="1" Grid.Column="2" Margin="4,0,8,8" CornerRadius="8"
               Background="{ThemeResource LayerFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
             <Grid x:Name="Reader" Visibility="Collapsed">

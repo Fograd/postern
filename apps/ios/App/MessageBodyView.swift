@@ -3,6 +3,43 @@ import SwiftUI
 import UIKit
 import WebKit
 
+/// The lines between a message's header and its text: its signature, how it is shown, pictures and trackers.
+struct MessageNotes: View {
+    let detail: ThreadDetailStore
+    let message: Message
+    let content: MessageBody
+    let alwaysLoad: () -> Void
+
+    private var plain: Bool { detail.isPlainText(message.id) }
+    private var dangerous: Bool { message.risk == .dangerous }
+
+    @ViewBuilder
+    var body: some View {
+        if let signature = content.signature {
+            SignatureBadgeButton(signature: signature).padding(.leading, MessageLines.text)
+        }
+        let trackers = TrackerText.line(blocked: content.trackersBlocked, names: content.trackers, linksCleaned: content.linksCleaned)
+        if plain {
+            NoteLine(symbol: "doc.plaintext") { Text("Shown as plain text") } end: {
+                Button("Show Formatted") { detail.setPlainText(message.id, false) }
+            }
+        } else if content.remoteContent == .blocked, !dangerous {
+            NoteLine(symbol: "photo") { Text("Pictures aren’t loaded") } end: {
+                Menu("Load") {
+                    Button("This Time") { detail.loadRemoteImages(message.id) }
+                    if !message.from.email.isEmpty {
+                        Button("Always from \(message.from.displayName)", action: alwaysLoad)
+                    }
+                }
+            }
+        }
+        // Trackers stay blocked even once pictures load.
+        if !plain, let trackers {
+            NoteLine(symbol: "shield.lefthalf.filled") { Text(trackers) }
+        }
+    }
+}
+
 struct MessageBodyView: View {
     let detail: ThreadDetailStore
     let message: Message
@@ -13,7 +50,6 @@ struct MessageBodyView: View {
     /// "Translate…" (banner or menu): the parent shows the system translation.
     @Binding var translating: Bool
     @Binding var translationDismissed: Bool
-    let alwaysLoad: () -> Void
     @State private var height: CGFloat = 40
     @State private var hovered: LinkInfo?
     @State private var checking: LinkInfo?
@@ -30,28 +66,6 @@ struct MessageBodyView: View {
         switch detail.shownBody(message.id) {
         case .loaded(let body):
             VStack(alignment: .leading, spacing: Gap.m) {
-                if let signature = body.signature {
-                    SignatureBadgeButton(signature: signature).padding(.leading, MessageLines.text)
-                }
-                let trackers = TrackerText.line(blocked: body.trackersBlocked, names: body.trackers, linksCleaned: body.linksCleaned)
-                if plain {
-                    NoteLine(symbol: "doc.plaintext") { Text("Shown as plain text") } end: {
-                        Button("Show Formatted") { detail.setPlainText(message.id, false) }
-                    }
-                } else if body.remoteContent == .blocked, !dangerous {
-                    NoteLine(symbol: "photo") { Text("Pictures aren’t loaded") } end: {
-                        Menu("Load") {
-                            Button("This Time") { detail.loadRemoteImages(message.id) }
-                            if !message.from.email.isEmpty {
-                                Button("Always from \(message.from.displayName)", action: alwaysLoad)
-                            }
-                        }
-                    }
-                }
-                // Trackers stay blocked even once pictures load.
-                if !plain, let trackers {
-                    NoteLine(symbol: "shield.lefthalf.filled") { Text(trackers) }
-                }
                 if !translationDismissed, case .loaded(let original) = detail.bodies[message.id], let source = LanguageCache.shared.language(of: original) {
                     TranslationBanner(source: source) { translating = true } dismiss: { translationDismissed = true }
                 }

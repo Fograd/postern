@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Development only, for the App Store screenshots (scripts/store-shots/ios.sh):
 /// POSTERN_DEV_DEMO=<path to a DemoHub snapshot> starts in the demo, and
-/// POSTERN_DEV_SHOW=inbox | mailboxes | thread:<n> | id:<thread> | search:<text> | compose:<mailto link> |
+/// POSTERN_DEV_SHOW=inbox | list | mailboxes | thread:<n> | id:<thread> | search:<text> | compose:<mailto link> |
 /// ai (Settings ▸ AI) | appearance (Settings ▸ Appearance) opens a screen. POSTERN_DEV_SET=columns,bottom,ai changes settings first.
 @MainActor
 enum DevShots {
@@ -48,6 +48,7 @@ enum DevShots {
             model.selectedRow = arg
             model.openThread = arg
             column.wrappedValue = .detail
+        case "list": break
         case "ai", "appearance": model.showingSettings = true
         case "search":
             if wide { open(0) }
