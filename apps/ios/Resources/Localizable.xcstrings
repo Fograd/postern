@@ -2453,16 +2453,6 @@
         }
       }
     },
-    "%lld trackers removed" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Tracker entfernt"
-          }
-        }
-      }
-    },
     "%lld unread conversations." : {
       "localizations" : {
         "de" : {

@@ -1,6 +1,7 @@
 import Contacts
 import CryptoKit
 import Intents
+import os
 import Security
 import UIKit
 import UserNotifications
@@ -16,15 +17,41 @@ import UserNotifications
 ///
 /// Zero-access (docs/dev/ZERO-ACCESS.md): a Hub that knows this device's key sends "New mail" and
 /// the preview in `sealed`, which only this device opens (the Postern app keeps the key in the
-/// keychain group this extension shares).
+/// keychain group this extension shares). When it can't be opened, the extension tries again and
+/// then asks the account's own Hub for the sender and subject, so "New mail" alone stays rare; the
+/// reason goes to the system log.
 final class NotificationService: UNNotificationServiceExtension {
   private var deliver: ((UNNotificationContent) -> Void)?
   private var pending: UNNotificationContent?
   private var task: URLSessionDataTask?
+  private static let log = Logger(subsystem: "app.postern", category: "notifications")
 
   override func didReceive(_ request: UNNotificationRequest, withContentHandler contentHandler: @escaping (UNNotificationContent) -> Void) {
     deliver = contentHandler
-    let content = Self.withSoundSetting(Self.revealSealed(request.content) ?? request.content)
+    pending = Self.withSoundSetting(request.content)
+    guard request.content.userInfo["sealed"] is String else {
+      present(request.content)
+      return
+    }
+    reveal(request.content, attempt: 1)
+  }
+
+  /// Opens the sealed preview. The keychain or the Secure Enclave can refuse for a moment, so it is
+  /// tried three times; then the Hub is asked.
+  private func reveal(_ content: UNNotificationContent, attempt: Int) {
+    if let open = Self.revealSealed(content) {
+      present(open)
+      return
+    }
+    if attempt < 3 {
+      DispatchQueue.global().asyncAfter(deadline: .now() + 0.4) { [weak self] in self?.reveal(content, attempt: attempt + 1) }
+      return
+    }
+    askHub(content) { [weak self] in self?.present($0 ?? content) }
+  }
+
+  private func present(_ shown: UNNotificationContent) {
+    let content = Self.withSoundSetting(shown)
     pending = content
     let info = content.userInfo
     guard let email = (info["senderEmail"] as? String)?.lowercased(), !email.isEmpty else {
@@ -154,10 +181,17 @@ final class NotificationService: UNNotificationServiceExtension {
   /// The push with its sealed preview opened; nil when it has none or this device can't open it
   /// (it then stays "New mail").
   private static func revealSealed(_ content: UNNotificationContent) -> UNNotificationContent? {
-    guard let sealed = content.userInfo["sealed"] as? String, let box = Data(base64Encoded: sealed),
-          let json = openSealed(box, purpose: "postern-push-v1"),
-          let preview = try? JSONDecoder().decode(Preview.self, from: json),
-          let c = content.mutableCopy() as? UNMutableNotificationContent else { return nil }
+    guard let sealed = content.userInfo["sealed"] as? String, let box = Data(base64Encoded: sealed) else { return nil }
+    guard let json = openSealed(box, purpose: "postern-push-v1") else { return nil } // logged there
+    guard let preview = try? JSONDecoder().decode(Preview.self, from: json) else {
+      log.error("preview: unreadable content")
+      return nil
+    }
+    return filled(content, with: preview)
+  }
+
+  private static func filled(_ content: UNNotificationContent, with preview: Preview) -> UNNotificationContent? {
+    guard let c = content.mutableCopy() as? UNMutableNotificationContent else { return nil }
     if let title = preview.title, !title.isEmpty { c.title = title }
     c.subtitle = preview.subtitle ?? ""
     c.body = preview.body ?? ""
@@ -167,6 +201,71 @@ final class NotificationService: UNNotificationServiceExtension {
     if let header = preview.messageIdHeader, !header.isEmpty { info["messageIdHeader"] = header }
     c.userInfo = info
     return c
+  }
+
+  // MARK: - Asking the Hub
+
+  private struct HubSettings: Decodable {
+    struct Account: Decodable { var notifyPreviewOnMobile: Bool? }
+    var account: Account
+  }
+
+  private struct HubMessage: Decodable {
+    struct From: Decodable {
+      var name: String?
+      var email: String?
+    }
+    var from: From
+    var subject: String?
+    var snippet: String?
+    var messageIdHeader: String?
+  }
+
+  /// The preview from this account's own Hub, as the Hub would have written it (platform/push.go);
+  /// nil for a summary, with previews turned off, or when the Hub can't be reached.
+  private func askHub(_ content: UNNotificationContent, done: @escaping (UNNotificationContent?) -> Void) {
+    guard let id = Self.value(content.userInfo, "messageId") as? String, !id.isEmpty else { return done(nil) }
+    get("api/v1/settings", as: HubSettings.self) { [weak self] settings in
+      guard let self = self, settings?.account.notifyPreviewOnMobile == true else { return done(nil) }
+      self.get("api/v1/messages/\(id)", as: HubMessage.self) { message in
+        guard let m = message else { return done(nil) }
+        let name = (m.from.name ?? "").trimmingCharacters(in: .whitespaces)
+        let email = (m.from.email ?? "").lowercased()
+        let snippet = (m.snippet ?? "").split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        done(Self.filled(content, with: Preview(title: name.isEmpty ? email : name, subtitle: m.subject.map { String($0.prefix(200)) },
+                                                body: String(snippet.prefix(240)), senderEmail: email, messageIdHeader: m.messageIdHeader)))
+      }
+    }
+  }
+
+  private func get<T: Decodable>(_ path: String, as type: T.Type, done: @escaping (T?) -> Void) {
+    guard let access = Self.hubAccess(), let hub = URL(string: access.hubURL) else {
+      Self.log.error("preview: no sign-in to ask the Hub with")
+      return done(nil)
+    }
+    fetch(Self.request(hub.appendingPathComponent(path), access)) { data, status in
+      let value = status == 200 ? data.flatMap { try? JSONDecoder().decode(T.self, from: $0) } : nil
+      if value == nil { Self.log.error("preview: the Hub answered \(status ?? 0, privacy: .public)") }
+      done(value)
+    }
+  }
+
+  private static func request(_ url: URL, _ access: HubAccess) -> URLRequest {
+    var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
+    request.setValue("ios", forHTTPHeaderField: "X-MC-Client")
+    for (name, value) in access.edgeHeaders ?? [:] { request.setValue(value, forHTTPHeaderField: name) }
+    request.setValue("Bearer \(access.token)", forHTTPHeaderField: "Authorization")
+    return request
+  }
+
+  private func fetch(_ request: URLRequest, done: @escaping (Data?, Int?) -> Void) {
+    let config = URLSessionConfiguration.ephemeral
+    config.httpCookieStorage = nil
+    config.httpShouldSetCookies = false
+    let session = URLSession(configuration: config, delegate: NoRedirects(), delegateQueue: nil)
+    task = session.dataTask(with: request) { data, response, _ in done(data, (response as? HTTPURLResponse)?.statusCode) }
+    task?.resume()
+    session.finishTasksAndInvalidate()
   }
 
   /// The app's device key (PosternKit ZeroAccessKeys): a Secure Enclave or keychain P-256 key.
@@ -185,9 +284,11 @@ final class NotificationService: UNNotificationServiceExtension {
       ]
       if let g = g { q[kSecAttrAccessGroup as String] = g }
       var out: CFTypeRef?
-      if SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let ref = out, CFGetTypeID(ref) == SecKeyGetTypeID() {
+      let status = SecItemCopyMatching(q as CFDictionary, &out)
+      if status == errSecSuccess, let ref = out, CFGetTypeID(ref) == SecKeyGetTypeID() {
         return (ref as! SecKey)
       }
+      log.error("preview: device key not readable (\(status, privacy: .public))")
       if group == nil { break }
     }
     return nil
@@ -202,14 +303,22 @@ final class NotificationService: UNNotificationServiceExtension {
           let mine = SecKeyCopyExternalRepresentation(pub, nil) as Data? else { return nil }
     let eph = b.subdata(in: 1..<66)
     let attrs: [String: Any] = [kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom, kSecAttrKeyClass as String: kSecAttrKeyClassPublic]
-    guard let ephKey = SecKeyCreateWithData(eph as CFData, attrs as CFDictionary, nil),
-          let shared = SecKeyCopyKeyExchangeResult(priv, .ecdhKeyExchangeStandard, ephKey, [:] as CFDictionary, nil) as Data? else { return nil }
+    guard let ephKey = SecKeyCreateWithData(eph as CFData, attrs as CFDictionary, nil) else { return nil }
+    var error: Unmanaged<CFError>?
+    guard let shared = SecKeyCopyKeyExchangeResult(priv, .ecdhKeyExchangeStandard, ephKey, [:] as CFDictionary, &error) as Data? else {
+      log.error("preview: key agreement failed (\(error.map { CFErrorGetCode($0.takeRetainedValue()) } ?? 0, privacy: .public))")
+      return nil
+    }
     let info = Data(purpose.utf8)
     let key = HKDF<SHA256>.deriveKey(inputKeyMaterial: SymmetricKey(data: shared), salt: eph + mine, info: info, outputByteCount: 32)
     let rest = b.subdata(in: 78..<b.count)
     guard let nonce = try? AES.GCM.Nonce(data: b.subdata(in: 66..<78)),
           let sealed = try? AES.GCM.SealedBox(nonce: nonce, ciphertext: rest.prefix(rest.count - 16), tag: rest.suffix(16)) else { return nil }
-    return try? AES.GCM.open(sealed, using: key, authenticating: info)
+    guard let plain = try? AES.GCM.open(sealed, using: key, authenticating: info) else {
+      log.error("preview: sealed for another key")
+      return nil
+    }
+    return plain
   }
 
   // MARK: - Message look
@@ -339,16 +448,7 @@ final class NotificationService: UNNotificationServiceExtension {
       done(nil)
       return
     }
-    var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
-    request.setValue("ios", forHTTPHeaderField: "X-MC-Client")
-    for (name, value) in access.edgeHeaders ?? [:] { request.setValue(value, forHTTPHeaderField: name) }
-    request.setValue("Bearer \(access.token)", forHTTPHeaderField: "Authorization")
-    let config = URLSessionConfiguration.ephemeral
-    config.httpCookieStorage = nil
-    config.httpShouldSetCookies = false
-    let session = URLSession(configuration: config, delegate: NoRedirects(), delegateQueue: nil)
-    task = session.dataTask(with: request) { data, response, _ in
-      let status = (response as? HTTPURLResponse)?.statusCode
+    fetch(Self.request(url, access)) { data, status in
       if status == 200, let data = data, data.count <= 512 * 1024, let raw = UIImage(data: data), raw.size.width * raw.scale >= 32,
          let png = Self.tile(raw).pngData() {
         try? png.write(to: file, options: .atomic)
@@ -358,8 +458,6 @@ final class NotificationService: UNNotificationServiceExtension {
       if status == 200 || status == 404 { FileManager.default.createFile(atPath: none.path, contents: Data()) }
       done(nil)
     }
-    task?.resume()
-    session.finishTasksAndInvalidate()
   }
 
   /// Logos are often transparent and drawn for a light page: put them on a white tile with a margin

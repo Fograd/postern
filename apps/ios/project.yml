@@ -130,6 +130,9 @@ targets:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.usernotifications.service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService
+        # A Hub on the home network without https, like the app itself.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         PosternKeychainGroup: $(AppIdentifierPrefix)app.postern.shared
     # Reads the app's device key to open sealed pushes (zero-access).
     entitlements:

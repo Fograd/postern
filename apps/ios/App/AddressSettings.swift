@@ -80,9 +80,9 @@ struct AddressSettingsList: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(i.name.isEmpty ? i.email : i.name)
                             if !i.name.isEmpty {
-                                Text(i.email).font(.footnote).foregroundStyle(.secondary)
+                                Text(i.email).font(.footnote).foregroundStyle(Ink.quiet)
                             }
-                            Text(summary(i)).font(.footnote).foregroundStyle(.secondary)
+                            Text(summary(i)).font(.footnote).foregroundStyle(Ink.quiet)
                         }
                     }
                 }
@@ -186,7 +186,7 @@ private struct IdentitySettingsPage: View {
                             let preview = s.preview
                             Text(preview.isEmpty ? String(localized: "Empty") : preview)
                                 .font(.footnote)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Ink.quiet)
                                 .lineLimit(2)
                         }
                     }

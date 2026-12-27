@@ -242,7 +242,7 @@ struct SenderCard: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(t.subject.isEmpty ? String(localized: "(no subject)") : t.subject).lineLimit(1)
-                            Text(MailDate.short(t.lastMessageAt)).font(.footnote).foregroundStyle(.secondary)
+                            Text(MailDate.short(t.lastMessageAt)).font(.footnote).foregroundStyle(Ink.quiet)
                         }
                     }
                     .foregroundStyle(.primary)
@@ -254,11 +254,11 @@ struct SenderCard: View {
                 ForEach(card.recentFiles.prefix(8)) { f in
                     Button { open(f.attachment) } label: {
                         HStack(spacing: 10) {
-                            if openingFile == f.attachment.id { ProgressView() } else { Image(systemName: "doc").foregroundStyle(.secondary) }
+                            if openingFile == f.attachment.id { ProgressView() } else { Image(systemName: "doc").foregroundStyle(Ink.quiet) }
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(f.attachment.filename).lineLimit(1)
                                 Text(verbatim: "\(f.attachment.size.formatted(.byteCount(style: .file))) · \(MailDate.short(f.date))")
-                                    .font(.footnote).foregroundStyle(.secondary)
+                                    .font(.footnote).foregroundStyle(Ink.quiet)
                             }
                         }
                     }

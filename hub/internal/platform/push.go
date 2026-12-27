@@ -243,6 +243,7 @@ func (p *Platform) deliver(ctx context.Context, n core.Notification) {
 	}
 	preview := false
 	if _, err := p.AccountSetting(ctx, n.UserID, "notifyPreviewOnMobile", &preview); err != nil {
+		p.log.Warn("notify: preview setting", "err", err)
 		preview = false
 	}
 	mobile := mobilePayload(n, mn, preview)

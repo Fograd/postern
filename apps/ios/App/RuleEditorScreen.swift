@@ -181,7 +181,7 @@ struct RuleEditorScreen: View {
                     HStack {
                         VStack(alignment: .leading) {
                             Text(f.path).foregroundStyle(.primary)
-                            if store.mailboxes.count > 1 { Text(store.mailbox(f.mailboxId)?.email ?? "").font(.caption).foregroundStyle(.secondary) }
+                            if store.mailboxes.count > 1 { Text(store.mailbox(f.mailboxId)?.email ?? "").font(.caption).foregroundStyle(Ink.quiet) }
                         }
                         Spacer()
                         if d.folderIds.contains(f.id) { Image(systemName: "checkmark") }

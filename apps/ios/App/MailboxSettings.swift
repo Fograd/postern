@@ -290,11 +290,11 @@ struct AddMailboxView: View {
                             ProviderMark(p)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(p.name).font(.headline).foregroundStyle(.primary)
-                                Text(p.examples).font(.footnote).foregroundStyle(.secondary)
+                                Text(p.examples).font(.footnote).foregroundStyle(Ink.quiet)
                             }
                             .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                             Spacer(minLength: 8)
-                            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(Ink.quiet)
                         }
                         .contentShape(Rectangle())
                     }

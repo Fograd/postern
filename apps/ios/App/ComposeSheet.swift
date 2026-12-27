@@ -384,7 +384,7 @@ struct ComposeSheet: View {
                                 let text = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout(spacing: 6))
                                 text {
                                     Text(i.name.isEmpty ? i.email : i.name).foregroundStyle(.primary).lineLimit(1)
-                                    if !i.name.isEmpty { Text(i.email).foregroundStyle(.secondary).lineLimit(1) }
+                                    if !i.name.isEmpty { Text(i.email).foregroundStyle(Ink.quiet).lineLimit(1) }
                                 }
                             } else {
                                 Text("Choose")
@@ -945,10 +945,10 @@ private struct TemplateSuggestions: View {
                         HStack(spacing: 6) {
                             Text(t.name).lineLimit(1)
                             if let s = t.shortcut {
-                                Text(verbatim: ";\(s)").font(.footnote.monospaced()).foregroundStyle(.secondary)
+                                Text(verbatim: ";\(s)").font(.footnote.monospaced()).foregroundStyle(Ink.quiet)
                             }
                             if t.id == trigger.exact?.id {
-                                Image(systemName: "arrow.right.to.line").font(.caption).foregroundStyle(.secondary)
+                                Image(systemName: "arrow.right.to.line").font(.caption).foregroundStyle(Ink.quiet)
                                     .accessibilityHidden(true)
                             }
                         }

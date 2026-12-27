@@ -37,7 +37,7 @@ private struct InviteCardBody: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(invite.summary.isEmpty ? String(localized: "Invitation") : invite.summary)
@@ -111,7 +111,7 @@ private struct InviteCardBody: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+        .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
         .task { await card.loadConflicts() }
         .onChange(of: phase) { _, p in if p == .active { Task { await card.loadConflicts() } } }
     }
@@ -135,7 +135,7 @@ private struct InviteCardBody: View {
     }
 
     private var proposeForm: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("Propose new time").font(.subheadline.weight(.semibold))
             DatePicker("Starts", selection: $card.proposeStart)
             DatePicker("Ends", selection: $card.proposeEnd)
@@ -148,8 +148,8 @@ private struct InviteCardBody: View {
                     .disabled(!card.proposalValid || card.busy)
             }
         }
-        .padding(10)
-        .background(Color(uiColor: .tertiarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+        .padding(12)
+        .background(Color(uiColor: .tertiarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
     }
 
     private func show(_ text: String?) {

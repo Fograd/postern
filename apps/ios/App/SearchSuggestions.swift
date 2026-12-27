@@ -40,7 +40,7 @@ struct SearchSuggestionList: View {
                     Section("Search Operators") {
                         ForEach(Self.operators, id: \.1) { title, term, symbol in
                             Button { if term.hasSuffix(":") { model.searchText = term } else { run(term) } } label: {
-                                Label { Text("\(title)  \(Text(term).foregroundStyle(.secondary))") } icon: { Image(systemName: symbol) }
+                                Label { Text("\(title)  \(Text(term).foregroundStyle(Ink.quiet))") } icon: { Image(systemName: symbol) }
                             }
                         }
                     }

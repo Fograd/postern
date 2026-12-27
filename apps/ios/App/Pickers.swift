@@ -117,7 +117,7 @@ struct SendLaterList: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(p.label)
-                                Text(MailDate.long(p.date)).font(.footnote).foregroundStyle(.secondary)
+                                Text(MailDate.long(p.date)).font(.footnote).foregroundStyle(Ink.quiet)
                             }
                             Spacer()
                             Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(.tint)
@@ -229,7 +229,7 @@ private struct MoveList: View {
             Label {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(path ? f.path : f.name)
-                    if mailbox, let mb = model.store.mailbox(f.mailboxId) { Text(mb.email).font(.footnote).foregroundStyle(.secondary) }
+                    if mailbox, let mb = model.store.mailbox(f.mailboxId) { Text(mb.email).font(.footnote).foregroundStyle(Ink.quiet) }
                 }
             } icon: {
                 Image(systemName: FolderSymbol.of(f.role)).foregroundStyle(f.color.map { Color(hex: $0) } ?? .accentColor)

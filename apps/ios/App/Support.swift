@@ -149,6 +149,33 @@ struct Avatar: View {
     }
 }
 
+/// One line about a message, under its header: "Details", blocked trackers, pictures not loaded.
+/// The symbol sits in the picture's column and the words start on the text line (docs/dev/DESIGN.md).
+struct NoteLine<Words: View, End: View>: View {
+    let symbol: String
+    var ink: Color = Ink.quiet
+    @ViewBuilder let words: Words
+    @ViewBuilder let end: End
+
+    init(symbol: String, ink: Color = Ink.quiet, @ViewBuilder words: () -> Words, @ViewBuilder end: () -> End = { EmptyView() }) {
+        self.symbol = symbol
+        self.ink = ink
+        self.words = words()
+        self.end = end()
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: MessageLines.gap) {
+            Image(systemName: symbol).frame(width: MessageLines.picture).accessibilityHidden(true)
+            words.frame(maxWidth: .infinity, alignment: .leading)
+            end
+        }
+        .font(.subheadline)
+        .foregroundStyle(ink)
+        .contentShape(Rectangle())
+    }
+}
+
 /// A soft, tinted label: tags, mailbox names, follow-up and snooze times.
 struct Chip: View {
     let text: String

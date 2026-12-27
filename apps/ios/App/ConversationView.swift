@@ -152,7 +152,7 @@ struct ConversationView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             Text(thread?.subject.isEmpty == false ? thread!.subject : String(localized: "(no subject)"))
                 .font(.title2.bold())
                 .textSelection(.enabled)
@@ -174,7 +174,7 @@ struct ConversationView: View {
     }
 
     private func replyRow(_ message: Message) -> some View {
-        Flow(spacing: 20) {
+        Flow(spacing: 16) {
             Button("Reply", systemImage: "arrowshape.turn.up.left") { model.reply(.reply, to: message) }
             if message.to.count + message.cc.count > 1 {
                 Button("Reply all", systemImage: "arrowshape.turn.up.left.2") { model.reply(.replyAll, to: message) }
@@ -377,49 +377,52 @@ private struct MessageView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Gap.m) {
             // The picture and the rest are two buttons side by side: stacked, the one
             // underneath kept taking the first tap.
-            HStack(alignment: .top, spacing: 12) {
-                Button { person(message.from) } label: { Avatar(address: message.from, brand: message.isDraft ? nil : message.brand) }
+            HStack(alignment: .top, spacing: MessageLines.gap) {
+                Button { person(message.from) } label: { Avatar(address: message.from, size: MessageLines.picture, brand: message.isDraft ? nil : message.brand) }
                     .buttonStyle(.plain)
                     .disabled(message.isDraft)
                     .accessibilityLabel("About \(message.from.displayName)")
                     .accessibilityValue(Avatar.verifiedLabel(message.from, brand: message.brand) ?? "")
                     .help(Avatar.verifiedLabel(message.from, brand: message.brand) ?? "")
-                Button {
-                    if message.isDraft { model.open(draft: message.id) } else { detail.toggle(message.id) }
-                } label: {
-                    head
-                }
-                .buttonStyle(.plain)
-                .contextMenu { if !message.isDraft { menu } }
-                // iPad: drag the message out as an .eml file (Files, Mail, another window).
-                .onDrag { MessageFiles.dragProvider(for: message, api: model.store.api) }
-                if !message.isDraft {
-                    Menu {
-                        menu
+                HStack(alignment: .nameLine, spacing: 0) {
+                    Button {
+                        if message.isDraft { model.open(draft: message.id) } else { detail.toggle(message.id) }
                     } label: {
-                        Image(systemName: "ellipsis.circle")
-                            .font(.title3)
-                            .foregroundStyle(.secondary)
-                            .frame(width: 32, height: 32)
-                            .contentShape(Rectangle())
+                        head
                     }
-                    .hoverEffect(.highlight)
-                    .accessibilityLabel(Text("Actions for this message"))
+                    .buttonStyle(.plain)
+                    .contextMenu { if !message.isDraft { menu } }
+                    // iPad: drag the message out as an .eml file (Files, Mail, another window).
+                    .onDrag { MessageFiles.dragProvider(for: message, api: model.store.api) }
+                    if !message.isDraft {
+                        Menu {
+                            menu
+                        } label: {
+                            // The symbol ends on the page's right edge; the area to tap is larger.
+                            Image(systemName: "ellipsis.circle")
+                                .font(.title3)
+                                .foregroundStyle(.tint)
+                                .padding(.leading, Gap.m)
+                                .frame(minWidth: 36, minHeight: 44, alignment: .trailing)
+                                .contentShape(Rectangle())
+                        }
+                        .hoverEffect(.highlight)
+                        // As tall as the name's line, so it doesn't push the header down.
+                        .padding(.vertical, -Gap.m)
+                        .accessibilityLabel(Text("Actions for this message"))
+                    }
                 }
             }
 
             if expanded && !message.isDraft {
-                Button {
-                    showDetails.toggle()
-                } label: {
-                    Label("Details", systemImage: showDetails ? "chevron.up" : "chevron.down")
-                        .labelStyle(.titleAndIcon)
-                        .font(.subheadline)
+                Button { showDetails.toggle() } label: {
+                    NoteLine(symbol: showDetails ? "chevron.up" : "chevron.down", ink: .accentColor) { Text("Details") }
                 }
-                if showDetails { details }
+                .buttonStyle(.plain)
+                if showDetails { details.padding(.leading, MessageLines.text) }
                 if let risk = message.risk {
                     RiskBanner(level: risk, email: message.from.email, senderDomain: message.senderDomain, reasons: message.riskReasons,
                                moveToSpam: model.view == "spam" ? nil : { model.spam([message.threadId]) },
@@ -446,8 +449,8 @@ private struct MessageView: View {
                                 .tint(.red)
                         }
                     }
-                    .padding(10)
-                    .background(.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 12))
+                    .padding(Gap.m)
+                    .background(.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: Radius.card))
                 }
                 if let invite = message.invite {
                     InviteCard(model: model, message: message, invite: invite).id(message.id)
@@ -465,8 +468,8 @@ private struct MessageView: View {
                 ReactionBar(model: model, message: message, canReact: canReact)
             }
         }
-        .padding(.horizontal, MessageBodyView.inset)
-        .padding(.vertical, 12)
+        .padding(.horizontal, MessageLines.edge)
+        .padding(.vertical, Gap.m)
         .translationPresentation(isPresented: $translating, text: translationText)
         .task(id: model.store.settings.aiEnabled) { await model.store.refreshAIProvider() }
         .sheet(item: $sharing) { items in
@@ -540,17 +543,18 @@ private struct MessageView: View {
     }
 
     private var head: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack {
+        HStack(alignment: .top, spacing: 0) {
+            VStack(alignment: .leading, spacing: Gap.xxs) {
+                HStack(alignment: .firstTextBaseline, spacing: Gap.s) {
                     Text(message.isDraft ? String(localized: "Draft") : message.from.displayName)
                         .fontWeight(message.seen ? .semibold : .bold)
                         .foregroundStyle(message.isDraft ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
                         .lineLimit(1)
-                    Spacer()
+                    Spacer(minLength: 0)
                     if !message.visibleAttachments.isEmpty { Image(systemName: "paperclip").font(.footnote).foregroundStyle(.secondary) }
-                    Text(MailDate.short(message.date)).font(.footnote).foregroundStyle(.secondary)
+                    Text(MailDate.short(message.date)).font(.footnote).foregroundStyle(.secondary).lineLimit(1).fixedSize()
                 }
+                .alignmentGuide(.nameLine) { $0[VerticalAlignment.center] }
                 // A sender you haven't seen before: the address without a tap, under the name.
                 if expanded, !message.isDraft, message.from.name != nil, message.senderDomain != nil,
                    message.risk != nil || message.warnings.contains(where: { $0.kind == SecurityWarning.firstTimeSender }) {
@@ -628,7 +632,7 @@ private struct MessageView: View {
                     Button {
                         open(a)
                     } label: {
-                        HStack(spacing: 10) {
+                        HStack(spacing: 12) {
                             if opening == a.id { ProgressView() } else { Image(systemName: a.message ? "envelope" : "doc").font(.title3) }
                             VStack(alignment: .leading) {
                                 Text(a.filename).font(.subheadline.weight(.medium)).foregroundStyle(.primary).lineLimit(1)
@@ -636,7 +640,7 @@ private struct MessageView: View {
                             }
                         }
                         .padding(12)
-                        .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+                        .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
                     }
                     .buttonStyle(.plain)
                     .hoverEffect(.lift)

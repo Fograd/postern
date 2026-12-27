@@ -17,7 +17,7 @@ struct LinkStatusBar: View {
     var body: some View {
         if let link {
             let parts = link.hostParts
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 if link.isMismatch { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
                 (Text(link.url.scheme.map { "\($0)://" } ?? "").foregroundStyle(.secondary)
                     + Text(parts.prefix).foregroundStyle(.secondary)
@@ -27,10 +27,10 @@ struct LinkStatusBar: View {
                     .truncationMode(.middle)
             }
             .font(.footnote)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .glassEffect(.regular, in: .rect(cornerRadius: 10))
-            .padding(6)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .glassEffect(.regular, in: .rect(cornerRadius: 12))
+            .padding(8)
             .allowsHitTesting(false)
             .transition(.opacity)
             .accessibilityElement(children: .combine)
@@ -125,8 +125,8 @@ struct SignatureBadgeButton: View {
             Label(badge.title, systemImage: badge.systemImage)
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(Self.color(badge.tone))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 4)
                 .background(Self.color(badge.tone).opacity(0.12), in: Capsule())
         }
         .buttonStyle(.plain)
@@ -273,14 +273,17 @@ struct TranslationBanner: View {
     let dismiss: () -> Void
 
     var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "translate").foregroundStyle(.tint)
-            VStack(alignment: .leading, spacing: 4) {
+        // Its text starts on the message's text line, like the sender's name above.
+        HStack(spacing: MessageLines.gap) {
+            Image(systemName: "translate").foregroundStyle(.tint).dynamicTypeSize(...DynamicTypeSize.xxLarge).frame(width: MessageLines.picture)
+            VStack(alignment: .leading, spacing: Gap.xs) {
                 Text("This message is in \(MessageExport.languageName(source)).")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                Button("Translate to \(MessageExport.languageName(MessageExport.uiLanguage))", action: translate)
-                    .font(.subheadline.weight(.semibold))
+                Button(action: translate) {
+                    Text("Translate to \(MessageExport.languageName(MessageExport.uiLanguage))").multilineTextAlignment(.leading)
+                }
+                .font(.subheadline.weight(.semibold))
             }
             Spacer(minLength: 4)
             Button(action: dismiss) {
@@ -290,8 +293,9 @@ struct TranslationBanner: View {
             .foregroundStyle(.secondary)
             .accessibilityLabel("Don’t Translate")
         }
-        .padding(10)
-        .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+        .padding(.vertical, Gap.m)
+        .padding(.trailing, Gap.xs)
+        .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.card))
     }
 }
 
@@ -402,7 +406,7 @@ struct AttachedMessageView: View {
             Flow(spacing: 8) {
                 ForEach(list) { a in
                     Button { open(a) } label: {
-                        HStack(spacing: 10) {
+                        HStack(spacing: 12) {
                             if opening == a.id { ProgressView() } else { Image(systemName: a.message ? "envelope" : "doc").font(.title3) }
                             VStack(alignment: .leading) {
                                 Text(a.filename).font(.subheadline.weight(.medium)).foregroundStyle(.primary).lineLimit(1)
@@ -410,7 +414,7 @@ struct AttachedMessageView: View {
                             }
                         }
                         .padding(12)
-                        .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+                        .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
                     }
                     .buttonStyle(.plain)
                     .hoverEffect(.lift)

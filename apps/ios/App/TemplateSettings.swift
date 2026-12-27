@@ -28,12 +28,12 @@ struct TemplateSettings: View {
                                 if let s = t.shortcut {
                                     Text(verbatim: ";\(s)")
                                         .font(.footnote.monospaced())
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(Ink.quiet)
                                 }
                             }
                             Text(ComposeModel.plainText(t.html))
                                 .font(.footnote)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Ink.quiet)
                                 .lineLimit(2)
                         }
                     }

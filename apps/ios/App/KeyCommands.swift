@@ -453,7 +453,7 @@ struct CommandPalette: View {
                         Image(systemName: item.symbol).frame(width: 22).foregroundStyle(.tint)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(item.title).foregroundStyle(.primary)
-                            Text(item.group).font(.caption).foregroundStyle(.secondary)
+                            Text(item.group).font(.caption).foregroundStyle(Ink.quiet)
                         }
                         Spacer()
                         if !item.keys.isEmpty { KeyCaps(keys: item.keys) }

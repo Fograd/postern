@@ -20,7 +20,7 @@ struct MessageBodyView: View {
     @Environment(\.openURL) private var openURL
 
     /// The space beside a message's header and text.
-    static let inset: CGFloat = 16
+    static let inset: CGFloat = MessageLines.edge
 
     private var plain: Bool { detail.isPlainText(message.id) }
     /// Marked dangerous: pictures stay off and links ask before they open.
@@ -29,24 +29,17 @@ struct MessageBodyView: View {
     var body: some View {
         switch detail.shownBody(message.id) {
         case .loaded(let body):
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Gap.m) {
                 if let signature = body.signature {
-                    SignatureBadgeButton(signature: signature)
+                    SignatureBadgeButton(signature: signature).padding(.leading, MessageLines.text)
                 }
                 let trackers = TrackerText.line(blocked: body.trackersBlocked, names: body.trackers, linksCleaned: body.linksCleaned)
                 if plain {
-                    HStack {
-                        Label("Shown as plain text", systemImage: "doc.plaintext")
-                            .foregroundStyle(.secondary)
-                        Spacer()
+                    NoteLine(symbol: "doc.plaintext") { Text("Shown as plain text") } end: {
                         Button("Show Formatted") { detail.setPlainText(message.id, false) }
                     }
-                    .font(.subheadline)
                 } else if body.remoteContent == .blocked, !dangerous {
-                    HStack {
-                        Label("Pictures aren’t loaded", systemImage: "photo")
-                            .foregroundStyle(.secondary)
-                        Spacer()
+                    NoteLine(symbol: "photo") { Text("Pictures aren’t loaded") } end: {
                         Menu("Load") {
                             Button("This Time") { detail.loadRemoteImages(message.id) }
                             if !message.from.email.isEmpty {
@@ -54,20 +47,13 @@ struct MessageBodyView: View {
                             }
                         }
                     }
-                    .font(.subheadline)
-                } else if body.trackersBlocked > 0 {
-                    Label(String(localized: "\(body.trackersBlocked) trackers removed"), systemImage: "shield.lefthalf.filled")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                if !translationDismissed, case .loaded(let original) = detail.bodies[message.id], let source = LanguageCache.shared.language(of: original) {
-                    TranslationBanner(source: source) { translating = true } dismiss: { translationDismissed = true }
                 }
                 // Trackers stay blocked even once pictures load.
                 if !plain, let trackers {
-                    Label(trackers, systemImage: "shield.lefthalf.filled")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    NoteLine(symbol: "shield.lefthalf.filled") { Text(trackers) }
+                }
+                if !translationDismissed, case .loaded(let original) = detail.bodies[message.id], let source = LanguageCache.shared.language(of: original) {
+                    TranslationBanner(source: source) { translating = true } dismiss: { translationDismissed = true }
                 }
                 let content = EmailDocument.content(for: body, plainText: plain)
                 MailWebView(html: content.html, appearance: content.appearance, engineOrigin: engineOrigin, stripLinks: stripLinks, height: $height,

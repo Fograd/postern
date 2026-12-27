@@ -257,11 +257,11 @@ struct ServerFiltersSection: View {
                                     if l.needsPermission {
                                         Button("Allow Postern to Read Them") { grant(m) }.font(.caption)
                                     } else if let e = l.error {
-                                        Text(e).font(.caption).foregroundStyle(.secondary)
+                                        Text(e).font(.caption).foregroundStyle(Ink.quiet)
                                     } else {
                                         Text(l.filters.count == 1 ? String(localized: "This mailbox also has 1 server filter (\(l.providerName))")
                                              : String(localized: "This mailbox also has \(l.filters.count) server filters (\(l.providerName))"))
-                                            .font(.caption).foregroundStyle(.secondary)
+                                            .font(.caption).foregroundStyle(Ink.quiet)
                                     }
                                 }
                             }
