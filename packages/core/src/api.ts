@@ -318,6 +318,7 @@ export function userMessage(err: unknown, fallback = "Something went wrong. Try 
     if (err.status === 429) return "Too many tries. Wait a minute, then try again.";
     // A device engine answers 503 for what only its Hub can do; elsewhere it is the mail provider.
     if (err.status === 503 && err.code === "provider_error") return "Your Hub can't be reached right now. Try again once it's back.";
+    if (isMissingRoute(err)) return HUB_TOO_OLD;
     if (err.userText) return sentence(err.message);
     if (err.code === "provider_error") return "Your mail provider didn't respond. Try again in a moment.";
     if (err.status >= 500 || err.code === "internal") return "Something went wrong on the server. Try again in a moment.";
@@ -369,8 +370,16 @@ const HAND_WRITTEN = new Set([
   "setup_required", "auth_failed", "not_configured", "reauth_required", "plan_limit", "read_only", "locked",
 ]);
 
+/** A route this Hub doesn't have: it is older than the app. (The Hub's own words, en and de.) */
+export function isMissingRoute(err: { code: string; message: string }): boolean {
+  return err.code === "not_found" && /^(Endpoint not found|Adresse nicht gefunden)\.?$/.test(err.message);
+}
+
+export const HUB_TOO_OLD = "Your Hub can't do this yet. Update it to the latest version.";
+
 /** The words of an error answer that may be shown, or null when the app has to use its own. */
 export function shownMessage(err: { code: string; message: string; userText?: boolean }): string | null {
+  if (isMissingRoute(err)) return HUB_TOO_OLD;
   if (err.userText && err.message.trim()) return sentence(err.message);
   return HAND_WRITTEN.has(err.code) ? readableMessage(err.message) : null;
 }

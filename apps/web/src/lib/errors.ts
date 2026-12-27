@@ -1,4 +1,4 @@
-import { ApiError, isHubUnreachableError, isScriptError, readableMessage, sentence, shownMessage } from "@postern/core";
+import { ApiError, isHubUnreachableError, isMissingRoute, isScriptError, readableMessage, sentence, shownMessage } from "@postern/core";
 import { currentLanguage, t } from "./i18n";
 
 /**
@@ -32,6 +32,7 @@ export function errorText(e: unknown, fallback?: string): string {
         break;
     }
     if (e.status === 429) return t("Too many tries. Wait a minute, then try again.");
+    if (isMissingRoute(e)) return t("Your Hub can't do this yet. Update it to the latest version.");
     if (e.userText) return sentence(e.message);
     // A proxy's error page instead of the Hub's answer: the Hub is away or restarting.
     if (e.code === "internal" && (e.status === 502 || e.status === 503 || e.status === 504 || (e.status >= 520 && e.status <= 530))) return t("Your Hub isn't answering. Try again in a moment.");
@@ -48,6 +49,7 @@ export const readable = readableMessage;
 
 /** The Hub's words for an error answer, when they may be shown; null: say it in the app's own. */
 export function apiSentence(e: ApiError): string | null {
+  if (isMissingRoute(e)) return t("Your Hub can't do this yet. Update it to the latest version.");
   if (e.userText) return sentence(e.message);
   return shownMessage(e) === null ? null : serverSentence(e.message);
 }

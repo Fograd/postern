@@ -126,8 +126,8 @@ struct ImportExportPane: View {
                     error = e
                 } else {
                     result = r.failed > 0
-                        ? String(localized: "Imported \(r.imported.formatted()) messages (\(r.failed.formatted()) failed)")
-                        : String(localized: "Imported \(r.imported.formatted()) messages")
+                        ? String(localized: "Imported \(r.imported) messages (\(r.failed) failed)")
+                        : String(localized: "Imported \(r.imported) messages")
                 }
             } catch is CancellationError {
                 progress = nil

@@ -1,4 +1,4 @@
-import { ApiError, runImport, type ImportProgress, type ImportResult } from "@postern/core";
+import { ApiError, runImport, type ImportProgress, type ImportResult, ImportInterruptedError } from "@postern/core";
 import type { Folder, ID } from "@postern/protocol";
 import { Download, FileUp, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
@@ -105,7 +105,8 @@ function ImportCard() {
       if (input.current) input.current.value = "";
       toast(importSummary(r));
     } catch (e) {
-      if (!c.signal.aborted) setError(ApiError.is(e, "invalid_request") ? errorText(e) : t("The import stopped. {reason}", { reason: errorText(e) }));
+      if (e instanceof ImportInterruptedError) setError(t("The import stopped because your Hub restarted. Messages imported so far stay in the folder: check it before you import again."));
+      else if (!c.signal.aborted) setError(ApiError.is(e, "invalid_request") ? errorText(e) : t("The import stopped. {reason}", { reason: errorText(e) }));
       else setError(t("Import cancelled."));
     } finally {
       ctrl.current = null;

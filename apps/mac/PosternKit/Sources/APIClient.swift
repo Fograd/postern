@@ -42,6 +42,13 @@ public enum APIError: Error, LocalizedError, Sendable, Equatable {
     }
 
     public var isUnauthorized: Bool { status == 401 }
+
+    /// Worth asking again: no answer, or the Hub or what stands before it is busy or restarting.
+    public var isPassing: Bool {
+        if case .transport = self { return true }
+        guard let status else { return false }
+        return status == 429 || (status >= 500 && status != 501)
+    }
 }
 
 /// Typed client for the Hub API as served by the in-app engine (or a Hub).

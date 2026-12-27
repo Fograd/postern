@@ -12,3 +12,9 @@ describe("which words of an error reach a person", () => {
     expect(userMessage(err, "fallback").startsWith(c.message.replace(/\.$/, ""))).toBe(c.shown);
   });
 });
+
+describe("an older Hub", () => {
+  it.each(["Endpoint not found", "Adresse nicht gefunden"])("a missing route (%s) says to update the Hub", (m) => {
+    expect(userMessage(new ApiError(404, "not_found", m))).toBe("Your Hub can't do this yet. Update it to the latest version.");
+  });
+});

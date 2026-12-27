@@ -46,7 +46,7 @@ public static partial class SettingsText
             }
             var status = (int?)a.Status ?? 0;
             if (status == 429) return Loc.Get("Err_RateLimited");
-            if (a.UserText && Shown(a) is { } words) return words;
+            if ((a.UserText || a.Code == "not_found") && Shown(a) is { } words) return words;
             if (a.Code.StartsWith("http_", StringComparison.Ordinal) && status >= 500) return Loc.Get("Err_HubNotAnswering");
             if (status >= 500 || a.Code == "internal") return Loc.Get("Err_HubInternal");
             return Shown(a) ?? generic;
@@ -105,7 +105,9 @@ public static partial class SettingsText
 
     /// <summary>The words of an error answer that may be shown, or null when the app has to use its own.</summary>
     public static string? Shown(PosternApiException e) =>
-        e.UserText && e.Message.Trim().Length > 0 ? Sentence(e.Message)
+        // A route this Hub doesn't have: it is older than the app.
+        e.Code == "not_found" && e.Message.TrimEnd('.') is "Endpoint not found" or "Adresse nicht gefunden" ? Loc.Get("Err_HubTooOld")
+        : e.UserText && e.Message.Trim().Length > 0 ? Sentence(e.Message)
         : HandWritten.Contains(e.Code) ? Readable(e.Message) : null;
 
     /// <summary>A Hub validation error "conditions.0.value: must not be empty" as (path, message); null otherwise.</summary>

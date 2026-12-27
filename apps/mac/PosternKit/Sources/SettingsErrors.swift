@@ -68,6 +68,10 @@ public enum SettingsErrorText {
     /// `userText` is the Hub saying its sentence is meant for the person.
     public static func shown(code: String, message: String, userText: Bool) -> String? {
         let m = message.trimmingCharacters(in: .whitespacesAndNewlines)
+        // A route this Hub doesn't have: it is older than the app.
+        if code == "not_found", ["Endpoint not found", "Adresse nicht gefunden"].contains(m.trimmingCharacters(in: ["."])) {
+            return String(localized: "Your Hub can't do this yet. Update it to the latest version.")
+        }
         if userText { return m.isEmpty ? nil : m }
         return handWritten.contains(code) ? plain(m) : nil
     }
