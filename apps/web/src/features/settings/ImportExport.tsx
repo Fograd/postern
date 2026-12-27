@@ -9,24 +9,11 @@ import { useMC } from "../../app/session";
 import { Spinner } from "../../components/ui";
 import { downloadBlob, downloadHref, safeFileName } from "../../lib/download";
 import { errorText } from "../../lib/errors";
-import { formatCount, N_, t } from "../../lib/i18n";
+import { formatCount, t } from "../../lib/i18n";
+import { folderLabel } from "../mail/folderModel";
 import { Page, Row, Section } from "./common";
 
-const ROLE_NAMES: Partial<Record<Folder["role"], string>> = {
-  inbox: N_("Inbox"),
-  sent: N_("Sent"),
-  drafts: N_("Drafts"),
-  archive: N_("Archive"),
-  trash: N_("Trash"),
-  spam: N_("Spam"),
-  all: N_("All mail"),
-};
-
-/** A folder's name for the picker: the app's own name for the standard ones, the path for the rest. */
-export function folderLabel(f: Pick<Folder, "role" | "path" | "name">): string {
-  const role = ROLE_NAMES[f.role];
-  return role ? t(role) : f.path || f.name;
-}
+export { folderLabel };
 
 /** "Imported 1,234 messages (2 failed)". */
 export function importSummary(r: Pick<ImportResult, "imported" | "failed">): string {

@@ -97,6 +97,10 @@ sent.** with **Review**, and the Hub sends a notification **Message not sent** w
 (on phones with previews off: **A message could not be sent**). Choose
 **Send now** to try again or **Stop and edit** to change it.
 
+A message that is still waiting after a failed try says **Not sent yet** with the reason and when it
+is tried again. Where a message may already have arrived, **Try again** asks before it sends it a
+second time.
+
 If the Hub stops while a message is being handed to the provider, it cannot know whether the
 provider took it. Such a message is marked as not sent and is never sent again by itself, so
 nobody gets it twice; check your Sent folder before you send it again.

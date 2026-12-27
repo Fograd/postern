@@ -40,7 +40,7 @@ import {
   WandSparkles,
   X,
 } from "lucide-react";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
 import { desktop } from "../../app/client";
 import { useCollection, useDateFormat, useHasCapability, useListSelect, useMyEmails, useSettings, useShortcutKeys, useSingleton, useThread, useThreadMessages } from "../../app/hooks";
 import { toast } from "sonner";
@@ -55,6 +55,8 @@ import { useResolvedTheme } from "../../lib/theme";
 import { ComposerView } from "../compose/LazyComposer";
 import { compose, openCompose } from "../compose/store";
 import { useThreadActions } from "./actions";
+import { useReadingHead } from "./readingHead";
+import { useCleanUp } from "./cleanUp";
 import { AttachmentList } from "./Attachments";
 import { refocusMail } from "./focus";
 import { InviteCard } from "./InviteCard";
@@ -299,6 +301,13 @@ const MessageCard = memo(function MessageCard({ m, expanded, onToggle, thread, i
   const toggle = () => onToggle(m.id);
   const [reportPhishing, reportDialog] = useReportPhishing();
   const privacy = body ? privacyText(body) : null;
+  // When the sender stays in view, the tracker line stays with them.
+  const headStays = useReadingHead() === "sender";
+  const privacyLine = privacy && (
+    <div className="msg-privacy">
+      <ShieldCheck aria-hidden /> <span>{privacy}</span>
+    </div>
+  );
 
   if (!expanded) {
     return (
@@ -345,6 +354,8 @@ const MessageCard = memo(function MessageCard({ m, expanded, onToggle, thread, i
 
   return (
     <article className={cx("msg", !m.seen && "is-unread")} aria-label={t("Message from {name}", { name })} data-msg-id={m.id}>
+      {/* What stays in view while the message scrolls (Settings, Appearance, "Above the message"). */}
+      <div className="msg-stick">
       {/* Dragged out of the window, the message becomes an .eml file. */}
       <header
         className="msg-head"
@@ -457,6 +468,8 @@ const MessageCard = memo(function MessageCard({ m, expanded, onToggle, thread, i
           </Menu>
         </div>
       </header>
+      {headStays && privacyLine}
+      </div>
 
       {risk && (
         <RiskBanner
@@ -491,11 +504,7 @@ const MessageCard = memo(function MessageCard({ m, expanded, onToggle, thread, i
         </div>
       )}
 
-      {privacy && (
-        <div className="msg-privacy">
-          <ShieldCheck aria-hidden /> <span>{privacy}</span>
-        </div>
-      )}
+      {!headStays && privacyLine}
 
       {m.invite && <InviteCard invite={m.invite} messageId={m.id} />}
 
@@ -696,6 +705,7 @@ function ThreadToolbar({ thread }: { thread: ThreadSummary }) {
   const counts = useSingleton("counts");
   const [confirm, confirmDialog] = useConfirm();
   const [reportPhishing, reportDialog] = useReportPhishing();
+  const [cleanUp, cleanUpDialog] = useCleanUp();
   const k = {
     back: useShortcutKeys("nav.back"),
     archive: useShortcutKeys("thread.archive"),
@@ -743,31 +753,6 @@ function ThreadToolbar({ thread }: { thread: ThreadSummary }) {
     });
   };
   const snoozed = !!thread.snoozedUntil && Date.parse(thread.snoozedUntil) > Date.now();
-  /** Conversation clean up: messages whose text is quoted later go to Trash, after a look and a yes. */
-  const cleanUp = async () => {
-    let found: ID[];
-    try {
-      found = (await mc.api.threads.cleanup(thread.id, true)).messageIds;
-    } catch (e) {
-      toast.error(t("Couldn't clean up the conversation. {reason}", { reason: errorText(e) }));
-      return;
-    }
-    if (!found.length) {
-      toast(t("Nothing to clean up — every message has text that isn't quoted later."));
-      return;
-    }
-    confirm({
-      title: plural(found.length, "Move {n} message to Trash?", "Move {n} messages to Trash?"),
-      description: t("Their text is quoted in later messages."),
-      confirmLabel: t("Move to Trash"),
-      done: plural(found.length, "{n} message moved to Trash.", "{n} messages moved to Trash."),
-      run: async () => {
-        await mc.api.threads.cleanup(thread.id);
-        for (const id of found) mc.store.remove("message", id);
-        await mc.loadThread(thread.id).catch(() => undefined);
-      },
-    });
-  };
   const deleteForever = () =>
     confirm({
       title: t("Delete this conversation forever?"),
@@ -837,7 +822,7 @@ function ThreadToolbar({ thread }: { thread: ThreadSummary }) {
             {thread.muted ? t("Unmute") : t("Mute conversation")}
           </MenuItem>
           {canCleanUp && thread.messageCount >= 3 && !inTrash && (
-            <MenuItem icon={<WandSparkles />} onSelect={() => void cleanUp()}>
+            <MenuItem icon={<WandSparkles />} onSelect={() => void cleanUp(thread.id)}>
               {t("Clean up conversation")}
             </MenuItem>
           )}
@@ -887,6 +872,7 @@ function ThreadToolbar({ thread }: { thread: ThreadSummary }) {
       </IconButton>
       {confirmDialog}
       {reportDialog}
+      {cleanUpDialog}
     </div>
   );
 }
@@ -996,6 +982,8 @@ function ThreadView({ threadId }: { threadId: ID }) {
   const [expanded, setExpanded] = useState<Set<ID> | null>(null);
   const [showAll, setShowAll] = useState(false);
   const markedRef = useRef(false);
+  const headMode = useReadingHead();
+  const [stickRef, stickHeight] = useStickyHeight();
   const windows = compose.useStore((s) => s.windows);
   const inlineComposers = windows.filter((w) => w.threadId === threadId && !w.full);
   const listIds = ui.useStore((s) => s.listIds);
@@ -1187,9 +1175,9 @@ function ThreadView({ threadId }: { threadId: ID }) {
   return (
     <section className="reading-pane" aria-label={thread?.subject || t("Conversation")}>
       {thread && <ThreadToolbar thread={thread} />}
-      <div className="reading-scroll" tabIndex={-1} data-focus-home>
+      <div className="reading-scroll" tabIndex={-1} data-focus-home data-head={headMode} style={{ "--stick-head": headMode === "scroll" ? "0px" : `${stickHeight}px` } as React.CSSProperties}>
         <div className="reading-inner">
-          <header className="thread-head">
+          <header ref={stickRef} className="thread-head">
             <h1 className="thread-subject display" dir="auto">{thread ? thread.subject || t("(no subject)") : list[0]?.subject || " "}</h1>
             <div className="thread-chips">
               {thread?.mailboxIds.map((id) => {
@@ -1234,8 +1222,14 @@ function ThreadView({ threadId }: { threadId: ID }) {
               )}
               {unsub && thread?.risk !== "dangerous" && <UnsubscribeButton threadId={threadId} sender={thread?.lastFrom} inInbox={!!thread?.inInbox} />}
             </div>
-            {aiAvailable && <AiSummary threadId={threadId} />}
+            {aiAvailable && headMode === "scroll" && <AiSummary threadId={threadId} />}
           </header>
+          {/* A summary can be long: it scrolls away, whatever stays above it. */}
+          {aiAvailable && headMode !== "scroll" && (
+            <div className="thread-after">
+              <AiSummary threadId={threadId} />
+            </div>
+          )}
 
           {thread?.screened && <ScreenerBanner thread={thread} />}
 
@@ -1306,6 +1300,21 @@ function ThreadView({ threadId }: { threadId: ID }) {
       </div>
     </section>
   );
+}
+
+/** The conversation's head, measured: a message's own header stays right under it. */
+function useStickyHeight(): [(el: HTMLElement | null) => void, number] {
+  const [el, setEl] = useState<HTMLElement | null>(null);
+  const [height, setHeight] = useState(0);
+  useLayoutEffect(() => {
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const measure = () => setHeight(el.offsetHeight);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el]);
+  return [setEl, height];
 }
 
 /**

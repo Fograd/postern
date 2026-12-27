@@ -35,6 +35,8 @@ export interface RowContext {
   showAvatars: boolean;
   /** The list is a table: these columns, in order. Null: rows. */
   columns: readonly ListColumn[] | null;
+  /** Flag and paperclip without a column of their own in a narrow table: they follow the subject. */
+  behind: readonly ListColumn[];
   /** Names for the mailbox column. */
   mailboxNames: ReadonlyMap<ID, string>;
   /** The list is sorted by size: rows show the size where the date would be. */
@@ -465,6 +467,8 @@ export const ThreadRow = memo(function ThreadRow({ id, active, rowindex, posinse
               {th.muted && <BellOff className="row-icon" aria-hidden />}
               {th.notifyReplies && !th.muted && <Bell className="row-icon" role="img" aria-label={t("Notifies about replies")} />}
               {th.followUpAt && <BellRing className="row-icon" aria-hidden />}
+              {ctx.behind.includes("attachment") && th.hasAttachments && <Paperclip className="row-icon" aria-hidden />}
+              {ctx.behind.includes("flag") && flagIcon}
             </>
           );
         case "tags":

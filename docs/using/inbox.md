@@ -55,8 +55,9 @@ If you prefer one line per conversation in a table, like in a classic mail progr
   **Date** and **Size** can be sorted.
 - Drag a title to move the column: it lifts, the others make room, and a tinted place shows where it
   will go. Drag its edge to change the width.
-- Right-click the titles to choose the columns, on the iPad with the button at their right end: flag, attachment, from, subject, tags, date, mailbox
-  and size. **Reset columns** brings back the standard set.
+- The small circle at the left is the unread column.
+- Right-click the titles to choose the columns, on the iPad with the button at their right end: flag,
+  attachment, from, subject, tags, date, mailbox and size. **Reset columns** brings back the standard set.
 
 Where the message opens is up to you, with rows as well as with columns: beside the list, below it or
 in its place. Choose it under **Message position**: on the Mac in the **View** menu or the list's sort
@@ -71,6 +72,14 @@ message opens in the list's place.
 
 The columns you choose and their order apply to all your devices, the widths only to this one. Phones
 show the usual rows.
+
+## What stays above a message
+
+**Settings → Appearance → Above the message** says what stays in view while you scroll: **Scrolls with
+the message** (the default), **Subject stays** (the subject and its mailbox labels) or **Subject and
+sender stay** (also who wrote it, when, to whom and the tracker line; in a conversation each message's
+header stays until the next one pushes it away). The choice is for this device only. On Windows subject
+and sender always stay.
 
 ## Unified folders
 
@@ -178,6 +187,9 @@ Copies of the same message in several folders are shown once.
 A conversation row shows the sender (and how many messages it holds), the subject, the first
 words, up to two tags and small icons: crown for a VIP sender, pin, muted, follow-up set,
 attachment, star. Snoozed conversations show the time they come back instead of the date.
+
+In the web app, a right click on a conversation (or the menu key, or `Shift+F10`) opens its actions.
+On a link, a picture or selected text you get the browser's own menu.
 
 You can color a conversation's whole row: open its context menu (right-click, or press and hold;
 in the web app the **More** menu), choose **Color** and pick one of seven colors. **No color** takes it off again. A
@@ -309,7 +321,7 @@ the provider, so other mail programs do not see them.
 | Click the checkbox at the left of a row (it appears on hover), or press `X` | Selects that conversation. |
 | Shift-click a checkbox | Selects the range from the last one you clicked. |
 | The select menu above the list (the box with an arrow) | **Select** the first **10**, **25**, **50** or **100**, **Select visible** (the rows on screen) or **Select all**, which loads the rest of the list first. |
-| `⌘A` / `Ctrl+A` | Selects every loaded conversation. |
+| `⌘A` / `Ctrl+A` | Selects every loaded conversation. If the list has more, the web app offers **Select all 61 in Inbox** under the selection bar. |
 | **All 50** in the selection bar | Selects every conversation loaded so far. |
 | The **X** at the right of the selection bar, or `Esc` | Clears the selection. |
 

@@ -60,9 +60,9 @@ Spaltenlayout verwenden**.
   lässt sich nach **Von**, **Betreff**, **Datum** und **Größe**.
 - Ziehe einen Titel, um die Spalte zu verschieben: Er hebt sich ab, die anderen machen Platz, und eine
   farbige Stelle zeigt, wo er landet. Ziehe ihren Rand, um die Breite zu ändern.
+- Der kleine Kreis ganz links ist die Spalte „Ungelesen“.
 - Mit einem Rechtsklick auf die Titel wählst du die Spalten, auf dem iPad mit dem Knopf an ihrem
-  rechten Ende: Markierung, Anhang, Von, Betreff, Tags,
-  Datum, Postfach und Größe. **Spalten zurücksetzen** bringt die Standardauswahl zurück.
+  rechten Ende: Markierung, Anhang, Von, Betreff, Tags, Datum, Postfach und Größe. **Spalten zurücksetzen** bringt die Standardauswahl zurück.
 
 Wo sich die Nachricht öffnet, bestimmst du, bei Zeilen wie bei Spalten: neben der Liste, darunter
 oder an ihrer Stelle. Du wählst es unter **Position der Nachricht**: am Mac im Menü **Darstellung**
@@ -78,6 +78,14 @@ Aufteilung wieder her. Passen beide nicht nebeneinander, öffnet sich die Nachri
 
 Welche Spalten du wählst und ihre Reihenfolge gelten für alle deine Geräte, die
 Breiten nur für dieses. Handys zeigen die gewohnten Zeilen.
+
+## Was über einer Nachricht stehen bleibt
+
+**Einstellungen → Darstellung → Über der Nachricht** legt fest, was beim Scrollen sichtbar bleibt:
+**Scrollt mit** (Standard), **Betreff bleibt stehen** (Betreff und Postfach-Etiketten) oder **Betreff und
+Absender bleiben stehen** (auch Absender, Datum, Empfänger und die Tracker-Zeile; in einer Unterhaltung
+bleibt jeder Nachrichtenkopf stehen, bis der nächste ihn wegschiebt). Die Wahl gilt nur für dieses Gerät.
+Unter Windows bleiben Betreff und Absender immer stehen.
 
 ## Gemeinsame Ordner
 
@@ -195,6 +203,10 @@ Eine Unterhaltungszeile zeigt den Absender (und wie viele Nachrichten sie enthä
 die ersten Wörter, bis zu zwei Tags und kleine Symbole: Krone für einen VIP-Absender, Pin,
 stummgeschaltet, Nachfassen gesetzt, Anhang, Stern. Zurückgestellte Unterhaltungen zeigen statt
 des Datums die Zeit, zu der sie zurückkommen.
+
+In der Web-App öffnet ein Rechtsklick auf eine Unterhaltung (oder die Menütaste, oder
+`Umschalt+F10`) ihre Aktionen. Auf einem Link, einem Bild oder markiertem Text bekommst du das Menü
+des Browsers.
 
 Du kannst die ganze Zeile einer Unterhaltung einfärben: Öffne ihr Kontextmenü (Rechtsklick oder
 gedrückt halten), wähle **Farbe** (in der Web-App im Menü **Mehr** unter **Einfärben**) und eine der sieben Farben. **Keine Farbe** entfernt sie wieder.
@@ -337,7 +349,7 @@ synchronisiert, nicht beim Anbieter gespeichert, andere Mailprogramme sehen sie 
 | Klicke auf das Kästchen links in einer Zeile (es erscheint beim Darüberfahren) oder drücke `X` | Wählt diese Unterhaltung aus. |
 | Shift-Klick auf ein Kästchen | Wählt den Bereich ab dem zuletzt angeklickten aus. |
 | Das Auswahlmenü über der Liste (das Kästchen mit Pfeil) | **Auswählen**: die ersten **10**, **25**, **50** oder **100**, **Sichtbare auswählen** (die Zeilen auf dem Bildschirm) oder **Alle auswählen**, das vorher den Rest der Liste lädt. |
-| `⌘A` / `Ctrl+A` | Wählt jede geladene Unterhaltung aus. |
+| `⌘A` / `Ctrl+A` | Wählt jede geladene Unterhaltung aus. Hat die Liste mehr, bietet die Web-App unter der Auswahlleiste **Alle 61 in Posteingang auswählen** an. |
 | **Alle 50** in der Auswahlleiste | Wählt jede bisher geladene Unterhaltung aus. |
 | Das **X** rechts in der Auswahlleiste oder `Esc` | Hebt die Auswahl auf. |
 
