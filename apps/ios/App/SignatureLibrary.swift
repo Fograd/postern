@@ -310,7 +310,7 @@ struct SignatureLibraryEditor: View {
                 }
             }
         }
-        .interactiveDismissDisabled(dirty)
+        .asksBeforeDiscarding(dirty) { dismiss() }
     }
 
     private var usedBy: some View {
