@@ -21,7 +21,7 @@ import { ColorSubmenu } from "./colorMenu";
 import { dueLabel, FLAG_COLOR_NAMES, FlagSubmenu } from "./flagMenu";
 import { ColumnHeader } from "./ColumnHeader";
 import { behindSubject, fitWidths, gridTemplate, isPhone, loadWidths, normalizeColumns, saveWidths, shownColumns } from "./columns";
-import { anchoredScrollTop, buildItems, emptyKind, extendSelection, HEADER_HEIGHT, TABLE_HEAD_HEIGHT, TABLE_ROW_HEIGHT, TABLE_SECTION_HEIGHT, itemIndexOf, pinnedPrefix, revealTarget, rowHeight, rowPositions, rowRange, setSize, toggleSelection, viewTotal, withSearchSections, type ListItem, type ScrollAnchor } from "./listModel";
+import { keptSelection, anchoredScrollTop, buildItems, emptyKind, extendSelection, HEADER_HEIGHT, TABLE_HEAD_HEIGHT, TABLE_ROW_HEIGHT, TABLE_SECTION_HEIGHT, itemIndexOf, pinnedPrefix, revealTarget, rowHeight, rowPositions, rowRange, setSize, toggleSelection, viewTotal, withSearchSections, type ListItem, type ScrollAnchor } from "./listModel";
 import { openRow, openRowKey, rowSummary } from "./rows";
 import { useRowMenu } from "./RowMenu";
 import { inboxSplitsOf, SaveSearchButton } from "./SavedSearches";
@@ -470,7 +470,10 @@ export function ThreadList({ maxPreviewLines }: { maxPreviewLines?: number } = {
 
   useEffect(() => {
     ui.set({ listIds: navIds });
-  }, [navIds]);
+    if (!meta.loaded) return;
+    const kept = keptSelection(ui.get().selection, topIds.length ? [...navIds, ...topIds] : navIds);
+    if (kept) ui.set({ selection: kept });
+  }, [navIds, topIds, meta.loaded]);
 
   // A short list needs no best-of above it: the top results would only repeat it.
   const top = useMemo(() => (meta.complete && ids.length <= TOP_MIN_LIST ? [] : topIds), [meta.complete, ids.length, topIds]);
