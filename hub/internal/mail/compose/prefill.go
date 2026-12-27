@@ -152,6 +152,10 @@ func (s *Service) prefill(ctx context.Context, userID, mode, messageID string, d
 
 	date := originalDate(content)
 	loc, zone := i18n.ForUser(ctx, s.d.Settings, s.d.Store.R, userID, dev)
+	// A message without a From line still needs a name in front of "wrote:".
+	if msg.From.Name == "" && msg.From.Email == "" {
+		msg.From.Email = i18n.T(loc.Lang, "Unknown sender")
+	}
 	if plain {
 		in.PlainText = true
 		in.Text = plainQuoteBlock(mode, loc, zone, sig, below, &msg, date, originalText(content))

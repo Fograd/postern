@@ -732,5 +732,6 @@ var germanAPI = map[string]string{
 
 	// Reading: encrypted mail and disguised programs.
 	"Encrypted message": "Verschlüsselte Nachricht",
+	"Unknown sender":    "Unbekannter Absender",
 	"%s is a program, not a document. Don't open it unless you know why it was sent.": "%s ist ein Programm, kein Dokument. Öffne es nur, wenn du weißt, warum es geschickt wurde.",
 }

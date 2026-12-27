@@ -178,7 +178,9 @@ func (s *Service) rereadMessage(ctx context.Context, userID, msgID string) error
 	_, disguised := disguisedFile(parsed.Attachments)
 	warned := slices.ContainsFunc(m.Warnings, func(w mailapi.SecurityWarning) bool { return w.Kind == phish.KindDisguisedFile })
 	textChanged := content.Text != text || content.HTML != parsed.HTML
-	if textChanged || content.Encrypted != parsed.Encrypted || !maps.Equal(stored, now) || disguised && !warned && !m.Outgoing {
+	// A signed message once counted its signature as a file.
+	paperclip := parsed.Signed && m.HasAttachments && !slices.ContainsFunc(parsed.Attachments, func(a mailmime.Part) bool { return !a.Inline && !a.Calendar })
+	if textChanged || content.Encrypted != parsed.Encrypted || !maps.Equal(stored, now) || disguised && !warned && !m.Outgoing || paperclip {
 		if textChanged {
 			// The preview was made from the old reading.
 			if err := s.d.Store.Tx(ctx, func(tx *store.Tx) error {
