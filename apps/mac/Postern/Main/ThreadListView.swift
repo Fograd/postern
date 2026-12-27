@@ -1137,6 +1137,7 @@ private struct DraftsList: View {
 private struct OutboxList: View {
     let model: WindowModel
     @State private var confirmStop: OutboxItem?
+    @State private var confirmAgain: OutboxItem?
 
     var body: some View {
         let items = model.store.pendingOutbox
@@ -1152,12 +1153,16 @@ private struct OutboxList: View {
                             Text(o.to.map(\.displayName).joined(separator: ", ")).font(.system(size: 13, weight: .semibold)).lineLimit(1)
                             Text(o.subject.isEmpty ? String(localized: "(No Subject)") : o.subject).lineLimit(1)
                             if o.status == .failed {
-                                Text(o.error ?? String(localized: "Sending failed")).font(.caption).foregroundStyle(.red).lineLimit(2)
+                                Text(o.error ?? String(localized: "Sending failed")).font(.caption).foregroundStyle(.red).lineLimit(4).help(o.error ?? "")
+                            } else if let why = SendRecovery.notSentYet(o) {
+                                Text(why).font(.caption).foregroundStyle(.orange).lineLimit(4).help(why)
                             } else {
                                 Text("Sends \(o.sendAt.formatted(date: .abbreviated, time: .shortened))").font(.caption).foregroundStyle(.secondary)
                             }
                             HStack {
-                                Button(o.status == .failed ? "Try Again" : "Send Now") { sendNow(o) }
+                                Button(o.status == .failed ? "Try Again" : "Send Now") {
+                                    if o.maybeSent { confirmAgain = o } else { sendNow(o) }
+                                }
                                 Button(o.status == .failed ? "Edit" : "Stop and Edit…") {
                                     if o.status == .failed { stop(o) } else { confirmStop = o }
                                 }
@@ -1175,6 +1180,10 @@ private struct OutboxList: View {
                 Button("Cancel", role: .cancel) {}
             } message: { _ in
                 Text("It goes back to your drafts and won't be sent until you send it again.")
+            }
+            .confirmationDialog(SendRecovery.sendAgainQuestion, isPresented: Binding(get: { confirmAgain != nil }, set: { if !$0 { confirmAgain = nil } }), presenting: confirmAgain) { o in
+                Button("Send Again") { sendNow(o) }
+                Button("Cancel", role: .cancel) {}
             }
         }
     }

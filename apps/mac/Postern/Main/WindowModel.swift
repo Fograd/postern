@@ -237,6 +237,10 @@ final class WindowModel {
         nudges.close()
         detail?.close()
         markReadTask?.cancel()
+        if let r = inlineReply {
+            inlineReply = nil
+            Task { await r.closeAndKeep() }
+        }
     }
 
     // MARK: Query
@@ -1328,7 +1332,14 @@ final class WindowModel {
     func popOutInlineReply() {
         guard let r = inlineReply else { return }
         inlineReply = nil
-        compose(.init(kind: .draft(id: r.draftId)))
+        if r.isSafeOnHub {
+            r.handOver()
+            compose(.init(kind: .draft(id: r.draftId)))
+        } else {
+            // Not saved, or files still uploading: the same composer moves into the window.
+            ComposeModel.parked[r.copyKey] = r
+            compose(.init(kind: .resume(key: r.copyKey)))
+        }
     }
 
     func go(to item: SidebarItem) {

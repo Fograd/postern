@@ -81,6 +81,26 @@
         }
       }
     },
+    "%lld unsent messages saved to Drafts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld nicht gesendete E-Mails in Entwürfen gesichert"
+          }
+        }
+      }
+    },
+    "A file is still uploading. Quit anyway?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Datei wird noch hochgeladen. Trotzdem beenden?"
+          }
+        }
+      }
+    },
     "AI check: %lld of 100 – %@" : {
       "localizations" : {
         "de" : {
@@ -127,6 +147,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Immer benachrichtigen"
+          }
+        }
+      }
+    },
+    "An earlier version of this message has already been sent. Your latest changes are not in it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine frühere Version dieser Nachricht wurde schon gesendet. Deine letzten Änderungen sind darin nicht enthalten."
+          }
+        }
+      }
+    },
+    "An earlier version of this message is already being sent. Your latest changes are not in it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine frühere Version dieser Nachricht wird bereits gesendet. Deine letzten Änderungen sind darin nicht enthalten."
+          }
+        }
+      }
+    },
+    "An earlier version of this message is scheduled to be sent. Your latest changes are not in it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine frühere Version dieser Nachricht ist zum Senden geplant. Deine letzten Änderungen sind darin nicht enthalten."
           }
         }
       }
@@ -323,6 +373,16 @@
         }
       }
     },
+    "Couldn't Open This Draft" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Entwurf konnte nicht geöffnet werden"
+          }
+        }
+      }
+    },
     "Couldn't queue the action: %@" : {
       "localizations" : {
         "de" : {
@@ -339,6 +399,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Antwort konnte nicht eingeplant werden: %@"
+          }
+        }
+      }
+    },
+    "Couldn't read this file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei konnte nicht gelesen werden"
           }
         }
       }
@@ -449,6 +519,16 @@
         }
       }
     },
+    "It may already have been delivered. Send it again?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie ist vielleicht schon angekommen. Noch einmal senden?"
+          }
+        }
+      }
+    },
     "Keychain: %@" : {
       "localizations" : {
         "de" : {
@@ -505,6 +585,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Normal"
+          }
+        }
+      }
+    },
+    "Not saved. Your message is open again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht gespeichert. Deine Nachricht ist wieder geöffnet."
+          }
+        }
+      }
+    },
+    "Not sent yet: %@ Trying again %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht gesendet: %1$@ Nächster Versuch %2$@."
           }
         }
       }
@@ -575,6 +675,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In der Warteschlange"
+          }
+        }
+      }
+    },
+    "Quit Anyway" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trotzdem beenden"
           }
         }
       }
@@ -713,6 +823,36 @@
         }
       }
     },
+    "Saved to Drafts without “%@”, which could not be attached." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne „%@“ in den Entwürfen gespeichert, die Datei konnte nicht angehängt werden."
+          }
+        }
+      }
+    },
+    "Saving when the files are uploaded…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird gespeichert, sobald die Dateien hochgeladen sind…"
+          }
+        }
+      }
+    },
+    "Send Again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut senden"
+          }
+        }
+      }
+    },
     "Serif" : {
       "localizations" : {
         "de" : {
@@ -823,6 +963,16 @@
         }
       }
     },
+    "The message is kept, without that file." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Nachricht bleibt erhalten, ohne diese Datei."
+          }
+        }
+      }
+    },
     "The message text couldn't be loaded: %@" : {
       "localizations" : {
         "de" : {
@@ -873,12 +1023,42 @@
         }
       }
     },
+    "This message is being sent." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Nachricht wird gesendet."
+          }
+        }
+      }
+    },
     "This message is probably fake. The link opens %@." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Mail ist wahrscheinlich gefälscht. Der Link öffnet %@."
+          }
+        }
+      }
+    },
+    "This message is scheduled to be sent." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Nachricht ist zum Senden geplant."
+          }
+        }
+      }
+    },
+    "This message was already sent." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Nachricht wurde schon gesendet."
           }
         }
       }
@@ -919,6 +1099,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zwei-Faktor-Anmeldung an"
+          }
+        }
+      }
+    },
+    "Unsent message saved to Drafts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht gesendete Nachricht in den Entwürfen gespeichert"
           }
         }
       }
@@ -26385,6 +26575,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "„%@“ und sein Unterordner werden gelöscht."
+          }
+        }
+      }
+    },
+    "“%@” could not be attached. Your message is open again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ konnte nicht angehängt werden. Deine Nachricht ist wieder geöffnet."
           }
         }
       }
