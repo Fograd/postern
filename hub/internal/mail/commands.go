@@ -334,7 +334,7 @@ func (s *Service) applyToMessages(ctx context.Context, tx *store.Tx, userID, com
 			if err != nil {
 				return err
 			}
-			if isFolderOp(string(kind)) || kind == provider.OpSetSeen {
+			if !p.NoJournal && (isFolderOp(string(kind)) || kind == provider.OpSetSeen) {
 				now := make(map[string]*msgRow, len(part))
 				for _, m := range part {
 					now[m.ID] = m
@@ -693,14 +693,14 @@ func (s *Service) applyCommand(ctx context.Context, tx *store.Tx, userID string,
 		if err != nil {
 			return nil, err
 		}
-		return markedRead(msgs), s.applyToMessages(ctx, tx, userID, c.ID, msgs, provider.OpSetSeen, opParams{Value: true})
+		return markedRead(msgs), s.applyToMessages(ctx, tx, userID, c.ID, msgs, provider.OpSetSeen, opParams{Value: true, NoJournal: true})
 
 	case "view.markAllRead":
 		msgs, err := s.viewUnreadMessages(ctx, tx, userID, c)
 		if err != nil {
 			return nil, err
 		}
-		return markedRead(msgs), s.applyToMessages(ctx, tx, userID, c.ID, msgs, provider.OpSetSeen, opParams{Value: true})
+		return markedRead(msgs), s.applyToMessages(ctx, tx, userID, c.ID, msgs, provider.OpSetSeen, opParams{Value: true, NoJournal: true})
 
 	case "sender.vip", "sender.block", "sender.allowImages", "sender.screen":
 		u, err := senderCommandUpdate(c)

@@ -35,6 +35,9 @@ type opParams struct {
 	TargetFolderID string
 	SourceFolderID string
 	TagID          string
+	// NoJournal: the command is undone without command.restore (mark all
+	// read, which can be tens of thousands of messages, names what it read).
+	NoJournal bool
 }
 
 type opPayload struct {
