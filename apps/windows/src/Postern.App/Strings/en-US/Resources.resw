@@ -2968,7 +2968,7 @@
     <value>Signature saved</value>
   </data>
   <data name="Identities_Title" xml:space="preserve">
-    <value>Identities &amp; signatures</value>
+    <value>Identities</value>
   </data>
   <data name="Identities_WasAdded" xml:space="preserve">
     <value>{0} was added.</value>
@@ -7617,7 +7617,7 @@ Click to preview · right-click to save · drag to a folder</value>
     <comment>Extra search words for the section, space separated; German words, not translations of the English ones</comment>
   </data>
   <data name="SettingsNav_Identities" xml:space="preserve">
-    <value>Identities &amp; signatures</value>
+    <value>Identities</value>
     <comment>Settings section name (navigation pane, search, breadcrumb)</comment>
   </data>
   <data name="SettingsNav_Identities_Keywords" xml:space="preserve">
@@ -10570,5 +10570,164 @@ Click to preview · right-click to save · drag to a folder</value>
   </data>
   <data name="ComposePlace_Desc" xml:space="preserve">
     <value>You can move any message to its own window while you write.</value>
+  </data>
+  <data name="SettingsNav_Signatures" xml:space="preserve">
+    <value>Signatures</value>
+  </data>
+  <data name="SettingsNav_Signatures_Keywords" xml:space="preserve">
+    <value>signature sign-off handwritten company</value>
+  </data>
+  <data name="Signatures_Title" xml:space="preserve">
+    <value>Signatures</value>
+  </data>
+  <data name="Signatures_Description" xml:space="preserve">
+    <value>Write a signature once and choose which of your addresses use it.</value>
+  </data>
+  <data name="Signatures_OldHub" xml:space="preserve">
+    <value>Update your Hub to keep one list of signatures. Until then, each address has its own under Identities.</value>
+  </data>
+  <data name="Signatures_LoadWhat" xml:space="preserve">
+    <value>your signatures</value>
+  </data>
+  <data name="Signatures_Draw" xml:space="preserve">
+    <value>Draw</value>
+  </data>
+  <data name="Signatures_New" xml:space="preserve">
+    <value>New signature</value>
+  </data>
+  <data name="Signatures_NewEllipsis" xml:space="preserve">
+    <value>New signature…</value>
+  </data>
+  <data name="Signatures_None" xml:space="preserve">
+    <value>No signatures yet. Create your first one and choose which addresses use it.</value>
+  </data>
+  <data name="Signatures_Create" xml:space="preserve">
+    <value>Create a signature</value>
+  </data>
+  <data name="Signatures_Closing" xml:space="preserve">
+    <value>Name and closing line</value>
+  </data>
+  <data name="Signatures_Company" xml:space="preserve">
+    <value>Company</value>
+  </data>
+  <data name="Signatures_Handwritten" xml:space="preserve">
+    <value>Handwritten</value>
+  </data>
+  <data name="Signatures_Empty" xml:space="preserve">
+    <value>Empty</value>
+  </data>
+  <data name="Signatures_YourName" xml:space="preserve">
+    <value>Your name</value>
+  </data>
+  <data name="Signatures_Regards" xml:space="preserve">
+    <value>Kind regards</value>
+  </data>
+  <data name="Signatures_Role" xml:space="preserve">
+    <value>Your role</value>
+  </data>
+  <data name="Signatures_CompanyName" xml:space="preserve">
+    <value>Company name</value>
+  </data>
+  <data name="Signatures_Phone" xml:space="preserve">
+    <value>Phone number</value>
+  </data>
+  <data name="Signatures_Website" xml:space="preserve">
+    <value>www.example.com</value>
+  </data>
+  <data name="Signatures_Legal" xml:space="preserve">
+    <value>Legal notice: registered office, register number, managing directors</value>
+  </data>
+  <data name="Signatures_Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Signatures_EditTitle" xml:space="preserve">
+    <value>Edit signature</value>
+  </data>
+  <data name="Signatures_MoreFor" xml:space="preserve">
+    <value>More for {0}</value>
+  </data>
+  <data name="Signatures_Rename" xml:space="preserve">
+    <value>Rename…</value>
+  </data>
+  <data name="Signatures_RenameTitle" xml:space="preserve">
+    <value>Rename signature</value>
+  </data>
+  <data name="Signatures_RenameButton" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Signatures_Duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="Signatures_CopyName" xml:space="preserve">
+    <value>{0} copy</value>
+  </data>
+  <data name="Signatures_Delete" xml:space="preserve">
+    <value>Delete…</value>
+  </data>
+  <data name="Signatures_DeleteTitle" xml:space="preserve">
+    <value>Delete the signature “{0}”?</value>
+  </data>
+  <data name="Signatures_DeleteButton" xml:space="preserve">
+    <value>Delete signature</value>
+  </data>
+  <data name="Signatures_DeleteUnused" xml:space="preserve">
+    <value>No address uses it.</value>
+  </data>
+  <data name="Signatures_DeleteOne" xml:space="preserve">
+    <value>{0} uses it and will have no signature there.</value>
+  </data>
+  <data name="Signatures_DeleteMany" xml:space="preserve">
+    <value>These addresses use it and will have no signature there: {0}</value>
+  </data>
+  <data name="Signatures_WasDeleted" xml:space="preserve">
+    <value>The signature “{0}” was deleted.</value>
+  </data>
+  <data name="Signatures_Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Signatures_UsedNew" xml:space="preserve">
+    <value>{0} (new mail)</value>
+  </data>
+  <data name="Signatures_UsedReply" xml:space="preserve">
+    <value>{0} (replies and forwards)</value>
+  </data>
+  <data name="Signatures_NotUsed" xml:space="preserve">
+    <value>Not used by any address</value>
+  </data>
+  <data name="Signatures_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Signatures_Shared" xml:space="preserve">
+    <value>Changes apply everywhere this signature is used.</value>
+  </data>
+  <data name="Signatures_UsedBy" xml:space="preserve">
+    <value>Used by</value>
+  </data>
+  <data name="Signatures_UseForAll" xml:space="preserve">
+    <value>Use for all addresses</value>
+  </data>
+  <data name="Signatures_NewMail" xml:space="preserve">
+    <value>New mail</value>
+  </data>
+  <data name="Signatures_Replies" xml:space="preserve">
+    <value>Replies and forwards</value>
+  </data>
+  <data name="Signatures_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Signatures_DiscardTitle" xml:space="preserve">
+    <value>Discard your changes?</value>
+  </data>
+  <data name="Signatures_DiscardBody" xml:space="preserve">
+    <value>The signature stays as it was.</value>
+  </data>
+  <data name="Signatures_Discard" xml:space="preserve">
+    <value>Discard changes</value>
+  </data>
+  <data name="Identities_DescriptionLibrary" xml:space="preserve">
+    <value>The addresses you send from, each with its own name. A reply starts from the address the message was sent to.</value>
+  </data>
+  <data name="Identities_DeleteBodyLibrary" xml:space="preserve">
+    <value>You can no longer send from this address. Your signatures stay, and so does mail you already sent.</value>
   </data>
 </root>

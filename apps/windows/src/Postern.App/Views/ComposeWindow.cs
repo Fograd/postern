@@ -839,7 +839,11 @@ public sealed partial class ComposeWindow
         }
         var canRestore = _signatureRemoved && !_editor.IsPlain && !string.IsNullOrEmpty(_signature ?? SenderSignature());
         Item(Loc.Get("Compose_AddSignature"), "", "ComposeAddSignature", RestoreSignature, canRestore);
-        if (CurrentIdentity?.Signatures is { Count: > 0 } sigs)
+        // The whole library, the one assigned to this kind of message first (an older Hub: the sender's own).
+        var sigs = _signatureLibrary is { } library
+            ? SignatureLibrary.Choices(library, CurrentIdentity, _replyMode is not null).Select(s => new Signature { Id = s.Id, Name = s.Name, Html = s.Html }).ToList()
+            : CurrentIdentity?.Signatures ?? [];
+        if (sigs.Count > 0)
         {
             // Any of the sender's signatures for this message, or none.
             var sub = new MenuFlyoutSubItem { Text = Loc.Get("Compose_SignatureMenu"), Icon = new FontIcon { Glyph = "\uEE56" } };

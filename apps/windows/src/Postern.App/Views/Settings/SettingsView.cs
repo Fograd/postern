@@ -372,6 +372,7 @@ public sealed partial class SettingsView : Grid
         "devices" => new DevicesPage(ctx),
         "mailboxes" => new MailboxesPage(ctx),
         "identities" => new IdentitiesPage(ctx),
+        "signatures" => new SignaturesPage(ctx),
         "certificates" => new SigningPage(ctx),
         "spaces" => new SpacesPage(ctx),
         "tags" => new TagsPage(ctx),

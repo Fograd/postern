@@ -158,8 +158,22 @@ public sealed partial class ComposeWindow
         });
     }
 
+    /// <summary>The signature library, or null from a Hub without one (then the sender's own signatures).</summary>
+    private List<LibrarySignature>? _signatureLibrary;
+
     private async Task LoadIdentitiesAsync()
     {
+        if (_session.Has(Caps.SignatureLibrary))
+        {
+            try
+            {
+                _signatureLibrary = SignatureLibrary.Parse(await Api.GetJsonAsync("/api/v1/signatures"));
+            }
+            catch (PosternApiException e)
+            {
+                Log.Info("compose: signatures: " + e.Message);
+            }
+        }
         var r = await Api.GetJsonAsync("/api/v1/identities");
         _identities = (r?["identities"] as JsonArray ?? []).Select(IdentitySignatures.Parse).OfType<Identity>()
             .Where(i => i.Id.Length > 0)
