@@ -1241,7 +1241,9 @@ export interface SecurityWarning {
     /** The sender's domain looks made up (random letters and digits). */
     | "suspicious_domain"
     /** A link leads to an address that imitates a well-known company or hides where it goes. */
-    | "suspicious_link";
+    | "suspicious_link"
+    /** A file is a program whose name pretends to be a document. */
+    | "disguised_file";
   message: string;
 }
 
@@ -1402,6 +1404,9 @@ export interface MessageBody {
    *  attribute `data-quote` on exactly one element instead. Links carry `data-host` (the real
    *  host, punycode kept) and `data-mismatch` (the domain the link text shows, when it differs). */
   quoteLine?: number;
+  /** The message is encrypted and can't be read here: say so instead of showing an empty
+   *  message (its encrypted file, if any, is still listed and can be saved). */
+  encrypted?: "smime" | "pgp";
   /** PGP or S/MIME signature check; absent when the message is not signed. */
   signature?: MessageSignature;
   /** Companies behind the blocked trackers ("Mailchimp", "HubSpot"), unique, in order found.

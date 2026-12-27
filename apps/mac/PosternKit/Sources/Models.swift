@@ -27,10 +27,11 @@ public struct Address: Codable, Sendable, Hashable {
         email = try c.string(.email)
     }
 
-    /// The name when there is one, else the address.
+    /// The name when there is one, else the address; "Unknown sender" for a message that says
+    /// neither.
     public var displayName: String {
         if let name, !name.trimmingCharacters(in: .whitespaces).isEmpty { return name }
-        return email
+        return email.isEmpty ? String(localized: "Unknown sender") : email
     }
 }
 
@@ -783,6 +784,8 @@ public struct MessageBody: Decodable, Sendable, Hashable {
     /// Text bodies: 0-based index of the first line (split on "\n") of the trailing quoted
     /// history. nil when there is none, or from older Hubs (the client then looks itself).
     public var quoteLine: Int?
+    /// "smime" or "pgp": the message is encrypted and can't be read here.
+    public var encrypted: String?
     /// PGP or S/MIME signature check; nil when the message is not signed (or the Hub is older).
     public var signature: MessageSignature?
     /// Companies behind the blocked trackers, in order found (unnamed ones only count).
@@ -792,7 +795,7 @@ public struct MessageBody: Decodable, Sendable, Hashable {
     /// The sender asked for a read receipt (capability "readReceipts"); nil = no request to answer.
     public var readReceipt: ReadReceiptRequestState?
 
-    enum CodingKeys: String, CodingKey { case messageId, html, text, remoteContent, trackersBlocked, quoteLine, signature, trackers, linksCleaned, readReceipt }
+    enum CodingKeys: String, CodingKey { case messageId, html, text, remoteContent, trackersBlocked, quoteLine, encrypted, signature, trackers, linksCleaned, readReceipt }
 
     public init(messageId: ID, html: String?, text: String?, remoteContent: RemoteContent = .none, trackersBlocked: Int = 0, quoteLine: Int? = nil, signature: MessageSignature? = nil, trackers: [String] = [], linksCleaned: Int = 0) {
         self.messageId = messageId
@@ -816,10 +819,22 @@ public struct MessageBody: Decodable, Sendable, Hashable {
         remoteContent = try c.lenient(.remoteContent, fallback: RemoteContent.none)
         trackersBlocked = try c.int(.trackersBlocked)
         quoteLine = try c.decodeIfPresent(Int.self, forKey: .quoteLine)
+        encrypted = try? c.decodeIfPresent(String.self, forKey: .encrypted)
         signature = try? c.decodeIfPresent(MessageSignature.self, forKey: .signature)
         trackers = ((try? c.decodeIfPresent([String].self, forKey: .trackers)) ?? nil ?? []).filter { !$0.isEmpty }
         linksCleaned = (try? c.decodeIfPresent(Int.self, forKey: .linksCleaned)) ?? nil ?? 0
         readReceipt = try? c.decodeIfPresent(ReadReceiptRequestState.self, forKey: .readReceipt)
+    }
+}
+
+extension MessageBody {
+    /// What to say instead of an empty message when it is encrypted; nil when it isn't.
+    public var encryptedNotice: String? {
+        switch encrypted {
+        case "smime": String(localized: "This message is encrypted and Postern can't open it. Open it with a mail program that has your certificate, such as Apple Mail or Outlook.")
+        case "pgp": String(localized: "This message is encrypted and Postern can't open it. Open it with a program that has your PGP key, such as Thunderbird.")
+        default: nil
+        }
     }
 }
 

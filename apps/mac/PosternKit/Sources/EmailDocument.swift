@@ -156,14 +156,15 @@ public enum EmailDocument {
 
     /// Plain text as HTML, with web addresses as links.
     public static func textAsHTML(_ text: String) -> String {
-        let escaped = text
-            .replacingOccurrences(of: "&", with: "&amp;")
-            .replacingOccurrences(of: "<", with: "&lt;")
-            .replacingOccurrences(of: ">", with: "&gt;")
-            .replacingOccurrences(of: "\"", with: "&quot;")
-        let linked = escaped.replacing(/\bhttps?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)\]]/) { m in
-            "<a href=\"\(m.output)\">\(m.output)</a>"
+        func esc(_ s: String) -> String {
+            s.replacingOccurrences(of: "&", with: "&amp;")
+                .replacingOccurrences(of: "<", with: "&lt;")
+                .replacingOccurrences(of: ">", with: "&gt;")
+                .replacingOccurrences(of: "\"", with: "&quot;")
         }
+        let linked = TextLinks.pieces(in: text).map { p in
+            p.href.map { "<a href=\"\(esc($0))\">\(esc(p.text))</a>" } ?? esc(p.text)
+        }.joined()
         return "<pre class=\"mc-text\" dir=\"auto\">\(linked)</pre>"
     }
 

@@ -2872,4 +2872,7 @@ export const de: Record<string, string> = {
   "Select all in {place}": "Alles in {place} auswählen",
   "Above the message": "Über der Nachricht",
   "What stays in view while you scroll a message. This choice is for this device.": "Was beim Scrollen einer Nachricht sichtbar bleibt. Gilt nur für dieses Gerät.",
+  "Unknown sender": "Unbekannter Absender",
+  "This message is encrypted and Postern can't open it. Open it with a mail program that has your certificate, such as Apple Mail or Outlook.": "Diese Nachricht ist verschlüsselt und Postern kann sie nicht öffnen. Öffne sie mit einem E-Mail-Programm, das dein Zertifikat hat, etwa Apple Mail oder Outlook.",
+  "This message is encrypted and Postern can't open it. Open it with a program that has your PGP key, such as Thunderbird.": "Diese Nachricht ist verschlüsselt und Postern kann sie nicht öffnen. Öffne sie mit einem Programm, das deinen PGP-Schlüssel hat, etwa Thunderbird.",
 };

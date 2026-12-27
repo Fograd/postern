@@ -729,6 +729,11 @@ var germanAPI = map[string]string{
 	"Waiting for one of your devices to unlock your data.":                                                                     "Wartet darauf, dass eines deiner Geräte deine Daten entsperrt.",
 	"The mail provider rejected the mailbox credentials. Reconnect the mailbox and send again.":                                "Der Anbieter hat die Zugangsdaten des Postfachs abgelehnt. Verbinde das Postfach neu und sende noch einmal.",
 	"The mailbox or identity no longer exists.":                                                                                "Das Postfach oder den Absender gibt es nicht mehr.",
+
+	// Reading: encrypted mail and disguised programs.
+	"Encrypted message": "Verschlüsselte Nachricht",
+	"Unknown sender":    "Unbekannter Absender",
+	"%s is a program, not a document. Don't open it unless you know why it was sent.": "%s ist ein Programm, kein Dokument. Öffne es nur, wenn du weißt, warum es geschickt wurde.",
 }
 
 // Actions, undo and moves (mail/ops.go, restore.go, crossmove.go).

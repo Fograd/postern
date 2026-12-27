@@ -1,6 +1,46 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Unknown sender" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannter Absender"
+          }
+        }
+      }
+    },
+    "Attachments:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anhänge:"
+          }
+        }
+      }
+    },
+    "This message is encrypted and Postern can't open it. Open it with a mail program that has your certificate, such as Apple Mail or Outlook." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Nachricht ist verschlüsselt und Postern kann sie nicht öffnen. Öffne sie mit einem E-Mail-Programm, das dein Zertifikat hat, etwa Apple Mail oder Outlook."
+          }
+        }
+      }
+    },
+    "This message is encrypted and Postern can't open it. Open it with a program that has your PGP key, such as Thunderbird." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Nachricht ist verschlüsselt und Postern kann sie nicht öffnen. Öffne sie mit einem Programm, das deinen PGP-Schlüssel hat, etwa Thunderbird."
+          }
+        }
+      }
+    },
     "%lld mailbox has trouble getting mail" : {
       "localizations" : {
         "de" : {
