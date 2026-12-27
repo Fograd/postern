@@ -34,6 +34,7 @@ export type ErrorCode =
   | "forbidden"
   | "not_found"
   | "conflict"
+  | "already_sending" // 409: the draft is in the outbox (queued, sending or recently sent); details.item = the OutboxItem
   | "gone" // sync cursor expired → re-bootstrap
   | "too_large"
   | "rate_limited"
@@ -1900,7 +1901,12 @@ export interface OutboxItem {
   createdAt: ISODate;
   /** The conversation is archived once this is sent (SendRequest.archive). */
   archive?: boolean;
-  maybeSent?: boolean; // it may have been delivered: "Try again" asks first
+  /**
+   * Only with status "failed": the provider never confirmed the send, so the message may have been
+   * delivered. Ask before sending it again. A "scheduled" item with `error` was tried and waits for
+   * its next try at `sendAt`.
+   */
+  maybeSent?: boolean;
 }
 
 /**

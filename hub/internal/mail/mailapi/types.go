@@ -381,6 +381,9 @@ type OutboxItem struct {
 	CreatedAt     string    `json:"createdAt"`
 	// Archive: the conversation is archived once this is sent.
 	Archive bool `json:"archive,omitempty"`
+	// MaybeSent (failed only): it may have been delivered; sending it again
+	// can deliver it twice.
+	MaybeSent bool `json:"maybeSent,omitempty"`
 }
 
 // Template is protocol Template.
