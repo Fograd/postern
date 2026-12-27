@@ -31,10 +31,10 @@ enum ColumnList {
     static func smallest(_ c: ListColumn) -> CGFloat {
         switch c {
         case .flag, .attachment: 18
-        case .from: 100
-        case .subject: 130
+        case .from: 90
+        case .subject: 120
         case .tags: 56
-        case .date: 88
+        case .date: 80
         case .mailbox: 80
         case .size: 56
         }
@@ -117,7 +117,7 @@ struct ColumnHeader: View {
         .padding(.leading, ColumnList.inset + (selecting ? 40 : 0))
         .padding(.trailing, ColumnList.inset - ColumnList.spacing)
         .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
-        .background(.bar)
+        .background(Color(uiColor: .systemBackground))
         .overlay(alignment: .bottom) { Divider() }
         .sensoryFeedback(.selection, trigger: lifted?.order) { _, new in new != nil }
         .onChange(of: touching) { if touching == nil, lifted != nil { drop() } }

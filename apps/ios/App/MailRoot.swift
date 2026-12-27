@@ -195,7 +195,7 @@ private struct MailColumns: View {
     private var adaptiveSplit: some View {
         if let stacked {
             NavigationSplitView(columnVisibility: $columns, preferredCompactColumn: $compactColumn) {
-                MailboxesView(model: model, wide: true)
+                MailboxesView(model: model, wide: true).modifier(SwipeAway { columns = .detailOnly })
             } detail: {
                 NavigationStack {
                     ReadingSplit(place: stacked) { listColumn } message: { conversation }
@@ -208,7 +208,7 @@ private struct MailColumns: View {
             }
         } else {
             NavigationSplitView(columnVisibility: $columns, preferredCompactColumn: $compactColumn) {
-                MailboxesView(model: model, wide: width == .regular)
+                MailboxesView(model: model, wide: width == .regular).modifier(SwipeAway(enabled: width == .regular) { columns = .doubleColumn })
             } content: {
                 listColumn
             } detail: {
@@ -270,5 +270,19 @@ private struct MailColumns: View {
             return spam ? String(localized: "Permanently delete everything in Spam? This can’t be undone.")
                 : String(localized: "Permanently delete everything in Trash? This can’t be undone.")
         }
+    }
+}
+
+/// Mailboxes swiped to the left makes room, as in every app with a sidebar. (From the left edge it
+/// comes back: iOS does that.)
+private struct SwipeAway: ViewModifier {
+    var enabled = true
+    let hide: () -> Void
+
+    func body(content: Content) -> some View {
+        content.simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { value in
+            let t = value.translation, far = value.predictedEndTranslation.width
+            if t.width < -40, far < -120, abs(t.height) < abs(t.width) / 2 { withAnimation { hide() } }
+        }, isEnabled: enabled)
     }
 }

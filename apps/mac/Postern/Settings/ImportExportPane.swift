@@ -95,7 +95,7 @@ struct ImportExportPane: View {
         }
         .onChange(of: mailbox.wrappedValue) { _, m in folder.wrappedValue = folders(m).first?.id }
         Picker("Folder", selection: folder) {
-            ForEach(folders(mailbox.wrappedValue)) { f in Text(f.path.isEmpty ? f.name : f.path).tag(Optional(f.id)) }
+            ForEach(folders(mailbox.wrappedValue)) { f in Text(f.shownPath).tag(Optional(f.id)) }
         }
         .disabled(folders(mailbox.wrappedValue).isEmpty)
     }

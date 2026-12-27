@@ -304,7 +304,7 @@ public sealed partial class MailPage : UserControl
                     var showUnread = FolderRoles.ShowsUnread(f.Role);
                     items.Add(new NavItem
                     {
-                        Kind = NavKind.Folder, Key = "folder:" + f.Id, FolderId = f.Id, MailboxId = mb.Id, Label = f.Name, Title = $"{f.Name} · {mb.Email}",
+                        Kind = NavKind.Folder, Key = "folder:" + f.Id, FolderId = f.Id, MailboxId = mb.Id, Label = f.Title, Title = $"{f.Title} · {mb.Email}",
                         Glyph = FolderGlyph(f.Role), Indent = new Thickness(14 + depth * 14, 0, 0, 0),
                         Unread = showUnread ? UnreadText(f.UnreadCount) : "",
                         Query = f.Selectable ? new ThreadListQuery { View = "folder:" + f.Id } : null,

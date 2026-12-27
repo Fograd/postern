@@ -86,8 +86,8 @@ struct ConversationView: View {
         if detail.thread?.screened == true, let sender = detail.messages.last(where: { !$0.isDraft })?.from {
             ScreenerBanner(email: sender.email, name: sender.displayName, model: model)
                 .padding(.horizontal, 20)
-                .padding(.vertical, stays == .scrolls ? 0 : 12)
-                .padding(.bottom, stays == .scrolls ? 12 : 0)
+                .padding(.vertical, stays == .scrolls ? 0 : Gap.m)
+                .padding(.bottom, stays == .scrolls ? Gap.m : 0)
         }
         messages
         replyArea
@@ -349,7 +349,7 @@ struct MessageView: View {
                 } header: {
                     VStack(alignment: .leading, spacing: 0) {
                         headerRow
-                        if expanded, let line = trackersLine { trackers(line).padding(.leading, 68).padding(.trailing, 20).padding(.bottom, 10) }
+                        if expanded, let line = trackersLine { trackers(line).padding(.leading, Self.inset + 36 + Gap.m).padding(.trailing, Self.inset).padding(.bottom, Gap.m) }
                     }
                     .background(Color(nsColor: .textBackgroundColor))
                 }
@@ -481,8 +481,8 @@ struct MessageView: View {
                 }
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
+        .padding(.horizontal, Self.inset)
+        .padding(.vertical, Gap.m)
         .contentShape(Rectangle())
         .onTapGesture { Motion.animate(.snappy(duration: 0.2)) { detail.toggle(message.id) } }
         .onDrag { MessageFiles.dragProvider(for: message, api: store.api) }

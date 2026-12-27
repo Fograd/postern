@@ -229,6 +229,27 @@ public sealed record Folder
     public string? Color { get; init; }
     /// <summary>New mail that lands in this folder (by a rule or a server filter) notifies like inbox mail.</summary>
     public bool? Notify { get; init; }
+
+    /// <summary>The name to show: the app's own for the standard folders ("INBOX", "Deleted Items" are the
+    /// provider's), the folder's for the rest. Searches and rules use <see cref="Path"/>.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Title => StandardTitle ?? Name;
+
+    /// <summary>The same with the folders it is in ("Clients › Acme").</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string ShownPath => StandardTitle ?? (Path.Length > 0 ? Path : Name).Replace("/", " › ", StringComparison.Ordinal);
+
+    private string? StandardTitle => Role switch
+    {
+        FolderRoles.Inbox => Localization.Loc.Get("FolderName_Inbox"),
+        FolderRoles.Sent => Localization.Loc.Get("FolderName_Sent"),
+        FolderRoles.Drafts => Localization.Loc.Get("FolderName_Drafts"),
+        FolderRoles.Archive => Localization.Loc.Get("FolderName_Archive"),
+        FolderRoles.Trash => Localization.Loc.Get("FolderName_Trash"),
+        FolderRoles.Spam => Localization.Loc.Get("FolderName_Spam"),
+        FolderRoles.All => Localization.Loc.Get("FolderName_All"),
+        _ => null,
+    };
 }
 
 /// <summary>A folder's synced preferences (change feed entity "folderPref", PATCH /api/v1/folders/{id}).</summary>

@@ -961,7 +961,7 @@ final class WindowModel {
             do {
                 let saved = try await store.api.updateFolder(f.id, notify: on)
                 folderNotify[f.id] = saved.notify
-                ToastCenter.shared.show(on ? String(localized: "New mail in \(f.name) notifies you") : String(localized: "No notifications for \(f.name)"))
+                ToastCenter.shared.show(on ? String(localized: "New mail in \(f.title) notifies you") : String(localized: "No notifications for \(f.title)"))
             } catch {
                 folderNotify[f.id] = nil
                 ToastCenter.shared.show(String(localized: "Couldn't change the folder: \(error.localizedDescription)"))
@@ -1026,7 +1026,7 @@ final class WindowModel {
             case .spam: cmd = .messageSpam(messageIds: m, spam: true)
             default: cmd = .messageMove(messageIds: m, folderId: folder.id)
             }
-            act([cmd], label: String(localized: "Move"), undoable: false, note: String(localized: "Moved to \(folder.name)"))
+            act([cmd], label: String(localized: "Move"), undoable: false, note: String(localized: "Moved to \(folder.title)"))
             return
         }
         let ids = threadIds(keys)
@@ -1035,9 +1035,9 @@ final class WindowModel {
             // Another mailbox: the Hub copies the mail there and puts the originals in the trash. No undo for that.
             act([cmd], label: nil, undoable: false)
             let mailbox = store.mailbox(folder.mailboxId)?.title ?? ""
-            ToastCenter.shared.show(String(localized: "Moving to \(folder.name) in \(mailbox). The originals go to the trash."))
+            ToastCenter.shared.show(String(localized: "Moving to \(folder.title) in \(mailbox). The originals go to the trash."))
         } else {
-            act([cmd], label: String(localized: "Move"), note: String(localized: "Moved to \(folder.name)"))
+            act([cmd], label: String(localized: "Move"), note: String(localized: "Moved to \(folder.title)"))
         }
     }
 

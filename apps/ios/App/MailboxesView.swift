@@ -139,6 +139,7 @@ struct MailboxesView: View {
         }
         .listStyle(.insetGrouped)
         .focused($keyboardHere)
+        .focusEffectDisabled()
         .listSectionSpacing(wide ? .compact : .default)
         .contentMargins(.top, wide ? 4 : nil, for: .scrollContent)
         .scrollContentBackground(wide ? .hidden : .automatic)
@@ -206,7 +207,7 @@ struct MailboxesView: View {
             do {
                 _ = try await store.api.updateFolder(f.id, notify: on)
                 await store.pull()
-                model.toasts.show(on ? String(localized: "New mail in \(f.name) notifies you") : String(localized: "No more notifications for \(f.name)"))
+                model.toasts.show(on ? String(localized: "New mail in \(f.title) notifies you") : String(localized: "No more notifications for \(f.title)"))
             } catch {
                 notifyNow[f.id] = nil
                 model.toasts.show(String(localized: "That choice couldn’t be saved. Try again."))
@@ -265,7 +266,7 @@ struct MailboxesView: View {
             Label {
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 4) {
-                        Text(f.name).lineLimit(1)
+                        Text(f.title).lineLimit(1)
                         if notifyNow[f.id] ?? f.notify {
                             Image(systemName: "bell.fill").font(.caption2).foregroundStyle(.secondary)
                                 .accessibilityLabel(Text("Notifies about new mail"))

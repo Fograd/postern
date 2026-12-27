@@ -345,6 +345,33 @@ public enum FolderRole: String, Sendable, Hashable, CaseIterable {
     }
 }
 
+extension Folder {
+    /// The name to show: the app's own for the standard folders ("INBOX", "Deleted Items", "[Gmail]/All Mail"
+    /// are the provider's), the folder's for the rest. Searches and rules use `path`.
+    public var title: String { standardTitle ?? name }
+
+    /// The same with the folders it is in ("Clients/Acme").
+    public var shownPath: String { standardTitle ?? (path.isEmpty ? name : path) }
+
+    private var standardTitle: String? {
+        switch role {
+        case .inbox: String(localized: "folder.inbox", defaultValue: "Inbox")
+        case .sent: String(localized: "folder.sent", defaultValue: "Sent")
+        case .drafts: String(localized: "folder.drafts", defaultValue: "Drafts")
+        case .archive: String(localized: "folder.archive", defaultValue: "Archive")
+        case .trash: String(localized: "folder.trash", defaultValue: "Trash")
+        case .spam: String(localized: "folder.spam", defaultValue: "Spam")
+        case .all: String(localized: "folder.all", defaultValue: "All mail")
+        case .important, .starred, .custom: nil
+        }
+    }
+
+    /// Found by the name shown and by the provider's.
+    public func matches(_ words: String) -> Bool {
+        words.isEmpty || path.localizedCaseInsensitiveContains(words) || title.localizedCaseInsensitiveContains(words)
+    }
+}
+
 public struct Folder: Decodable, Sendable, Hashable, Identifiable {
     public var id: ID
     public var mailboxId: ID

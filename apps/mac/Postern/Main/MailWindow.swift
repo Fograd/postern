@@ -597,7 +597,7 @@ struct MailToolbar: CustomizableToolbarContent {
                 if !recent.isEmpty {
                     Section("Recent") {
                         ForEach(recent) { f in
-                            let title: String = model.store.mailboxes.count > 1 ? "\(f.path) – \(model.store.mailbox(f.mailboxId)?.title ?? "")" : f.path
+                            let title: String = model.store.mailboxes.count > 1 ? "\(f.shownPath) – \(model.store.mailbox(f.mailboxId)?.title ?? "")" : f.shownPath
                             Button(title) {
                                 model.move(model.selection, to: f)
                             }
@@ -608,7 +608,7 @@ struct MailToolbar: CustomizableToolbarContent {
                 ForEach(model.store.mailboxes) { mb in
                     Section(model.store.mailboxes.count > 1 ? mb.title : "") {
                         ForEach(model.store.folderTree(mailbox: mb.id).map(\.folder).filter(FolderModel.isMoveTarget)) { f in
-                            Button(f.path) { model.move(model.selection, to: f) }
+                            Button(f.shownPath) { model.move(model.selection, to: f) }
                         }
                     }
                 }

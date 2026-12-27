@@ -888,12 +888,12 @@ final class MailModel {
                 // Another mailbox: the Hub copies the mail there and puts the originals in the trash. No undo for that.
                 act(cmds)
                 let mailbox = store.mailbox(folder.mailboxId)?.title ?? ""
-                toasts.show(String(localized: "Moving to \(folder.name) in \(mailbox). The originals go to the trash."))
+                toasts.show(String(localized: "Moving to \(folder.title) in \(mailbox). The originals go to the trash."))
                 finished += 1
                 return
             }
         }
-        act(cmds, note: String(localized: "Moved to \(folder.name)"))
+        act(cmds, note: String(localized: "Moved to \(folder.title)"))
     }
 
     /// Dropped on a mailbox row: that mailbox's inbox (not the conversations' own inbox).

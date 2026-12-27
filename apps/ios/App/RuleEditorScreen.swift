@@ -180,7 +180,7 @@ struct RuleEditorScreen: View {
                 } label: {
                     HStack {
                         VStack(alignment: .leading) {
-                            Text(f.path).foregroundStyle(.primary)
+                            Text(f.shownPath).foregroundStyle(.primary)
                             if store.mailboxes.count > 1 { Text(store.mailbox(f.mailboxId)?.email ?? "").font(.caption).foregroundStyle(Ink.quiet) }
                         }
                         Spacer()
@@ -383,7 +383,7 @@ struct RuleEditorScreen: View {
         Picker("Folder", selection: Binding(get: { value }, set: { set($0) })) {
             Text("Pick a folder").tag("")
             ForEach(store.folders.filter { $0.role == .custom || $0.role == .archive }) { f in
-                Text(store.mailboxes.count > 1 ? "\(f.path) (\(store.mailbox(f.mailboxId)?.email ?? ""))" : f.path).tag(f.id)
+                Text(store.mailboxes.count > 1 ? "\(f.shownPath) (\(store.mailbox(f.mailboxId)?.email ?? ""))" : f.shownPath).tag(f.id)
             }
         }
     }

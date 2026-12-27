@@ -384,12 +384,12 @@ struct CommandPalette: View {
                 model.place = .mailbox(mb.id)
             })
             for f in store.folderTree(mailbox: mb.id).map(\.folder) where f.selectable && f.role == .custom && !f.hidden {
-                out.append(Item(id: "f:\(f.id)", title: String(localized: "Go to \(f.path)"), group: mb.title, symbol: "folder") {
+                out.append(Item(id: "f:\(f.id)", title: String(localized: "Go to \(f.shownPath)"), group: mb.title, symbol: "folder") {
                     model.place = .folder(f.id)
                 })
                 if open {
                     let ids = model.current
-                    out.append(Item(id: "mv:\(f.id)", title: String(localized: "Move to \(f.path)"), group: mb.title, symbol: "folder.badge.plus") {
+                    out.append(Item(id: "mv:\(f.id)", title: String(localized: "Move to \(f.shownPath)"), group: mb.title, symbol: "folder.badge.plus") {
                         model.move(ids, to: f)
                     })
                 }

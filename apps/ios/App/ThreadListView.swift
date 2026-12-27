@@ -69,6 +69,8 @@ struct ThreadListView: View {
         List(selection: selection) { rows }
         .listStyle(.plain)
         .focused($keyboardHere)
+        // The selection shows where the keyboard is; no frame around it as well.
+        .focusEffectDisabled()
         .environment(\.defaultMinListRowHeight, columns == nil ? 44 : 34)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { listWidth = $0 }
         .environment(\.editMode, $editMode)
@@ -81,9 +83,9 @@ struct ThreadListView: View {
                 OutOfOfficeBanner(store: store)
                 if let columns {
                     // Over the header, so the titles stand right on their columns.
-                    if showsFilters { filterChips.padding(.vertical, 6).background(.bar) }
-                    if model.isSearching { SearchChipRow(model: model).padding(.vertical, 6).background(.bar) }
-                    if showsActiveFilters { activeFilters.padding(.vertical, 6).background(.bar) }
+                    if showsFilters { filterChips.padding(.vertical, 6).background(Color(uiColor: .systemBackground)) }
+                    if model.isSearching { SearchChipRow(model: model).padding(.vertical, 6).background(Color(uiColor: .systemBackground)) }
+                    if showsActiveFilters { activeFilters.padding(.vertical, 6).background(Color(uiColor: .systemBackground)) }
                     ColumnHeader(model: model, columns: store.settings.listColumns, shown: columns.shown, widths: columns.widths, selecting: selecting)
                 }
             }
@@ -100,11 +102,11 @@ struct ThreadListView: View {
         .onSubmit(of: .search) { model.submitSearch() }
     }
 
-    /// In the bar where the list has the whole width: a field below the bar comes in late when a
-    /// message closes, and takes a line from the list.
+    /// In the bar with the column layout: a field below the bar comes in late when a message closes,
+    /// can stay behind over it, and takes a line from the list.
     private var searchPlace: SearchFieldPlacement {
         guard wide else { return .automatic }
-        return place == .instead ? .toolbar : .navigationBarDrawer(displayMode: .always)
+        return place != nil ? .toolbar : .navigationBarDrawer(displayMode: .always)
     }
 
     /// The columns on screen and their widths; nil while the list shows rows.
@@ -493,12 +495,19 @@ struct ThreadListView: View {
         ToolbarItem(placement: .principal) {
             ZStack {
                 // This item takes the title's place, so beside other columns it says it itself.
-                if wide && !showsBanner {
+                if wide && !showsBanner && (place == nil || selecting) {
                     Text(selecting ? String(localized: "\(picked.count) selected") : model.title).font(.headline).lineLimit(1)
                 }
                 banner
             }
                 .animation(.snappy(duration: 0.25), value: [longOffline && store.connection != .online, store.hubOnline, store.locked, store.isUpdatingHub])
+        }
+        if place != nil && !selecting {
+            // Over the list it names, not somewhere in the middle of a wide bar.
+            ToolbarItem(placement: .topBarLeading) {
+                Text(model.title).font(.title3.bold()).lineLimit(1).fixedSize().accessibilityAddTraits(.isHeader)
+            }
+            .sharedBackgroundVisibility(.hidden)
         }
         if selecting {
             ToolbarItem(placement: .topBarLeading) { selectMenu }

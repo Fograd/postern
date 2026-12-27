@@ -10463,6 +10463,27 @@ Click to preview · right-click to save · drag to a folder</value>
   <data name="MailAi_CheckFailed" xml:space="preserve">
     <value>The AI check didn't work. {0}</value>
   </data>
+  <data name="FolderName_Inbox" xml:space="preserve">
+    <value>Inbox</value>
+  </data>
+  <data name="FolderName_Sent" xml:space="preserve">
+    <value>Sent</value>
+  </data>
+  <data name="FolderName_Drafts" xml:space="preserve">
+    <value>Drafts</value>
+  </data>
+  <data name="FolderName_Archive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="FolderName_Trash" xml:space="preserve">
+    <value>Trash</value>
+  </data>
+  <data name="FolderName_Spam" xml:space="preserve">
+    <value>Spam</value>
+  </data>
+  <data name="FolderName_All" xml:space="preserve">
+    <value>All mail</value>
+  </data>
   <data name="Column_Unread" xml:space="preserve">
     <value>Unread</value>
   </data>

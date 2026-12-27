@@ -110,8 +110,8 @@ public sealed class ImportExportPage : SettingsPage
         {
             folder.Items.Clear();
             var mb = mailbox.SelectedIndex >= 0 ? mailboxes[mailbox.SelectedIndex] : null;
-            folders = mb is null ? [] : Ctx.State.FoldersOf(mb.Id).Where(f => f.Selectable).OrderBy(f => f.Role == FolderRoles.Inbox ? 0 : 1).ThenBy(f => string.IsNullOrEmpty(f.Path) ? f.Name : f.Path, StringComparer.CurrentCultureIgnoreCase).ToList();
-            foreach (var f in folders) folder.Items.Add(string.IsNullOrEmpty(f.Path) ? f.Name : f.Path);
+            folders = mb is null ? [] : Ctx.State.FoldersOf(mb.Id).Where(f => f.Selectable).OrderBy(f => f.Role == FolderRoles.Inbox ? 0 : 1).ThenBy(f => f.ShownPath, StringComparer.CurrentCultureIgnoreCase).ToList();
+            foreach (var f in folders) folder.Items.Add(f.ShownPath);
             folder.SelectedIndex = folders.Count > 0 ? 0 : -1;
             picked(folders.Count > 0 ? folders[0].Id : null);
         }

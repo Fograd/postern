@@ -10234,6 +10234,27 @@ Klicken für die Vorschau · Rechtsklick zum Speichern · in einen Ordner ziehen
   <data name="MailAi_CheckFailed" xml:space="preserve">
     <value>Die KI-Prüfung hat nicht geklappt. {0}</value>
   </data>
+  <data name="FolderName_Inbox" xml:space="preserve">
+    <value>Posteingang</value>
+  </data>
+  <data name="FolderName_Sent" xml:space="preserve">
+    <value>Gesendet</value>
+  </data>
+  <data name="FolderName_Drafts" xml:space="preserve">
+    <value>Entwürfe</value>
+  </data>
+  <data name="FolderName_Archive" xml:space="preserve">
+    <value>Archiv</value>
+  </data>
+  <data name="FolderName_Trash" xml:space="preserve">
+    <value>Papierkorb</value>
+  </data>
+  <data name="FolderName_Spam" xml:space="preserve">
+    <value>Spam</value>
+  </data>
+  <data name="FolderName_All" xml:space="preserve">
+    <value>Alle E-Mails</value>
+  </data>
   <data name="Column_Unread" xml:space="preserve">
     <value>Ungelesen</value>
   </data>
