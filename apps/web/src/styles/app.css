@@ -715,7 +715,8 @@ button.health-btn::after {
 .pane-bottom .list-pane {
   width: auto;
   height: 44%;
-  min-height: 220px;
+  /* Its head and five conversations (MailLayout); a lower window shows list or message, not both. */
+  min-height: var(--list-min, 220px);
   border-right: 0;
   border-bottom: 1px solid var(--line);
 }
@@ -806,9 +807,10 @@ button.health-btn::after {
   padding: 6px 0 6px 6px;
 }
 
+/* The title keeps its room; the controls beside it give way first. */
 .list-heading {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 auto;
+  max-width: 62%;
   display: grid;
 }
 
@@ -3230,6 +3232,7 @@ mark.hl {
     width: 100%;
     min-width: 0;
     height: auto;
+    min-height: 0;
     border: 0;
   }
   .reading-pane {
@@ -4563,7 +4566,9 @@ mark.hl {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 36px;
+  overflow: hidden;
   max-width: 9.5rem;
   height: 28px;
   margin-right: 4px;
@@ -4585,6 +4590,23 @@ mark.hl {
   background: var(--accent-soft);
   box-shadow: none;
   color: var(--accent-text);
+}
+
+.account-menu-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-menu-btn .account-menu-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.select-rest {
+  padding: 0 10px 8px;
+  text-align: center;
+  font-size: 12.5px;
 }
 
 .account-menu-btn svg {
@@ -4875,8 +4897,37 @@ mark.hl {
 
 /* ── Column layout: the list as a table ─────────────────────────────── */
 
+/* Beside a message: the width is worked out in MailLayout, and can be dragged. */
 .app.pane-right.is-columns .list-pane {
-  width: min(clamp(420px, 56%, 820px), calc(100% - 380px));
+  width: var(--list-split, clamp(380px, 56%, 820px));
+  min-width: 0;
+}
+
+/* The list pane draws the line itself; the handle lies over it. */
+.list-divider {
+  position: relative;
+  z-index: 4;
+  flex: none;
+  width: 9px;
+  margin: 0 -4px 0 -5px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.list-divider:hover::after,
+.list-divider:active::after,
+.list-divider:focus-visible::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 3px;
+  background: var(--accent);
+}
+
+.list-divider:focus-visible {
+  outline: none;
 }
 
 .col-head-group {
