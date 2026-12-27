@@ -443,6 +443,16 @@
         }
       }
     },
+    "Draft deleted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entwurf gelöscht"
+          }
+        }
+      }
+    },
     "Edit Folders" : {
       "localizations" : {
         "de" : {
@@ -609,6 +619,16 @@
         }
       }
     },
+    "Keep Editing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter bearbeiten"
+          }
+        }
+      }
+    },
     "Keychain: %@" : {
       "localizations" : {
         "de" : {
@@ -635,6 +655,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Damit lässt sich eine Mail mit deinem eigenen KI-Dienst prüfen."
+          }
+        }
+      }
+    },
+    "Loading message…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachricht wird geladen…"
           }
         }
       }
@@ -725,6 +755,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Newsletter"
+          }
+        }
+      }
+    },
+    "No subscriptions left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine aktiven Abos"
+          }
+        }
+      }
+    },
+    "Nothing unsubscribed yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nichts abbestellt"
           }
         }
       }

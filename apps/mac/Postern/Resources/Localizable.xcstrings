@@ -333,6 +333,16 @@
         }
       }
     },
+    "Couldn't delete the draft: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entwurf konnte nicht gelöscht werden: %@"
+          }
+        }
+      }
+    },
     "Couldn't queue the action: %@" : {
       "localizations" : {
         "de" : {
@@ -579,12 +589,32 @@
         }
       }
     },
+    "No subscriptions left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine aktiven Abos"
+          }
+        }
+      }
+    },
     "Normal" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Normal"
+          }
+        }
+      }
+    },
+    "Nothing unsubscribed yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nichts abbestellt"
           }
         }
       }
