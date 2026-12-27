@@ -54,6 +54,7 @@ Scam mail often carries a well-known name on a made-up address, such as "DHL Pak
 The banner shows the address the message really came from, with the part that says who owns it in
 bold (`x7kqz2.top` above; anyone can put `dhl` in front of their own domain), and what Postern
 noticed. **Move to Spam** gets rid of it. **This is safe** removes the warning on all your devices.
+Where the reading pane is low, the Windows app leaves the reasons out; **Why?** shows them.
 
 No mark doesn't mean that a message is genuine: Postern never calls mail "safe". What is checked is
 listed in [Mail rendering security](../security/mail-rendering.md#phishing-checks).

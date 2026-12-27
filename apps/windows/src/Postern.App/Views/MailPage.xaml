@@ -1009,6 +1009,8 @@
                                     <compose:WrapPanel x:Name="RiskButtons" HorizontalSpacing="8" VerticalSpacing="6" Margin="0,6,0,0" StretchLast="False">
                                         <Button x:Name="RiskSpam" x:Uid="MailRisk_MoveToSpam" Click="OnRiskSpam" AutomationProperties.AutomationId="RiskMoveToSpam" />
                                         <Button x:Name="RiskSafe" x:Uid="MailRisk_ThisIsSafe" Click="OnRiskSafe" AutomationProperties.AutomationId="RiskSafe" />
+                                        <!-- A low reading pane shows the box without its reasons; this brings them. -->
+                                        <Button x:Name="RiskWhy" x:Uid="MailRisk_Why" Click="OnRiskWhy" Visibility="Collapsed" AutomationProperties.AutomationId="RiskWhy" />
                                     </compose:WrapPanel>
                                 </StackPanel>
                             </Grid>

@@ -695,6 +695,8 @@ public sealed partial class ComposeWindow
         Closed += (_, _) => _session.SettingsChanged -= OnSettingsChanged;
 
         // Keys anywhere in the window (the text reports its own through ComposeEditor.Command).
+        // Before anything answers the key: Esc closes an open list or menu first, the message only after that.
+        _root.PreviewKeyDown += (_, e) => { if (e.Key == VirtualKey.Escape) _escForPopup = AnyPopupOpen(); };
         _root.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(OnKeyDown), true);
     }
 
@@ -724,14 +726,25 @@ public sealed partial class ComposeWindow
             e.Handled = true;
             _ = SaveNowAsync();
         }
-        else if (e.Key == VirtualKey.Escape && !e.Handled && !AnyPopupOpen() && !UnderConversation)
+        // An address field says it handled Esc even with no suggestions open.
+        else if (e.Key == VirtualKey.Escape && (!e.Handled || InSuggestBox(e.OriginalSource)) && !_escForPopup && !AnyPopupOpen() && !UnderConversation)
         {
             e.Handled = true;
             _ = CloseAndKeepAsync();
         }
     }
 
-    private bool AnyPopupOpen() => _root.XamlRoot is { } xr && VisualTreeHelper.GetOpenPopupsForXamlRoot(xr).Count > 0;
+    private bool _escForPopup;
+
+    /// <summary>A menu, a list or a dialog is open; a tooltip doesn't count.</summary>
+    private bool AnyPopupOpen() => _root.XamlRoot is { } xr && VisualTreeHelper.GetOpenPopupsForXamlRoot(xr).Any(p => p.Child is not ToolTip);
+
+    private static bool InSuggestBox(object? source)
+    {
+        for (var at = source as DependencyObject; at is not null; at = VisualTreeHelper.GetParent(at))
+            if (at is AutoSuggestBox) return true;
+        return false;
+    }
 
     private async Task OnEditorCommandAsync(string c)
     {

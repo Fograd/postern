@@ -10261,6 +10261,9 @@ Klicken für die Vorschau · Rechtsklick zum Speichern · in einen Ordner ziehen
   <data name="MailRisk_ThisIsSafe.Content" xml:space="preserve">
     <value>Das ist sicher</value>
   </data>
+  <data name="MailRisk_Why.Content" xml:space="preserve">
+    <value>Warum?</value>
+  </data>
   <data name="MailRisk_MarkedSafe" xml:space="preserve">
     <value>Als sicher markiert</value>
   </data>

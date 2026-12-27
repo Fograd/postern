@@ -10490,6 +10490,9 @@ Click to preview · right-click to save · drag to a folder</value>
   <data name="MailRisk_ThisIsSafe.Content" xml:space="preserve">
     <value>This is safe</value>
   </data>
+  <data name="MailRisk_Why.Content" xml:space="preserve">
+    <value>Why?</value>
+  </data>
   <data name="MailRisk_MarkedSafe" xml:space="preserve">
     <value>Marked as safe</value>
   </data>

@@ -58,6 +58,7 @@ Der Hinweis zeigt die Adresse, von der die Nachricht wirklich kam. Der Teil, der
 gehört, ist fett (oben `x7kqz2.top`; `dhl` kann jeder vor seine eigene Domain setzen). Darunter
 steht, was Postern aufgefallen ist. **In Spam verschieben** räumt die Mail weg. **Das ist sicher**
 entfernt die Warnung auf allen deinen Geräten.
+Ist der Lesebereich niedrig, lässt die Windows-App die Gründe weg; **Warum?** zeigt sie.
 
 Keine Markierung heißt nicht, dass eine Nachricht echt ist: Postern nennt Mails nie „sicher“. Was
 geprüft wird, steht unter [Sicherheit bei der Anzeige von
