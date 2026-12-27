@@ -188,6 +188,8 @@ extension PushCenter {
 final class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         WatchLink.shared.activate()
+        // Follows the app and its windows from the start, also when only a second window comes back.
+        _ = AppLock.shared
         let center = UNUserNotificationCenter.current()
         center.delegate = self
         // The actions change mail without opening the app, so they ask for Face ID, Touch ID or
