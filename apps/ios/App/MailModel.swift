@@ -133,6 +133,8 @@ final class MailModel {
     /// The folder whose Delete Folder question is showing.
     var folderToDelete: Folder?
     var composing: ComposeRequest?
+    /// A request that waits for the message on screen to be closed by hand.
+    var heldCompose: ComposeRequest?
     /// Whose card is open, and from which message. Held here, not in the conversation:
     /// the conversation rebuilds as a message loads, which would close the card again.
     var personCard: PersonCard?
@@ -1003,11 +1005,36 @@ final class MailModel {
 
     // MARK: Compose
 
+    /// Shows a message to write (nil: closes the editor for something else). A message being
+    /// written is saved first; when it can't be, it stays and the new one waits.
+    func present(_ request: ComposeRequest?) {
+        guard let current = composing, let writing = ComposeModel.showing(current.id) else {
+            composing = request
+            return
+        }
+        Task {
+            guard let closed = await writing.makeWay() else {
+                heldCompose = request
+                if request != nil { toasts.show(String(localized: "Close this message first; the new one opens then.")) }
+                return
+            }
+            if case .saved = closed { toasts.show(String(localized: "Saved to Drafts")) }
+            composing = request
+        }
+    }
+
+    /// The editor closed: what waited for it opens.
+    func composeClosed() {
+        guard let held = heldCompose else { return }
+        heldCompose = nil
+        composing = held
+    }
+
     func compose() {
         // A new message from the mailbox on screen, when one is.
         var identity: ID?
         if case .mailbox(let id) = shown { identity = store.identities.first { $0.mailboxId == id }?.id }
-        composing = .new(identityId: identity)
+        present(.new(identityId: identity))
     }
 
     func reply(_ mode: ReplyMode, to message: Message) {
@@ -1023,6 +1050,6 @@ final class MailModel {
     }
 
     func open(draft: ID) {
-        composing = ComposeRequest(kind: .draft(id: draft))
+        present(ComposeRequest(kind: .draft(id: draft)))
     }
 }
