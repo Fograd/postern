@@ -348,9 +348,9 @@ Tastenkürzel wirken auf die ganze Auswahl.
 ## Abbestellen mit einem Klick
 
 Trägt eine Nachricht einen `List-Unsubscribe`-Header, zeigt die Kopfzeile der Unterhaltung eine
-Schaltfläche **Abbestellen**. Sie fragt **Von Sender abbestellen?** (**Der Absender wird gebeten,
-nichts mehr zu senden. Mail, die du schon hast, bleibt, wo sie ist.**) und bietet **Abbestellen
-und archivieren** an, was die Unterhaltung archiviert und dann:
+Schaltfläche **Abbestellen**. Sie fragt zuerst nach. Bei Mail im Posteingang wählst du zwischen
+**Abbestellen und archivieren**, was auch die Unterhaltung archiviert, und **Nur abbestellen**. Mail
+an anderen Orten, etwa im Papierkorb, bleibt, wo sie ist. Danach:
 
 | Was der Absender anbietet | Was Postern tut | Was du siehst |
 |---|---|---|
@@ -361,7 +361,7 @@ und archivieren** an, was die Unterhaltung archiviert und dann:
 Bietet eine Liste mehreres an, nutzt Postern es in dieser Reihenfolge: erst der eine Klick, dann
 die Webseite, dann die E-Mail. Webseiten müssen HTTPS verwenden. Die Abbestell-Mail ist eine
 normale Nachricht aus deinem Postfach, dein Anbieter kann also eine Kopie unter Gesendet ablegen.
-Die Unterhaltung wird erst archiviert, wenn das Abbestellen geklappt hat.
+Wenn du auch archivieren gewählt hast, passiert das erst, wenn das Abbestellen geklappt hat.
 
 Der Hub kontaktiert für den einen Klick nur öffentliche Internetadressen. Klappt nichts, zum
 Beispiel weil die Anfrage scheitert und die E-Mail nicht gesendet werden kann, siehst du

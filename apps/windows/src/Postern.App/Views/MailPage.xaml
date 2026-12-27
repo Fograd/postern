@@ -858,7 +858,7 @@
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="4,0,12,0">
                             <TextBlock x:Name="ReaderPos" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,6,0"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AutomationId="ReaderPos" />
-                            <Button x:Name="ReaderNewer" Click="OnReaderNewer" Background="Transparent" BorderThickness="0" Padding="8"
+                            <Button x:Name="ReaderNewer" Click="OnReaderNewer" Background="Transparent" BorderThickness="0" Padding="8" Width="32"
                                     x:Uid="MailPage_ReaderNewer" AutomationProperties.AutomationId="ReaderNewer">
                                 <FontIcon Glyph="&#xE70E;" FontSize="12" />
                             </Button>

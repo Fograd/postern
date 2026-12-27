@@ -57,6 +57,8 @@ smaller corner.
 - **Grey: you can only read it.** Two greys, no more (`secondary`, and `tertiary` for hints).
 - **Neutral symbols** (close, disclosure arrows, tool bars of the desktop apps) may be grey when their
   shape and place make clear that they are buttons; they get a hover or press state.
+- **Hover shows.** Whatever the pointer is on and can click gets a soft, rounded fill that is plain to see on
+  its surface: at least 9 % black in light mode, 14 % white in dark mode. Set once for the whole app.
 - **Switched off**: the system's disabled look, only for things that really are.
 - Red, orange and green keep their meaning: danger, attention, done.
 - SwiftUI: `.secondary` inside a `Button` or `Menu` label is a faded accent. Use `Ink.quiet`.
@@ -70,14 +72,23 @@ smaller corner.
 - The more precise line wins, the general one goes.
 - Numbers go through the plural rules ("1 tracker", "2 trackers"), in English and German.
 
-## 6. Sizes
+## 6. Dialogs
+
+- **The thing you came to do, on its own, is always there.** When a button does more ("Unsubscribe and
+  archive"), a second one does only what was asked ("Unsubscribe only"). The sensible choice is the main
+  button; the other stands beside it.
+- An extra is only offered where it makes sense (no "archive" for mail in Trash).
+- The main action has the accent, never Cancel. What can't be undone is red, and Enter then cancels.
+- Buttons are as wide as their words need, in German too.
+
+## 7. Sizes
 
 - Tap area at least 44 × 44 on phones and iPad, 32 × 32 on the web, 28 × 28 in the desktop apps, also
   when the symbol is smaller.
 - Text only in the platform's text styles, so it follows the reading size the user chose. At most
   three sizes in one block.
 
-## 7. Before it is done
+## 8. Before it is done
 
 1. Take a picture. Draw the vertical and horizontal lines through it. Everything must sit on one.
 2. Name every coloured thing: can it be tapped? Name every grey one: can it not?

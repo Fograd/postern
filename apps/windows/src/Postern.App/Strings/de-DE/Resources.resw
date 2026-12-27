@@ -3510,10 +3510,10 @@
     <value>Nicht mehr angepinnt</value>
   </data>
   <data name="MailAct_UnsubscribeBody" xml:space="preserve">
-    <value>Postern bittet den Absender, dir nichts mehr zu schicken, und archiviert diese Unterhaltung.</value>
+    <value>Postern bittet den Absender, dir nichts mehr zu schicken.</value>
   </data>
-  <data name="MailAct_UnsubscribeButton" xml:space="preserve">
-    <value>Abbestellen und archivieren</value>
+  <data name="MailAct_UnsubscribeOnly" xml:space="preserve">
+    <value>Nur abbestellen</value>
   </data>
   <data name="MailAct_Unsubscribed" xml:space="preserve">
     <value>Abbestellt. Du solltest von diesem Verteiler keine Mails mehr bekommen.</value>

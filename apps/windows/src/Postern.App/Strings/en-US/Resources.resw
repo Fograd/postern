@@ -3607,10 +3607,10 @@
     <value>Unpinned</value>
   </data>
   <data name="MailAct_UnsubscribeBody" xml:space="preserve">
-    <value>Postern asks the sender to stop and archives this conversation.</value>
+    <value>Postern asks the sender to stop sending to you.</value>
   </data>
-  <data name="MailAct_UnsubscribeButton" xml:space="preserve">
-    <value>Unsubscribe and archive</value>
+  <data name="MailAct_UnsubscribeOnly" xml:space="preserve">
+    <value>Unsubscribe only</value>
   </data>
   <data name="MailAct_Unsubscribed" xml:space="preserve">
     <value>Unsubscribed. You shouldn't get more mail from this list.</value>

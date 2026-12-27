@@ -1232,7 +1232,7 @@ function ThreadView({ threadId }: { threadId: ID }) {
                   <BellOff aria-hidden /> {t("Muted")}
                 </span>
               )}
-              {unsub && thread?.risk !== "dangerous" && <UnsubscribeButton threadId={threadId} sender={thread?.lastFrom} />}
+              {unsub && thread?.risk !== "dangerous" && <UnsubscribeButton threadId={threadId} sender={thread?.lastFrom} inInbox={!!thread?.inInbox} />}
             </div>
             {aiAvailable && <AiSummary threadId={threadId} />}
           </header>
@@ -1329,9 +1329,15 @@ function SendingReplies({ threadId, subject }: { threadId: ID; subject: string }
   );
 }
 
-function UnsubscribeButton({ threadId, sender }: { threadId: ID; sender?: Address }) {
+/** Archiving comes along only when chosen, and only for mail in the Inbox: mail in Trash or Archive stays there. */
+function UnsubscribeButton({ threadId, sender, inInbox }: { threadId: ID; sender?: Address; inInbox: boolean }) {
   const [open, setOpen] = useState(false);
   const actions = useThreadActions();
+  const run = (archive: boolean) => {
+    setOpen(false);
+    // Archived only once the unsubscribe worked: a failure leaves the conversation where it is.
+    void actions.unsubscribe(threadId).then((ok) => ok && archive && actions.archive([threadId]));
+  };
   return (
     <>
       <button type="button" className="chip chip-action" onClick={() => setOpen(true)}>
@@ -1341,23 +1347,20 @@ function UnsubscribeButton({ threadId, sender }: { threadId: ID; sender?: Addres
         open={open}
         onOpenChange={setOpen}
         title={t("Unsubscribe from {name}?", { name: sender?.name ?? sender?.email ?? t("this list") })}
-        description={t("The sender is asked to stop. Mail you already have stays where it is.")}
+        description={t("The sender is asked to stop sending to you.")}
         footer={
           <>
             <button type="button" className="btn" onClick={() => setOpen(false)}>
               {t("Cancel")}
             </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                setOpen(false);
-                // Archived only once the unsubscribe worked: a failure leaves the conversation where it is.
-                void actions.unsubscribe(threadId).then((ok) => ok && actions.archive([threadId]));
-              }}
-            >
-              {t("Unsubscribe and archive")}
+            <button type="button" className={inInbox ? "btn" : "btn btn-primary"} onClick={() => run(false)}>
+              {inInbox ? t("Unsubscribe only") : t("Unsubscribe")}
             </button>
+            {inInbox && (
+              <button type="button" className="btn btn-primary" onClick={() => run(true)}>
+                {t("Unsubscribe and archive")}
+              </button>
+            )}
           </>
         }
       />

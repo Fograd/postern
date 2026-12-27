@@ -798,9 +798,8 @@ public sealed partial class ComposeWindow
             Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap },
             PrimaryButtonText = primary,
             CloseButtonText = close ?? Loc.Get("Compose_GoBack"),
-            DefaultButton = danger ? ContentDialogButton.Close : ContentDialogButton.Primary,
         };
-        if (danger) d.PrimaryButtonStyle = SettingsUi.DangerButtonStyle;
+        DialogLook.Buttons(d, danger);
         return await DialogAsync(d) == ContentDialogResult.Primary;
     }
 

@@ -174,7 +174,7 @@ public sealed class SettingsContext
         }
     }
 
-    /// <summary>A yes/no confirmation. The primary button is the action ("Delete"); Cancel is the default.</summary>
+    /// <summary>A yes/no confirmation. The primary button is the action ("Delete"), see <see cref="DialogLook"/>.</summary>
     public async Task<bool> ConfirmAsync(string title, string body, string primary, bool danger = false, string? cancel = null)
     {
         cancel ??= Loc.Get("SettingsUi_Cancel");
@@ -184,13 +184,10 @@ public sealed class SettingsContext
             Content = new TextBlock { Text = body, TextWrapping = TextWrapping.Wrap },
             PrimaryButtonText = primary,
             CloseButtonText = cancel,
-            DefaultButton = ContentDialogButton.Close,
         };
-        if (danger) d.PrimaryButtonStyle = Ui_DangerButtonStyle();
+        DialogLook.Buttons(d, danger);
         return await ShowDialogAsync(d) == ContentDialogResult.Primary;
     }
-
-    private static Style Ui_DangerButtonStyle() => SettingsUi.DangerButtonStyle;
 
     // ───────────────────────────── navigation ──
 

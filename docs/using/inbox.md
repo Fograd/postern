@@ -320,9 +320,9 @@ Keyboard shortcuts act on the whole selection.
 ## Unsubscribe
 
 When a message carries a `List-Unsubscribe` header, the conversation header shows an
-**Unsubscribe** button. It asks **Unsubscribe from Sender?** (**The sender is asked to stop.
-Mail you already have stays where it is.**) and offers **Unsubscribe and archive**, which
-archives the conversation and then:
+**Unsubscribe** button. It asks first. For mail in your Inbox you choose between **Unsubscribe and
+archive**, which also archives the conversation, and **Unsubscribe only**. Mail anywhere else, such
+as Trash, stays where it is. Then:
 
 | What the sender offers | What Postern does | What you see |
 |---|---|---|

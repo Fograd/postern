@@ -1086,8 +1086,8 @@ public sealed partial class MailPage : UserControl
             Content = Loc.Get("MailNav_SignOutBody"),
             PrimaryButtonText = Loc.Get("MailNav_SignOutButton"),
             CloseButtonText = Loc.Get("MailAct_Cancel"),
-            DefaultButton = ContentDialogButton.Close,
         };
+        DialogLook.Buttons(confirm, danger: true);
         if (await confirm.ShowAsync() == ContentDialogResult.Primary) SignOutRequested?.Invoke();
     }
 

@@ -779,11 +779,10 @@ public static class SettingsUi
             Content = new ScrollViewer { Content = content, MaxHeight = 560, Width = width, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(0, 0, 12, 0) },
             PrimaryButtonText = primary,
             CloseButtonText = close,
-            DefaultButton = danger ? ContentDialogButton.Close : ContentDialogButton.Primary,
         };
         if (secondary is not null) d.SecondaryButtonText = secondary;
-        if (danger) d.PrimaryButtonStyle = DangerButtonStyle;
         d.Resources["ContentDialogMaxWidth"] = width + 80;
+        DialogLook.Buttons(d, danger);
         return d;
     }
 

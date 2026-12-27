@@ -137,7 +137,7 @@ public sealed partial class MailPage
     private async Task DeleteSavedSearchAsync(Split s)
     {
         if (_s.Api is not { } api) return;
-        if (!await ConfirmAsync(Loc.Format("MailSaved_DeleteTitle", s.Name), Loc.Get("MailSaved_DeleteBody"), Loc.Get("MailSaved_Delete"))) return;
+        if (!await ConfirmAsync(Loc.Format("MailSaved_DeleteTitle", s.Name), Loc.Get("MailSaved_DeleteBody"), Loc.Get("MailSaved_Delete"), danger: true)) return;
         try
         {
             await api.DeleteSplitAsync(s.Id);

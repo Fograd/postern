@@ -613,7 +613,8 @@ export const de: Record<string, string> = {
   "Unsubscribe": "Abbestellen",
   "Unsubscribe from {name}?": "{name} abbestellen?",
   "this list": "diese Liste",
-  "The sender is asked to stop. Mail you already have stays where it is.": "Der Absender wird gebeten, nichts mehr zu schicken. Mails, die du schon hast, bleiben, wo sie sind.",
+  "The sender is asked to stop sending to you.": "Der Absender wird gebeten, dir nichts mehr zu schicken.",
+  "Unsubscribe only": "Nur abbestellen",
   "Unsubscribe and archive": "Abbestellen und archivieren",
   // src/features/mail/SearchBar.tsx
   "Search {place}": "In {place} suchen",

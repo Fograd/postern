@@ -193,7 +193,7 @@ public sealed partial class MailPage : ICommandContext
         ids = ThreadIdsOf(ids);
         if (ids.Count == 0) return;
         var ok = await ConfirmAsync(Count(ids.Count, "MailAct_DeleteTitle"),
-            Loc.Get("MailAct_DeleteBody"), Loc.Get("MailAct_DeleteForever"));
+            Loc.Get("MailAct_DeleteBody"), Loc.Get("MailAct_DeleteForever"), danger: true);
         if (!ok) return;
         await RunAsync("", [MailCommand.DeleteForever(ids)], undoable: false);
         ShowNote(Count(ids.Count, "MailAct_Deleted"));
@@ -350,8 +350,23 @@ public sealed partial class MailPage : ICommandContext
 
     public async Task Unsubscribe(string threadId)
     {
-        var archive = await ConfirmAsync(Loc.Get("MailAct_UnsubscribeTitle"), Loc.Get("MailAct_UnsubscribeBody"), Loc.Get("MailAct_UnsubscribeButton"));
-        if (!archive) return;
+        // Archiving comes along only when it is chosen, and only where it means something: mail in the bin
+        // or the archive stays where it is.
+        var inInbox = (_detail?.Thread is { } open && open.Id == threadId ? open : null)?.InInbox == true;
+        var d = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = Loc.Get("MailAct_UnsubscribeTitle"),
+            Content = new TextBlock { Text = Loc.Get("MailAct_UnsubscribeBody"), TextWrapping = TextWrapping.Wrap },
+            PrimaryButtonText = Loc.Get(inInbox ? "Subs_UnsubscribeArchive" : "Subs_UnsubscribeOnly"),
+            SecondaryButtonText = inInbox ? Loc.Get("MailAct_UnsubscribeOnly") : "",
+            CloseButtonText = Loc.Get("MailAct_Cancel"),
+            RequestedTheme = ActualTheme,
+        };
+        DialogLook.Buttons(d, danger: false);
+        var choice = await d.ShowAsync();
+        if (choice == ContentDialogResult.None) return;
+        var archive = inInbox && choice == ContentDialogResult.Primary;
         var (_, result) = await _runner.RunAsync("", [MailCommand.Unsubscribe(threadId)], undoable: false);
         var r = result?.Results.FirstOrDefault();
         if (r is null || !r.Ok)
@@ -361,9 +376,9 @@ public sealed partial class MailPage : ICommandContext
         }
         // One-click, the sender's https page, or the email the engine sent: say which. Archived only now that it worked.
         var outcome = Postern.Core.Settings.UnsubscribeOutcome.From(r.Data);
-        await Archive([threadId]);
+        if (archive) await Archive([threadId]);
         if (outcome.Page is { } page) await Launcher.LaunchUriAsync(page);
-        ShowNote(outcome.Text(archived: true));
+        ShowNote(outcome.Text(archived: archive));
     }
 
     public async Task TrashMessage(Message m)
@@ -639,7 +654,7 @@ public sealed partial class MailPage : ICommandContext
 
     // ─────────────────────────────────────────── dialogs ──
 
-    private async Task<bool> ConfirmAsync(string title, string text, string primary)
+    private async Task<bool> ConfirmAsync(string title, string text, string primary, bool danger = false)
     {
         var d = new ContentDialog
         {
@@ -648,9 +663,9 @@ public sealed partial class MailPage : ICommandContext
             Content = text,
             PrimaryButtonText = primary,
             CloseButtonText = Loc.Get("MailAct_Cancel"),
-            DefaultButton = ContentDialogButton.Close,
             RequestedTheme = ActualTheme,
         };
+        DialogLook.Buttons(d, danger);
         return await d.ShowAsync() == ContentDialogResult.Primary;
     }
 

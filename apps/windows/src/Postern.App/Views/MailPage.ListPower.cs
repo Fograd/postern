@@ -265,7 +265,7 @@ public sealed partial class MailPage
         var total = ListModel.ViewTotal(_query.View, null, _query.Mailbox, _counts, t.RowCount, t.Complete) ?? t.RowCount;
         var spam = v.View == "spam";
         var ok = await ConfirmAsync(Loc.Get(spam ? "ListEmpty_SpamTitle" : "ListEmpty_TrashTitle"),
-            Loc.Plural(spam ? "ListEmpty_SpamBody" : "ListEmpty_TrashBody", total), Loc.Get(spam ? "ListEmpty_Spam" : "ListEmpty_Trash"));
+            Loc.Plural(spam ? "ListEmpty_SpamBody" : "ListEmpty_TrashBody", total), Loc.Get(spam ? "ListEmpty_Spam" : "ListEmpty_Trash"), danger: true);
         if (!ok) return;
         Log.Info($"list: empty {v.View}");
         var (_, result) = await _runner.RunAsync("", [MailCommand.EmptyView(v.View, v.Mailbox)], undoable: false);

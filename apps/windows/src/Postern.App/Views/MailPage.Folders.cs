@@ -221,8 +221,9 @@ public sealed partial class MailPage
             XamlRoot = XamlRoot, Title = q.Title,
             Content = new TextBlock { Text = q.Description, TextWrapping = TextWrapping.Wrap, MaxWidth = 420 },
             PrimaryButtonText = Loc.Get("Folder_DeleteButton"), CloseButtonText = Loc.Get("MailAct_Cancel"),
-            DefaultButton = ContentDialogButton.Close, RequestedTheme = ActualTheme,
+            RequestedTheme = ActualTheme,
         };
+        DialogLook.Buttons(d, danger: true);
         if (await d.ShowAsync() != ContentDialogResult.Primary) return;
         Log.Info($"folders: delete ({q.Subfolders} subfolders)");
         try
