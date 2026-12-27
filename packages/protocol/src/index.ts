@@ -150,7 +150,9 @@ export type Capability =
   /** POST /mailboxes/{id}/shared (Microsoft shared or delegated mailboxes), Identity.delegation. */
   | "sharedMailboxes"
   /** GET /mailboxes/{id}/aliases (send-as addresses the provider knows). */
-  | "aliasDiscovery";
+  | "aliasDiscovery"
+  /** /signatures: one signature library per person, shared by their addresses. */
+  | "signatureLibrary";
 
 /** GET /api/v1/info — public. */
 export interface HubInfo {
@@ -1027,6 +1029,30 @@ export interface Signature {
   id: string;
   name: string;
   html: string;
+}
+/**
+ * One entry of a person's signature library (capability "signatureLibrary"). Addresses refer to
+ * it with Identity.signatureNewId / signatureReplyId, so editing it changes it everywhere.
+ *
+ * GET /api/v1/signatures → {signatures}; POST (SignatureInput) → LibrarySignature;
+ * PATCH /{id} → LibrarySignature; DELETE /{id} → 204 (the addresses that used it have none).
+ * At most 100 per person; html is sanitised like signatureHtml, pictures are signature uploads.
+ * Changes arrive as entity "signature", followed by "identity" for every address it changes.
+ *
+ * Identity.signatures stays the entries an address uses or used (what older apps list and edit:
+ * writing one edits the library entry of that id or adds one; leaving one out only unassigns it).
+ * Newer apps only write signatureNewId, signatureReplyId and signaturePlacement.
+ */
+export interface LibrarySignature extends Signature {
+  sortOrder: number;
+  updatedAt: ISODate;
+}
+export interface SignatureInput {
+  /** Client-generated id (offline-first creates): [a-z0-9_]{1,40}. */
+  id?: ID;
+  name: string;
+  html?: string;
+  sortOrder?: number;
 }
 /** GET /api/v1/identities → {identities}; POST → Identity; PATCH /{id} → Identity; DELETE /{id} → 204.
  *  Every mailbox always has at least one identity (created automatically).
@@ -2865,6 +2891,8 @@ export interface Bootstrap {
   mailboxes: Mailbox[];
   folders: Folder[];
   identities: Identity[];
+  /** The signature library (older Hubs: missing). */
+  signatures?: LibrarySignature[];
   spaces: Space[];
   tags: Tag[];
   rules: Rule[];
@@ -2896,6 +2924,7 @@ export type EntityName =
   | "mailbox"
   | "folder"
   | "identity"
+  | "signature"
   | "space"
   | "tag"
   | "thread" // data ThreadSummary
@@ -2928,6 +2957,7 @@ export interface EntityPayloads {
   mailbox: Mailbox;
   folder: Folder;
   identity: Identity;
+  signature: LibrarySignature;
   space: Space;
   tag: Tag;
   thread: ThreadSummary;
@@ -3310,6 +3340,10 @@ export const ENDPOINTS: readonly EndpointSpec[] = [
   { method: "POST", path: "/api/v1/splits", access: "authed", owner: "mail" },
   { method: "PATCH", path: "/api/v1/splits/{id}", access: "authed", owner: "mail" },
   { method: "DELETE", path: "/api/v1/splits/{id}", access: "authed", owner: "mail" },
+  { method: "GET", path: "/api/v1/signatures", access: "authed", owner: "mail" },
+  { method: "POST", path: "/api/v1/signatures", access: "authed", owner: "mail" },
+  { method: "PATCH", path: "/api/v1/signatures/{id}", access: "authed", owner: "mail" },
+  { method: "DELETE", path: "/api/v1/signatures/{id}", access: "authed", owner: "mail" },
   { method: "GET", path: "/api/v1/templates", access: "authed", owner: "mail" },
   { method: "POST", path: "/api/v1/templates", access: "authed", owner: "mail" },
   { method: "PATCH", path: "/api/v1/templates/{id}", access: "authed", owner: "mail" },
