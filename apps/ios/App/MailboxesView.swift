@@ -434,7 +434,31 @@ struct SidebarSelection: View {
             .fill(selected ? AnyShapeStyle(.tint.opacity(focused ? 1 : scheme == .dark ? 0.3 : 0.15)) : AnyShapeStyle(Color.clear))
             .padding(.horizontal, inset)
             .padding(.vertical, 2)
+            .background { NoFocusFrame() }
     }
+}
+
+/// With the keyboard in a list iOS frames the row as well as filling it. The fill is enough; the frame
+/// belongs to the cell, which only UIKit reaches.
+private struct NoFocusFrame: UIViewRepresentable {
+    final class Finder: UIView {
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            var view = superview
+            while let v = view {
+                if let cell = v as? UICollectionViewCell { cell.focusEffect = nil; return }
+                view = v.superview
+            }
+        }
+    }
+
+    func makeUIView(context: Context) -> Finder {
+        let v = Finder()
+        v.isUserInteractionEnabled = false
+        return v
+    }
+
+    func updateUIView(_ view: Finder, context: Context) {}
 }
 
 enum FolderSymbol {

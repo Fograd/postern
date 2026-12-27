@@ -534,37 +534,12 @@ struct ThreadListView: View {
             if model.showsAccountMenu {
                 ToolbarItem(placement: .primaryAction) { accountMenu }
             }
-            ToolbarItem(placement: .primaryAction) {
-                Menu("More", systemImage: "ellipsis") {
-                    Button("Select", systemImage: "checkmark.circle") { editMode = .active }
-                    if model.isSearching, store.hub?.has("savedSearches") == true {
-                        Button("Save Search…", systemImage: "folder.badge.plus") {
-                            newSearchName = model.search ?? ""
-                            savingSearch = true
-                        }
-                    }
-                    Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.refresh() } }
-                    if model.markAllReadCommands != nil {
-                        Button("Mark All as Read", systemImage: "envelope.open") { model.markAllRead() }
-                    }
-                    if model.listPower { sortMenu }
-                    if wide, ColumnList.available, model.hasColumns { layoutMenu }
-                    if wide {
-                        Button("Command Palette", systemImage: "command") { model.showingPalette = true }
-                        Button("Keyboard Shortcuts", systemImage: "keyboard") { model.showingShortcuts = true }
-                    }
-                    if let v = emptiable {
-                        Section {
-                            Button(v == "spam" ? "Empty Spam" : "Empty Trash", systemImage: "trash.slash", role: .destructive) { model.confirmEmpty = v }
-                        }
-                    }
-                }
-            }
             if buttonsOnTop {
                 if model.listPower {
                     ToolbarItem(placement: .primaryAction) { filterButton }
                 }
                 ToolbarItem(placement: .primaryAction) { composeButton }
+                ToolbarItem(placement: .primaryAction) { moreMenu }
                 // The open message's own buttons follow in the same bar: a pill of their own.
                 ToolbarSpacer(.fixed, placement: .primaryAction)
             } else {
@@ -572,12 +547,40 @@ struct ThreadListView: View {
                 // Beside other columns with the list's other choices; on a phone in reach of the thumb.
                 ToolbarItem(placement: wide ? .primaryAction : .bottomBar) { filterButton }
             }
+            ToolbarItem(placement: .primaryAction) { moreMenu }
             ToolbarSpacer(.flexible, placement: .bottomBar)
             if !wide {
                 DefaultToolbarItem(kind: .search, placement: .bottomBar)
                 ToolbarSpacer(.fixed, placement: .bottomBar)
             }
             ToolbarItem(placement: .bottomBar) { composeButton }
+            }
+        }
+    }
+
+    private var moreMenu: some View {
+        Menu("More", systemImage: "ellipsis") {
+            Button("Select", systemImage: "checkmark.circle") { editMode = .active }
+            if model.isSearching, store.hub?.has("savedSearches") == true {
+                Button("Save Search…", systemImage: "folder.badge.plus") {
+                    newSearchName = model.search ?? ""
+                    savingSearch = true
+                }
+            }
+            Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.refresh() } }
+            if model.markAllReadCommands != nil {
+                Button("Mark All as Read", systemImage: "envelope.open") { model.markAllRead() }
+            }
+            if model.listPower { sortMenu }
+            if wide, ColumnList.available, model.hasColumns { layoutMenu }
+            if wide {
+                Button("Command Palette", systemImage: "command") { model.showingPalette = true }
+                Button("Keyboard Shortcuts", systemImage: "keyboard") { model.showingShortcuts = true }
+            }
+            if let v = emptiable {
+                Section {
+                    Button(v == "spam" ? "Empty Spam" : "Empty Trash", systemImage: "trash.slash", role: .destructive) { model.confirmEmpty = v }
+                }
             }
         }
     }
