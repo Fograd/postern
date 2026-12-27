@@ -425,9 +425,10 @@ struct SidebarSelection: View {
     /// The keyboard is in the list: iOS draws the row's text white then, which needs the full accent.
     var focused = false
     var inset: CGFloat = 8
+    @Environment(\.colorScheme) private var scheme
     var body: some View {
         RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .fill(selected ? AnyShapeStyle(.tint.opacity(focused ? 1 : 0.15)) : AnyShapeStyle(Color.clear))
+            .fill(selected ? AnyShapeStyle(.tint.opacity(focused ? 1 : scheme == .dark ? 0.3 : 0.15)) : AnyShapeStyle(Color.clear))
             .padding(.horizontal, inset)
             .padding(.vertical, 1)
     }

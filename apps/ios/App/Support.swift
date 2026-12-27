@@ -154,6 +154,8 @@ struct Chip: View {
     let text: String
     var color: Color = .secondary
     var symbol: String?
+    /// In a row with the keyboard's accent background a tinted label would vanish: white on it instead.
+    @Environment(\.backgroundProminence) private var prominence
 
     var body: some View {
         HStack(spacing: 4) {
@@ -161,10 +163,10 @@ struct Chip: View {
             Text(text).lineLimit(1)
         }
         .font(.footnote.weight(.medium))
-        .foregroundStyle(color.mix(with: .primary, by: 0.35))
+        .foregroundStyle(prominence == .increased ? .white : color.mix(with: .primary, by: 0.35))
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
-        .background(color.opacity(0.15), in: Capsule())
+        .background(prominence == .increased ? .white.opacity(0.22) : color.opacity(0.15), in: Capsule())
     }
 }
 

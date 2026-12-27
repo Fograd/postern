@@ -13,6 +13,7 @@ struct ThreadListView: View {
     @State private var onScreen: Set<ID> = []
     @State private var selectingAll = false
     @FocusState private var searchFocused: Bool
+    @FocusState private var keyboardHere: Bool
     @State private var savingSearch = false
     @State private var newSearchName = ""
     /// How wide the list is: a table needs room.
@@ -65,6 +66,7 @@ struct ThreadListView: View {
         // two-finger swipe down the rows (or ⇧/⌘-click with a pointer) starts marking.
         List(selection: selection) { rows }
         .listStyle(.plain)
+        .focused($keyboardHere)
         .environment(\.defaultMinListRowHeight, columns == nil ? 44 : 34)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { listWidth = $0 }
         .environment(\.editMode, $editMode)
@@ -206,6 +208,8 @@ struct ThreadListView: View {
         let selected = selection.wrappedValue.contains(thread.rowKey)
         if let color = thread.color { return AnyView(RowTint(color: color, selected: selected && (wide || selecting))) }
         guard selected else { return nil }
+        // With the keyboard in the list iOS draws the row's text for its own selection: leave it that.
+        if keyboardHere { return nil }
         // Beside other columns the selection looks as in Mailboxes, not the system's grey block.
         if wide { return AnyView(SidebarSelection(selected: true, inset: 4).background(Color(uiColor: .systemBackground))) }
         return selecting ? nil : AnyView(Color(uiColor: .systemBackground))
@@ -221,8 +225,6 @@ struct ThreadListView: View {
                 ThreadRow(thread: thread, store: store, view: model.view, sort: list.query.effectiveSort, highlight: highlightTerms)
             }
         }
-            // The selection is light, so its text stays dark with the keyboard in the list too.
-            .environment(\.backgroundProminence, .standard)
             .tag(thread.rowKey)
             .listRowInsets(columns == nil ? EdgeInsets(top: 10, leading: 6, bottom: 10, trailing: 16)
                                           : EdgeInsets(top: 0, leading: ColumnList.inset, bottom: 0, trailing: ColumnList.inset))
@@ -535,6 +537,8 @@ struct ThreadListView: View {
                     ToolbarItem(placement: .primaryAction) { filterButton }
                 }
                 ToolbarItem(placement: .primaryAction) { composeButton }
+                // The open message's own buttons follow in the same bar: a pill of their own.
+                ToolbarSpacer(.fixed, placement: .primaryAction)
             } else {
             if model.listPower {
                 ToolbarItem(placement: .bottomBar) { filterButton }
@@ -692,13 +696,14 @@ struct ThreadRow: View {
     var sort: ListSort = .date
     /// Search terms to mark in the subject and snippet.
     var highlight: [String] = []
+    @Environment(\.backgroundProminence) private var prominence
 
     var body: some View {
         let unread = thread.isUnread
         let compact = store.settings.density == "compact"
         HStack(alignment: .top, spacing: 8) {
             Circle()
-                .fill(unread ? Color.accentColor : .clear)
+                .fill(unread ? (prominence == .increased ? .white : Color.accentColor) : .clear)
                 .frame(width: 10, height: 10)
                 .padding(.top, 6)
             if !compact && store.settings.showAvatars { Avatar(address: avatarAddress) }
@@ -717,7 +722,7 @@ struct ThreadRow: View {
                     }
                     Text(sort == .size ? ByteSize.label(thread.size ?? 0) : MailDate.short(thread.lastMessageAt))
                         .font(.footnote)
-                        .foregroundStyle(unread ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(unread && prominence != .increased ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                         .lineLimit(1)
                         .fixedSize()
                 }

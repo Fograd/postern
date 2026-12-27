@@ -194,11 +194,12 @@ struct ColumnRow: View {
     let columns: [ListColumn]
     let widths: [ListColumn: CGFloat]
     var highlight: [String] = []
+    @Environment(\.backgroundProminence) private var prominence
 
     var body: some View {
         HStack(spacing: ColumnList.spacing) {
             Circle()
-                .fill(thread.isUnread ? Color.accentColor : .clear)
+                .fill(thread.isUnread ? (prominence == .increased ? .white : Color.accentColor) : .clear)
                 .frame(width: 9, height: 9)
                 .frame(width: ColumnList.dotWidth, alignment: .leading)
             ForEach(columns) { column in
