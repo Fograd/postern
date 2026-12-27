@@ -136,8 +136,11 @@ export function getLocale(): string {
   return english;
 }
 
+const CONTEXT = /\|(folder|recipient)$/;
+
 export function t(key: string, vars?: Record<string, string | number>): string {
-  const s = catalogs[locale]?.[key] ?? key;
+  // "Archive|folder": the same English word, another German one. The part after the bar never shows.
+  const s = catalogs[locale]?.[key] ?? key.replace(CONTEXT, "");
   if (!vars) return s;
   return s.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? `{${k}}`));
 }

@@ -524,6 +524,8 @@ export const de: Record<string, string> = {
   "Pick a conversation": "Wähle eine Unterhaltung",
   "Move through the list": "Durch die Liste navigieren",
   "Archive": "Archivieren",
+  "Archive|folder": "Archiv",
+  "to|recipient": "an",
   "Do anything": "Alles ausführen",
   "All shortcuts": "Alle Kurzbefehle",
   "me": "ich",

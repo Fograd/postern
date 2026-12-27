@@ -16,6 +16,7 @@ import { formatCount, getLocale, N_, plural, t } from "../../lib/i18n";
 import { openCompose } from "../compose/store";
 import { useMarkAllRead, useThreadActions } from "./actions";
 import { EmptyView } from "./EmptyView";
+import { folderName } from "./folderModel";
 import { ColorSubmenu } from "./colorMenu";
 import { dueLabel, FLAG_COLOR_NAMES, FlagSubmenu } from "./flagMenu";
 import { ColumnHeader } from "./ColumnHeader";
@@ -32,7 +33,10 @@ import { ThreadRow, type RowContext } from "./ThreadRow";
 import { OutOfOfficeBanner } from "../settings/OutOfOffice";
 
 export function viewTitle(view: AnyView, folders: ReturnType<typeof useCollection<"folder">>, tags: ReturnType<typeof useCollection<"tag">>, q?: string): string {
-  if (view.startsWith("folder:")) return folders.get(view.slice(7))?.name ?? t("Folder");
+  if (view.startsWith("folder:")) {
+    const folder = folders.get(view.slice(7));
+    return folder ? folderName(folder) : t("Folder");
+  }
   if (view.startsWith("tag:")) return tags.get(view.slice(4))?.name ?? t("Tag");
   const names: Record<string, string> = {
     inbox: t("Inbox"),
@@ -42,7 +46,7 @@ export function viewTitle(view: AnyView, folders: ReturnType<typeof useCollectio
     screener: t("Screener"),
     sent: t("Sent"),
     all: t("All mail"),
-    archive: t("Archive"),
+    archive: t("Archive|folder"),
     spam: t("Spam"),
     trash: t("Trash"),
     drafts: t("Drafts"),
