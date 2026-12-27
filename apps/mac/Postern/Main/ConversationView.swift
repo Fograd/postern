@@ -118,7 +118,7 @@ struct ConversationView: View {
                             MailChip(text: String(localized: "Unsubscribe"), color: .accentColor, symbol: "envelope.badge.shield.half.filled")
                         }
                         .buttonStyle(.plain)
-                        .help("Unsubscribe from this mailing list and archive the conversation")
+                        .help("Unsubscribe from this mailing list")
                         .accessibilityIdentifier("unsubscribe")
                     }
                 }

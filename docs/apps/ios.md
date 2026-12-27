@@ -189,6 +189,17 @@ in **Settings → Swipe actions**, for **Swipe right** and **Swipe left**:
 
 The choices apply to Postern on all your devices.
 
+## Buttons below a message
+
+On iPhone, and on iPad in a narrow window, Archive, Trash, Move, Snooze and Reply sit below an open
+message. Pick their look in **Settings → Appearance → Buttons Below a Message**:
+
+- **Reply on its own** (default): four buttons on one bar, Reply beside it.
+- **One bar**: all five on one bar.
+- **Separate**: a circle for each.
+
+The choice is kept on the device. In a wide window the buttons are at the top.
+
 ## Offline and in the background
 
 In direct mode the app reads, searches, sends and organizes mail without your Hub, and syncs

@@ -48,6 +48,13 @@ struct AppearanceSettings: View {
                 Text("Theme and accent color apply to Postern on all your devices.")
             }
             Section {
+                ReadingBarPicker()
+            } header: {
+                Text("Buttons Below a Message")
+            } footer: {
+                Text("Archive, Trash, Move, Snooze and Reply. This choice is for this device.")
+            }
+            Section {
                 ChoiceRow("List density", selection: model.binding(\.density, .density) { .string($0.rawValue) }) {
                     Text("Comfortable").tag(SettingsAccount.Density.comfortable)
                     Text("Compact").tag(SettingsAccount.Density.compact)
@@ -92,6 +99,7 @@ struct AppearanceSettings: View {
             }
         }
         .navigationTitle("Appearance")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

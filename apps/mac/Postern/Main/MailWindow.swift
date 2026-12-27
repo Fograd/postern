@@ -363,7 +363,7 @@ struct MailWindow: View {
     static func confirmMessage(_ c: PendingConfirmation) -> String {
         switch c {
         case .deleteForever, .empty: String(localized: "This can't be undone.")
-        case .unsubscribe(_, let m): String(localized: "Postern asks \(m.from.email) to stop sending to you, and archives this conversation.")
+        case .unsubscribe(_, let m): String(localized: "Postern asks \(m.from.email) to stop sending to you.")
         case .block: String(localized: "Their mail goes straight to Junk from now on. You can unblock them in Settings.")
         case .reportPhishing(_, let reported):
             reported ? String(localized: "It moves to Junk and is reported.") : String(localized: "It moves to Junk.")
@@ -380,7 +380,13 @@ struct MailWindow: View {
         case .deleteForever(let ids):
             Button("Delete Forever", role: .destructive) { model.deleteForever(ids) }
         case .unsubscribe(let t, _):
-            Button("Unsubscribe and Archive") { model.unsubscribe(t) }
+            // Archiving only for mail in the Inbox: in Trash or the archive it stays where it is.
+            if t.inInbox {
+                Button("Unsubscribe and Archive") { model.unsubscribe(t, archive: true) }
+                Button("Unsubscribe Only") { model.unsubscribe(t, archive: false) }
+            } else {
+                Button("Unsubscribe") { model.unsubscribe(t, archive: false) }
+            }
         case .block(let email):
             Button("Block", role: .destructive) { model.block(email) }
         case .reportPhishing(let ids, _):

@@ -187,6 +187,9 @@ struct SettingsView: View {
             .navigationDestination(isPresented: Binding(get: { DevShots.opensAI && model != nil }, set: { _ in })) {
                 if let model { AISettings(model: model) }
             }
+            .navigationDestination(isPresented: Binding(get: { DevShots.opensAppearance && model != nil }, set: { _ in })) {
+                if let model { AppearanceSettings(model: model) }
+            }
             #endif
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

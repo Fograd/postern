@@ -172,6 +172,18 @@ Wische eine Unterhaltung in einer Liste, um darauf zu reagieren. Ein ganzer Wisc
 
 Die Auswahl gilt für Postern auf all deinen Geräten.
 
+## Knöpfe unter einer Nachricht
+
+Auf dem iPhone, und auf dem iPad in einem schmalen Fenster, stehen Archivieren, Papierkorb,
+Bewegen, Zurückstellen und Antworten unter der geöffneten Nachricht. Wie sie aussehen, wählst du
+unter **Einstellungen → Darstellung → Knöpfe unter einer Nachricht**:
+
+- **Antworten einzeln** (Standard): vier Knöpfe auf einer Leiste, Antworten daneben.
+- **Eine Leiste**: alle fünf auf einer Leiste.
+- **Einzeln**: ein Kreis für jeden Knopf.
+
+Die Wahl gilt für dieses Gerät. In einem breiten Fenster stehen die Knöpfe oben.
+
 ## Offline und im Hintergrund
 
 Im direkten Modus liest, durchsucht, sendet und ordnet die App Mails ohne deinen Hub und synchronisiert die Änderungen, sobald er wieder da ist. Siehe [Arbeiten offline](offline.md).

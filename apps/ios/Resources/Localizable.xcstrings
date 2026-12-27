@@ -151,6 +151,16 @@
         }
       }
     },
+    "Archive, Trash, Move, Snooze and Reply. This choice is for this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivieren, Papierkorb, Bewegen, Zurückstellen und Antworten. Die Wahl gilt für dieses Gerät."
+          }
+        }
+      }
+    },
     "Automatic" : {
       "localizations" : {
         "de" : {
@@ -649,6 +659,16 @@
         }
       }
     },
+    "One bar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Leiste"
+          }
+        }
+      }
+    },
     "Only mail from people you don't know is checked. Its sender, subject, links and text are sent to your AI provider. Postern's own checks always run, also without AI." : {
       "localizations" : {
         "de" : {
@@ -775,6 +795,16 @@
         }
       }
     },
+    "Reply on its own" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antworten einzeln"
+          }
+        }
+      }
+    },
     "Reset Columns" : {
       "localizations" : {
         "de" : {
@@ -869,6 +899,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Senden planen"
+          }
+        }
+      }
+    },
+    "Separate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einzeln"
           }
         }
       }
@@ -1109,6 +1149,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Probleme beim Abrufen"
+          }
+        }
+      }
+    },
+    "Unsubscribe Only" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur abbestellen"
           }
         }
       }
@@ -19584,6 +19634,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yahoo Mail, ymail.com"
+          }
+        }
+      }
+    },
+    "Buttons Below a Message" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knöpfe unter einer Nachricht"
           }
         }
       }

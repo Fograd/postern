@@ -23,6 +23,9 @@ struct ConversationView: View {
     @State private var cleanUp: Int?
     /// Wide (iPad, the opened iPhone Duo): the mail actions sit in the top bar. Narrow: along the bottom.
     @Environment(\.horizontalSizeClass) private var width
+    @AppStorage(ReadingBar.key) private var bar = ReadingBar.replyApart
+    /// The room for one button when all five share the bar.
+    @State private var barButton: CGFloat = 66
 
     private var store: MailStore { model.store }
     private var thread: ThreadSummary? { detail.thread }
@@ -67,6 +70,7 @@ struct ConversationView: View {
             // The full width of the pane, also on a wide iPad.
             .frame(maxWidth: .infinity)
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barButton = min(80, max(44, ($0 - 72) / 5)) }
         // Opened from a message row (conversations off): that message, open and in view.
         .task(id: FocusKey(message: model.focusMessage, loaded: detail.messages.count)) {
             guard let m = model.focusMessage, detail.messages.contains(where: { $0.id == m }) else { return }
@@ -102,10 +106,13 @@ struct ConversationView: View {
             Text("New mail from this address will go straight to Spam. You can unblock it from any of its conversations.")
         }
         .alert("Unsubscribe from \(unsubscribing?.displayName ?? "")?", isPresented: Binding(get: { unsubscribing != nil }, set: { if !$0 { unsubscribing = nil } }), presenting: unsubscribing) { sender in
-            Button("Unsubscribe and Archive", role: .destructive) {
-                model.unsubscribe(threadId: detail.threadId, sender: sender.displayName, archive: true)
+            // Archiving only for mail in the Inbox: in Trash or the archive it stays where it is.
+            if thread?.inInbox == true {
+                Button("Unsubscribe and Archive") {
+                    model.unsubscribe(threadId: detail.threadId, sender: sender.displayName, archive: true)
+                }
             }
-            Button("Unsubscribe") {
+            Button(thread?.inInbox == true ? "Unsubscribe Only" : "Unsubscribe") {
                 model.unsubscribe(threadId: detail.threadId, sender: sender.displayName, archive: false)
             }
             Button("Cancel", role: .cancel) {}
@@ -174,17 +181,27 @@ struct ConversationView: View {
     }
 
     private func replyRow(_ message: Message) -> some View {
-        Flow(spacing: 16) {
-            Button("Reply", systemImage: "arrowshape.turn.up.left") { model.reply(.reply, to: message) }
-            if message.to.count + message.cc.count > 1 {
-                Button("Reply all", systemImage: "arrowshape.turn.up.left.2") { model.reply(.replyAll, to: message) }
-            }
-            Button("Forward", systemImage: "arrowshape.turn.up.right") { model.reply(.forward, to: message) }
-            if message.listUnsubscribe != nil {
-                Button("Unsubscribe", systemImage: "envelope.badge.shield.half.filled") { unsubscribing = message.from }
-            }
+        // On one line, a size smaller where the words are longer (German); on two only when even that is too wide.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Gap.l) { replyButtons(message) }
+            HStack(spacing: Gap.m) { replyButtons(message) }.font(.subheadline)
+            Flow(spacing: Gap.l) { replyButtons(message) }
         }
-        .padding(16)
+        .lineLimit(1)
+        .padding(Gap.l)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func replyButtons(_ message: Message) -> some View {
+        Button("Reply", systemImage: "arrowshape.turn.up.left") { model.reply(.reply, to: message) }
+        if message.to.count + message.cc.count > 1 {
+            Button("Reply all", systemImage: "arrowshape.turn.up.left.2") { model.reply(.replyAll, to: message) }
+        }
+        Button("Forward", systemImage: "arrowshape.turn.up.right") { model.reply(.forward, to: message) }
+        if message.listUnsubscribe != nil {
+            Button("Unsubscribe", systemImage: "envelope.badge.shield.half.filled") { unsubscribing = message.from }
+        }
     }
 
     @ToolbarContentBuilder
@@ -252,16 +269,43 @@ struct ConversationView: View {
             }
         }
         if width != .regular {
-            ToolbarItemGroup(placement: .bottomBar) {
-                archiveButton
-                Spacer()
-                trashButton
-                Spacer()
-                moveButton
-                Spacer()
-                snoozeButton
-                Spacer()
-                replyButton
+            switch bar {
+            case .replyApart:
+                ToolbarItemGroup(placement: .bottomBar) {
+                    archiveButton
+                    trashButton
+                    moveButton
+                    snoozeButton
+                }
+                ToolbarSpacer(.flexible, placement: .bottomBar)
+                ToolbarItem(placement: .bottomBar) { replyButton }
+            case .oneBar:
+                // One item, so the five spread evenly over the width.
+                ToolbarItem(placement: .bottomBar) {
+                    HStack(spacing: 0) {
+                        Group {
+                            archiveButton
+                            trashButton
+                            moveButton
+                            snoozeButton
+                            replyButton
+                        }
+                        .labelStyle(.iconOnly)
+                        .frame(width: barButton, height: 44)
+                    }
+                }
+            case .separate:
+                ToolbarItemGroup(placement: .bottomBar) {
+                    archiveButton
+                    Spacer()
+                    trashButton
+                    Spacer()
+                    moveButton
+                    Spacer()
+                    snoozeButton
+                    Spacer()
+                    replyButton
+                }
             }
         }
     }

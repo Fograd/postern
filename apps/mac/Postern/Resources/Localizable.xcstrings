@@ -549,6 +549,16 @@
         }
       }
     },
+    "Postern asks %@ to stop sending to you." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postern bittet %@, dir nichts mehr zu schicken."
+          }
+        }
+      }
+    },
     "Put it in an Inbox tab." : {
       "localizations" : {
         "de" : {
@@ -909,6 +919,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zwei-Faktor-Anmeldung an"
+          }
+        }
+      }
+    },
+    "Unsubscribe from this mailing list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Verteiler abbestellen"
+          }
+        }
+      }
+    },
+    "Unsubscribe Only" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur abbestellen"
           }
         }
       }
@@ -18161,16 +18191,6 @@
         }
       }
     },
-    "Postern asks %@ to stop sending to you, and archives this conversation." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Postern bittet %@, dir nichts mehr zu senden, und archiviert diese Unterhaltung."
-          }
-        }
-      }
-    },
     "Postern can't replace itself where it's installed." : {
       "localizations" : {
         "de" : {
@@ -23877,16 +23897,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abbestellen und archivieren"
-          }
-        }
-      }
-    },
-    "Unsubscribe from this mailing list and archive the conversation" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Mailingliste abbestellen und die Unterhaltung archivieren"
           }
         }
       }

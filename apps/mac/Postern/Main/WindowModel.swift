@@ -1197,14 +1197,14 @@ final class WindowModel {
         }
     }
 
-    func unsubscribe(_ t: ThreadSummary) {
+    func unsubscribe(_ t: ThreadSummary, archive archives: Bool) {
         Task {
             do {
                 let r = try await store.run([.unsubscribe(threadId: t.id)])
                 let outcome = UnsubscribeOutcome(data: r.results.first?.data)
                 if case .openPage(let url) = outcome { NSWorkspace.shared.open(url) }
-                archive([t.id])
-                ToastCenter.shared.show(Self.unsubscribeText(outcome, archived: true))
+                if archives { archive([t.id]) }
+                ToastCenter.shared.show(Self.unsubscribeText(outcome, archived: archives))
             } catch {
                 ToastCenter.shared.show(String(localized: "Couldn't unsubscribe: \(error.localizedDescription)"))
             }

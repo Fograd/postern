@@ -5,12 +5,13 @@ import SwiftUI
 /// Development only, for the App Store screenshots (scripts/store-shots/ios.sh):
 /// POSTERN_DEV_DEMO=<path to a DemoHub snapshot> starts in the demo, and
 /// POSTERN_DEV_SHOW=inbox | mailboxes | thread:<n> | id:<thread> | search:<text> | compose:<mailto link> |
-/// ai (Settings ▸ AI) opens a screen. POSTERN_DEV_SET=columns,bottom,ai changes settings first.
+/// ai (Settings ▸ AI) | appearance (Settings ▸ Appearance) opens a screen. POSTERN_DEV_SET=columns,bottom,ai changes settings first.
 @MainActor
 enum DevShots {
     private static let env = ProcessInfo.processInfo.environment
 
     static var opensAI: Bool { env["POSTERN_DEV_SHOW"] == "ai" }
+    static var opensAppearance: Bool { env["POSTERN_DEV_SHOW"] == "appearance" }
 
     static func startDemo(_ session: AppSession) async -> Bool {
         guard let path = env["POSTERN_DEV_DEMO"], let data = FileManager.default.contents(atPath: path),
@@ -47,7 +48,7 @@ enum DevShots {
             model.selectedRow = arg
             model.openThread = arg
             column.wrappedValue = .detail
-        case "ai": model.showingSettings = true
+        case "ai", "appearance": model.showingSettings = true
         case "search":
             if wide { open(0) }
             model.searchText = arg
