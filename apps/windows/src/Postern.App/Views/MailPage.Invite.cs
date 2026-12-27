@@ -27,11 +27,14 @@ public sealed partial class MailPage
     private bool _inviteSilent;
     // What the card can do without in a low window.
     private FrameworkElement? _inviteTile, _inviteWho;
+    private const double InviteGap = 14;
 
     private void ApplyInviteCompact()
     {
         var shown = _lowReader ? Visibility.Collapsed : Visibility.Visible;
         if (_inviteTile is not null) _inviteTile.Visibility = shown;
+        // Without the tile its gap goes too, or the text sits further in than the card's edge.
+        if (InviteCard.Child is Grid card) card.ColumnSpacing = _lowReader ? 0 : InviteGap;
         if (_inviteWho is not null) _inviteWho.Visibility = shown;
     }
 
@@ -165,7 +168,7 @@ public sealed partial class MailPage
             silent.IsChecked = _inviteSilent = true;
         };
 
-        var grid = new Grid { ColumnSpacing = 14 };
+        var grid = new Grid { ColumnSpacing = InviteGap };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.Children.Add(tile);
