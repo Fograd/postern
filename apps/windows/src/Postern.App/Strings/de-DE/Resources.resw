@@ -2148,7 +2148,7 @@
   <data name="ImportExport_Processing" xml:space="preserve">
     <value>Wird importiert: {0:N0} von {1:N0} Nachrichten</value>
   </data>
-  <data name="ImportExport_ProcessingCount" xml:space="preserve">
+  <data name="ImportExport_ProcessingCount_Other" xml:space="preserve">
     <value>Wird importiert: bisher {0:N0} Nachrichten</value>
   </data>
   <data name="ImportExport_Done_One" xml:space="preserve">
@@ -3710,7 +3710,7 @@
   <data name="MailBulk_More" xml:space="preserve">
     <value>Mehr</value>
   </data>
-  <data name="MailBulk_ReaderSelected" xml:space="preserve">
+  <data name="MailBulk_ReaderSelected_Other" xml:space="preserve">
     <value>{0} Unterhaltungen ausgewählt</value>
   </data>
   <data name="MailBulk_SelectAll" xml:space="preserve">
@@ -6862,7 +6862,7 @@ Klicken für die Vorschau · Rechtsklick zum Speichern · in einen Ordner ziehen
   <data name="RuleTest_NoMatch" xml:space="preserve">
     <value>Kein Treffer</value>
   </data>
-  <data name="RuleTest_OfLast" xml:space="preserve">
+  <data name="RuleTest_OfLast_Other" xml:space="preserve">
     <value>von deinen letzten {0} E-Mails passen. Nichts wurde geändert.</value>
   </data>
   <data name="RuleTest_OnlyMatches" xml:space="preserve">
@@ -10344,5 +10344,26 @@ Klicken für die Vorschau · Rechtsklick zum Speichern · in einen Ordner ziehen
   </data>
   <data name="Err_HubNotAnswering" xml:space="preserve">
     <value>Dein Hub antwortet nicht. Versuche es gleich noch einmal.</value>
+  </data>
+  <data name="Notif_TurnedOff" xml:space="preserve">
+    <value>Benachrichtigungen sind für Postern in den Windows-Einstellungen ausgeschaltet.</value>
+  </data>
+  <data name="Notif_OpenWindowsSettings" xml:space="preserve">
+    <value>Windows-Einstellungen öffnen</value>
+  </data>
+  <data name="MailBulk_ReaderSelected_One" xml:space="preserve">
+    <value>{0} Unterhaltung ausgewählt</value>
+  </data>
+  <data name="RuleTest_OfLast_One" xml:space="preserve">
+    <value>deiner letzten {0} Nachricht passt. Es wurde nichts geändert.</value>
+  </data>
+  <data name="ImportExport_ProcessingCount_One" xml:space="preserve">
+    <value>Wird importiert: bisher {0:N0} Nachricht</value>
+  </data>
+  <data name="ImportExport_Interrupted" xml:space="preserve">
+    <value>Der Import wurde abgebrochen, weil dein Hub neu gestartet ist. Die bisher importierten Nachrichten bleiben im Ordner: Sieh dort nach, bevor du noch einmal importierst.</value>
+  </data>
+  <data name="Err_HubTooOld" xml:space="preserve">
+    <value>Dein Hub kann das noch nicht. Aktualisiere ihn auf die neueste Version.</value>
   </data>
 </root>

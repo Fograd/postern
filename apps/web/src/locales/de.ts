@@ -1908,6 +1908,11 @@ export const de: Record<string, string> = {
   "This page is out of date. Reload it and try again.": "Diese Seite ist veraltet. Lade sie neu und versuche es erneut.",
   "Apple Mail's Export Mailbox saves a folder ending in .mbox: open it and pick the file named mbox inside.": "„Postfach exportieren“ in Apple Mail speichert einen Ordner, der auf .mbox endet: Öffne ihn und wähle die Datei mbox darin.",
   "Outlook for Windows saves mail as a .pst file, which Postern can't read. Import it into Thunderbird first, then save the folders as .mbox.": "Outlook für Windows speichert E-Mails als .pst-Datei, die Postern nicht lesen kann. Importiere sie zuerst in Thunderbird und speichere die Ordner dann als .mbox.",
+  "{n} person": "{n} Person",
+  "The import stopped because your Hub restarted. Messages imported so far stay in the folder: check it before you import again.": "Der Import wurde abgebrochen, weil dein Hub neu gestartet ist. Die bisher importierten Nachrichten bleiben im Ordner: Sieh dort nach, bevor du noch einmal importierst.",
+  "Your Hub can't do this yet. Update it to the latest version.": "Dein Hub kann das noch nicht. Aktualisiere ihn auf die neueste Version.",
+  "That recovery key doesn't match. Check it and try again. Your data is unchanged.": "Der Wiederherstellungsschlüssel passt nicht. Prüfe ihn und versuche es noch einmal. An deinen Daten hat sich nichts geändert.",
+  "That isn't a recovery key.": "Das ist kein Wiederherstellungsschlüssel.",
   "Your Hub isn't answering. Try again in a moment.": "Dein Hub antwortet nicht. Versuche es gleich noch einmal.",
   "Something went wrong on your Hub. Try again in a moment.": "Auf deinem Hub ist etwas schiefgelaufen. Versuche es gleich noch einmal.",
   // src/lib/hubStatus.ts

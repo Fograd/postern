@@ -2235,7 +2235,7 @@
   <data name="ImportExport_Processing" xml:space="preserve">
     <value>Importing: {0:N0} of {1:N0} messages</value>
   </data>
-  <data name="ImportExport_ProcessingCount" xml:space="preserve">
+  <data name="ImportExport_ProcessingCount_Other" xml:space="preserve">
     <value>Importing: {0:N0} messages so far</value>
   </data>
   <data name="ImportExport_Done_One" xml:space="preserve">
@@ -3811,7 +3811,7 @@
   <data name="MailBulk_More" xml:space="preserve">
     <value>More</value>
   </data>
-  <data name="MailBulk_ReaderSelected" xml:space="preserve">
+  <data name="MailBulk_ReaderSelected_Other" xml:space="preserve">
     <value>{0} conversations selected</value>
   </data>
   <data name="MailBulk_SelectAll" xml:space="preserve">
@@ -6975,7 +6975,7 @@ Click to preview · right-click to save · drag to a folder</value>
   <data name="RuleTest_NoMatch" xml:space="preserve">
     <value>No match</value>
   </data>
-  <data name="RuleTest_OfLast" xml:space="preserve">
+  <data name="RuleTest_OfLast_Other" xml:space="preserve">
     <value>of your last {0} messages match. Nothing was changed.</value>
     <comment>Follows a big number, e.g. "12" then "of your last 50 messages match."</comment>
   </data>
@@ -10573,5 +10573,26 @@ Click to preview · right-click to save · drag to a folder</value>
   </data>
   <data name="Err_HubNotAnswering" xml:space="preserve">
     <value>Your Hub isn't answering. Try again in a moment.</value>
+  </data>
+  <data name="Notif_TurnedOff" xml:space="preserve">
+    <value>Notifications are switched off for Postern in Windows Settings.</value>
+  </data>
+  <data name="Notif_OpenWindowsSettings" xml:space="preserve">
+    <value>Open Windows Settings</value>
+  </data>
+  <data name="MailBulk_ReaderSelected_One" xml:space="preserve">
+    <value>{0} conversation selected</value>
+  </data>
+  <data name="RuleTest_OfLast_One" xml:space="preserve">
+    <value>of your last {0} message matches. Nothing was changed.</value>
+  </data>
+  <data name="ImportExport_ProcessingCount_One" xml:space="preserve">
+    <value>Importing: {0:N0} message so far</value>
+  </data>
+  <data name="ImportExport_Interrupted" xml:space="preserve">
+    <value>The import stopped because your Hub restarted. Messages imported so far stay in the folder: check it before you import again.</value>
+  </data>
+  <data name="Err_HubTooOld" xml:space="preserve">
+    <value>Your Hub can't do this yet. Update it to the latest version.</value>
   </data>
 </root>

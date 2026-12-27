@@ -1023,7 +1023,7 @@ public sealed partial class MailPage : ICommandContext
         _shownMessage = null;
         Reader.Visibility = Visibility.Collapsed;
         ReaderEmpty.Visibility = Visibility.Visible;
-        ReaderEmptyText.Text = Loc.Format("MailBulk_ReaderSelected", n);
+        ReaderEmptyText.Text = Loc.Plural("MailBulk_ReaderSelected", n);
         _selectionShown = true;
         UpdatePaneVisibility();
     }
