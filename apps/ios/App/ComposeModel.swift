@@ -477,7 +477,14 @@ final class ComposeModel {
     private var defaultSignature: String? { nonEmpty(identity?.signatureHTML(for: replyMode)) }
 
     /// The sender's signatures, to pick from.
-    var signatures: [Signature] { identity?.signatureSet.signatures ?? [] }
+    var signatures: [Signature] {
+        // The library: all of it, the one assigned to this kind of message first.
+        if store.has(MailCapability.signatureLibrary) {
+            return SignatureLibraryRules.choices(store.signatureLibrary, for: identity, reply: replyMode != nil)
+                .map { Signature(id: $0.id, name: $0.name, html: $0.html) }
+        }
+        return identity?.signatureSet.signatures ?? []
+    }
 
     /// The sender's signature this message has, unchanged; nil when it has none or one edited here.
     var signatureID: String? {

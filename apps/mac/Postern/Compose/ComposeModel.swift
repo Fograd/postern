@@ -522,6 +522,12 @@ final class ComposeModel: Identifiable {
     /// Signatures that can be put under this message (Mail's Signature pop-up): the sender's
     /// signatures first, then other addresses' ones, each text once.
     var signatureChoices: [SignatureChoice] {
+        // The library: all of it, the one assigned to this kind of message first.
+        if store.has(MailCapability.signatureLibrary) {
+            return SignatureLibraryRules.choices(store.signatureLibrary, for: identity, reply: replyMode != nil)
+                .filter { !$0.html.isEmpty }
+                .map { SignatureChoice(id: $0.id, label: $0.name, html: $0.html) }
+        }
         var seen = Set<String>()
         var out: [SignatureChoice] = []
         let ordered = (identity.map { [$0] } ?? []) + store.identities.filter { $0.id != identityId }
