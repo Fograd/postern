@@ -286,12 +286,12 @@ Nachrichten liegen.
 |---|---|---|
 | **Archivieren** | Symbolleiste, Zeile (beim Darüberfahren), `E` | Verlässt den Posteingang. Gmail entfernt das Posteingangs-Label; IMAP verschiebt die Nachrichten in den Archivordner (wird angelegt, wenn der Server keinen hat); Microsoft und JMAP verschieben sie in den Archivordner. |
 | **In den Papierkorb legen** | Symbolleiste, Zeile, `#` | Verschiebt in den Papierkorb des Postfachs. |
-| **Endgültig löschen** | Symbolleiste in Papierkorb und Spam | Löscht beim Anbieter, nachdem du bestätigt hast. **Sie werden auch bei deinem Mail-Anbieter entfernt. Das kann nicht rückgängig gemacht werden.** |
+| **Endgültig löschen** | Symbolleiste in Papierkorb und Spam | Löscht beim Anbieter, nachdem du bestätigt hast, und nur, was in Papierkorb oder Spam liegt; eine inzwischen eingetroffene Antwort bleibt. **Sie werden auch bei deinem Mail-Anbieter entfernt. Das kann nicht rückgängig gemacht werden.** |
 | **In den Posteingang verschieben** | Symbolleiste in Papierkorb und Spam | Verschiebt zurück in den Posteingang. |
 | **Als Spam melden** / **Kein Spam** | **Weitere Aktionen**, `!` | Verschiebt in Spam oder zurück in den Posteingang. |
 | **Als gelesen markieren** / **Als ungelesen markieren** | Zeile, **Weitere Aktionen**, `Shift+I`, `Shift+U` | Setzt oder entfernt das Gelesen-Flag. |
 | **Mit Stern markieren** / **Stern entfernen** | Symbolleiste, Zeile, `S` | Setzt oder entfernt das Flag (Gmail: Mit Stern). |
-| **In Ordner verschieben** | Symbolleiste, `V` | Öffnet eine Ordnerauswahl; zum Filtern tippen. Verschiebt innerhalb desselben Postfachs. |
+| **In Ordner verschieben** | Symbolleiste, `V` | Öffnet eine Ordnerauswahl; zum Filtern tippen. Ein Ordner eines anderen Postfachs kopiert die Mail dorthin und legt die Originale in den Papierkorb. |
 | **Tag** | Symbolleiste, `L` | Öffnet die Tag-Auswahl; siehe [Tags](tags.md). |
 | **Zurückstellen** | Symbolleiste, Zeile, `H` | Siehe [Zurückstellen](later.md#zurückstellen). |
 
@@ -327,6 +327,17 @@ Die meisten Aktionen zeigen eine kurze Meldung mit **Rückgängig**. Du kannst a
 `⌘Z` / `Ctrl+Z`) drücken, um die letzte Aktion rückgängig zu machen, bis zu 60 Sekunden danach
 und bis zu 20 Schritte zurück. Auf iPhone und iPad macht **Rückgängig** in der Meldung genau
 diese eine Aktion rückgängig; frühere Schritte gibt es dort nicht.
+
+Rückgängig legt jede Nachricht wieder dorthin, wo sie war, auch deine eigenen Antworten. Was du oder
+ein anderes Gerät inzwischen verschoben hat, bleibt, wo es jetzt ist.
+
+Nachrichten einer Unterhaltung, die schon im Papierkorb oder im Spam liegen, bleiben dort, wenn du den
+Rest archivierst, verschiebst oder zurückstellst.
+
+Lehnt dein Mailserver eine Änderung ab, versucht Postern es etwa eine Stunde lang weiter, nimmt die
+Änderung dann zurück und sagt dir Bescheid. Änderungen an anderen Nachrichten warten nicht darauf.
+Scheitert das Verschieben in ein anderes Postfach (zum Beispiel, weil es voll ist), bleibt die Mail,
+wo sie war, und du bekommst eine Meldung.
 
 ### Anheften, Stummschalten und VIP
 

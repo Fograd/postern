@@ -162,8 +162,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
     }
 
-    /// Drafts deleted a moment ago, whose Undo is still up, are deleted before the app goes.
+    /// Unsent text is asked about first; then drafts deleted a moment ago, whose Undo is still
+    /// up, are deleted before the app goes.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard ComposeModel.mayQuit() else { return .terminateCancel }
         guard let store = Self.session?.store, store.hasDraftDeletions else { return .terminateNow }
         var replied = false
         let reply = {

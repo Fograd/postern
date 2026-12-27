@@ -27,6 +27,9 @@ COPYFILE_DISABLE=1 tar -C "$APP" --exclude bin --exclude obj --exclude .vs --exc
 echo "synced $APP -> $HOST:$DEST/apps/windows" >&2
 ssh "$HOST" "New-Item -ItemType Directory -Force '$DEST/tests/compose-html' | Out-Null"
 COPYFILE_DISABLE=1 tar -C "$ROOT/tests/compose-html" -czf - . | ssh "$HOST" "tar -xzf - -C '$DEST/tests/compose-html'"
+# Cases shared by every app's tests.
+ssh "$HOST" "New-Item -ItemType Directory -Force '$DEST/packages/protocol/testdata' | Out-Null"
+COPYFILE_DISABLE=1 tar -C "$ROOT/packages/protocol/testdata" -czf - . | ssh "$HOST" "tar -xzf - -C '$DEST/packages/protocol/testdata'"
 if [ "$WITH_HUB" -eq 1 ]; then
   ssh "$HOST" "New-Item -ItemType Directory -Force '$DEST/hub' | Out-Null"
   COPYFILE_DISABLE=1 tar -C "$ROOT/hub" --exclude ./bin -czf - . | ssh "$HOST" "tar -xzf - -C '$DEST/hub'"

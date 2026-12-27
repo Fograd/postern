@@ -27,6 +27,8 @@ struct ConversationView: View {
     @AppStorage(ReadingHeader.key) private var stays = ReadingHeader.scrolls
     /// The room for one button when all five share the bar.
     @State private var barButton: CGFloat = 66
+    /// The long subject shown whole.
+    @State private var fullSubject: String?
 
     private var store: MailStore { model.store }
     private var thread: ThreadSummary? { detail.thread }
@@ -173,11 +175,13 @@ struct ConversationView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(thread?.subject.isEmpty == false ? thread!.subject : String(localized: "(no subject)"))
+            let subject = thread?.subject.isEmpty == false ? thread!.subject : String(localized: "(no subject)")
+            Text(subject)
                 .font(.title2.bold())
+                // Very long ones are cut, more so where the subject stays above the message; a tap shows all.
+                .lineLimit(fullSubject == subject ? nil : stays == .scrolls ? 3 : 2)
                 .textSelection(.enabled)
-                // What stays must leave the message its room.
-                .lineLimit(stays == .scrolls ? nil : 2)
+                .onTapGesture { fullSubject = fullSubject == subject ? nil : subject }
             if let thread {
                 Flow(spacing: 8) {
                     ForEach(thread.mailboxIds, id: \.self) { id in

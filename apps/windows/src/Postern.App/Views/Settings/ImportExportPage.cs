@@ -170,7 +170,7 @@ public sealed class ImportExportPage : SettingsPage
             else _importBar.IsIndeterminate = true;
             _importStatus.Text = p.Phase == "uploading"
                 ? Loc.Format("ImportExport_Uploading", Ui.Size(p.SentBytes), Ui.Size(p.TotalBytes))
-                : p.Total is { } t ? Loc.Format("ImportExport_Processing", p.Imported + p.Failed, t) : Loc.Format("ImportExport_ProcessingCount", p.Imported + p.Failed);
+                : p.Total is { } t ? Loc.Format("ImportExport_Processing", p.Imported + p.Failed, t) : Loc.Plural("ImportExport_ProcessingCount", p.Imported + p.Failed);
         });
         Log.Info("import: start " + MailImport.FormatFor(_files));
         try

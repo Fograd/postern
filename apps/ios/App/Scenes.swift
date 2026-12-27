@@ -151,7 +151,7 @@ struct MailSheets: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .sheet(item: $model.composing) { request in
+            .sheet(item: $model.composing, onDismiss: model.composeClosed) { request in
                 ComposeSheet(mail: model, request: request, owner: session.draftOwner(model.store))
                     .modifier(ToastOverlay())
             }

@@ -805,7 +805,9 @@ public sealed partial class MailPage : UserControl
             ReaderFailed.Visibility = Visibility.Collapsed;
             Reader.Visibility = Visibility.Visible;
             UpdatePaneVisibility();
-            ReaderSubject.Text = string.IsNullOrWhiteSpace(d.Thread.Subject) ? Loc.Get("Mail_NoSubject") : d.Thread.Subject;
+            var subject = string.IsNullOrWhiteSpace(d.Thread.Subject) ? Loc.Get("Mail_NoSubject") : d.Thread.Subject;
+            if (ReaderSubject.Text != subject) ReaderSubject.MaxLines = 3;
+            ReaderSubject.Text = subject;
             var mb = d.Thread.MailboxIds.Select(_s.State.Mailbox).FirstOrDefault(m => m is not null);
             ReaderMailbox.Text = mb?.Email ?? "";
             ReaderMailboxChip.Background = Ui.Brush(mb?.Color);
@@ -1056,6 +1058,15 @@ public sealed partial class MailPage : UserControl
     }
 
     private void OpenExternal(string uri) => OpenLink(uri);
+
+    /// <summary>A very long subject shows three lines; a click shows all of it, another folds it.</summary>
+    private void OnSubjectTapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
+    {
+        if (ReaderSubject.SelectedText.Length == 0) ReaderSubject.MaxLines = ReaderSubject.MaxLines == 0 ? 3 : 0;
+    }
+
+    private void OnSubjectTrimmedChanged(TextBlock sender, IsTextTrimmedChangedEventArgs args) =>
+        ToolTipService.SetToolTip(sender, sender.IsTextTrimmed ? sender.Text : null);
 
     // ─────────────────────────────────────────────── account ──
 

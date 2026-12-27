@@ -71,6 +71,10 @@ struct MessageBodyView: View {
                 if !translationDismissed, case .loaded(let original) = detail.bodies[message.id], let source = LanguageCache.shared.language(of: original) {
                     TranslationBanner(source: source) { translating = true } dismiss: { translationDismissed = true }
                 }
+                if let notice = body.encryptedNotice {
+                    NoteLine(symbol: "lock") { Text(notice).fixedSize(horizontal: false, vertical: true) }
+                        .accessibilityIdentifier("encryptedNotice")
+                }
                 let content = EmailDocument.content(for: body, plainText: plain)
                 MailWebView(html: content.html, appearance: content.appearance, engineOrigin: engineOrigin, stripLinks: stripLinks, height: $height,
                             hover: { hovered = $0 }, check: { checking = $0 }, confirmLinks: dangerous, ready: { drawn = true })

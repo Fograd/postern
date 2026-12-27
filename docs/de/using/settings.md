@@ -16,7 +16,7 @@ Desktop- und Handy-Apps zeigen dieselben Einstellungen (die Handy-App zeigt weni
 
 | Art | Wo sie gespeichert ist | Beispiel |
 |---|---|---|
-| **Synchronisiert** | In deinem Konto auf dem Hub. Eine Änderung erscheint auf allen deinen Geräten. | Design, Senden rückgängig machen, Screener, Benachrichtigungsregeln, Tastenkürzel, Postfächer, Identitäten, Spaces, Tags, Vorlagen, Regeln. |
+| **Synchronisiert** | In deinem Konto auf dem Hub. Eine Änderung erscheint auf allen deinen Geräten. | Design, Senden rückgängig machen, Screener, Benachrichtigungsregeln, Tastenkürzel, Postfächer, Identitäten, Signaturen, Spaces, Tags, Vorlagen, Regeln. |
 | **Dieses Gerät** | In deinem Konto auf dem Hub, für jedes Gerät getrennt. | **Benachrichtigungen in diesem Browser**, **Ton**. |
 | **Nur dieser Browser oder diese App** | Lokal gespeichert, nicht auf dem Hub. | Der Space, den du gewählt hast, letzte Suchen, welche Postfächer in der Seitenleiste aufgeklappt sind. |
 
@@ -35,7 +35,7 @@ gespeichert.** mit dem Grund.
 |---|---|
 | **Profil** | **Name**; **E-Mail-Adresse für die Anmeldung** (zum Ändern gibst du dein **Aktuelles Passwort** ein: **Nötig, um die E-Mail-Adresse für die Anmeldung zu ändern.**). **Speichern**. |
 | **Passwort** | **Aktuelles Passwort**, **Neues Passwort** (**Mindestens 10 Zeichen.**), **Passwort ändern**. **Beim Ändern werden deine anderen Geräte abgemeldet.** |
-| **Deine Daten** | **Einstellungen exportieren → Herunterladen**: eine Datei mit deinen Postfächern (ohne Passwörter), Identitäten, Regeln, Vorlagen und Einstellungen. |
+| **Deine Daten** | **Einstellungen exportieren → Herunterladen**: eine Datei mit deinen Postfächern (ohne Passwörter), Identitäten, Signaturen, Regeln, Vorlagen und Einstellungen. |
 | **Konto löschen** | **Konto löschen…** entfernt dein Konto, die Anmeldungen deiner Postfächer und deine Einstellungen von deinem Hub und meldet jedes Gerät ab. Bei deinen Mail-Anbietern wird nichts gelöscht. Du bestätigst mit deinem Passwort. |
 
 **Abmelden…** meldet diesen Browser (oder Computer) ab und entfernt die darin gespeicherte Mail.
@@ -88,12 +88,19 @@ Schaltflächen:
 
 All das wird synchronisiert.
 
-### Identitäten und Signaturen
+### Identitäten
 
 Die Adressen, von denen du sendest, nach Postfach gruppiert. Jede hat **Name**, **Antwortadresse**
-(optional), **Signatur** (**Signatur speichern**) und **Als Standard festlegen** oder Löschen bei
-Adressen, die nicht der Standard sind. **Adresse hinzufügen** fügt einen Alias hinzu.
-Einzelheiten unter [Verfassen](compose.md#identitäten-und-absenderadresse). Synchronisiert.
+(optional), die Signatur für neue E-Mails und die für Antworten und Weiterleitungen, und **Als
+Standard festlegen** oder Löschen bei Adressen, die nicht der Standard sind. **Adresse
+hinzufügen** fügt einen Alias hinzu. Einzelheiten unter
+[Verfassen](compose.md#identitäten-und-absenderadresse). Synchronisiert.
+
+### Signaturen
+
+Deine Signaturen in einer Liste: **Neue Signatur**, **Zeichnen**, bearbeiten, umbenennen,
+duplizieren und löschen, und welche Adressen sie verwenden. Einzelheiten unter
+[Verfassen](compose.md#signaturen). Synchronisiert.
 
 ### Digitale Signaturen
 

@@ -6,6 +6,7 @@
 // from a real engine (tests/Postern.Core.Tests/Fixtures).
 
 using System.Text.Json;
+using Postern.Core.Localization;
 
 namespace Postern.Core.Models;
 
@@ -15,7 +16,7 @@ public sealed record Address
     public string Email { get; init; } = "";
 
     /// <summary>Name when present, else the address.</summary>
-    public string Display => string.IsNullOrWhiteSpace(Name) ? Email : Name!;
+    public string Display => !string.IsNullOrWhiteSpace(Name) ? Name! : Email.Length > 0 ? Email : Loc.Get("Doc_UnknownSender");
 }
 
 public sealed record ApiErrorBody
@@ -28,6 +29,10 @@ public sealed record ApiError
     public string Code { get; init; } = "";
     public string Message { get; init; } = "";
     public JsonElement? Details { get; init; }
+    /// <summary>The Hub wrote Message for the person, in their language.</summary>
+    public bool UserText { get; init; }
+    /// <summary>The technical cause, for a "Details" disclosure or the log.</summary>
+    public string? Detail { get; init; }
 }
 
 /// <summary>JSON names of DraftInput / Draft / prefill fields the composer sets by hand.</summary>
@@ -576,6 +581,8 @@ public sealed record MessageBody
     public int? QuoteLine { get; init; }
     /// <summary>The PGP or S/MIME signature, when the message is signed.</summary>
     public MessageSignature? Signature { get; init; }
+    /// <summary>"smime" | "pgp" when the message is encrypted and can't be read here.</summary>
+    public string? Encrypted { get; init; }
     /// <summary>Companies behind the blocked trackers, unique, in order found; trackers recognised only by shape are counted, not named.</summary>
     public List<string>? Trackers { get; init; }
     /// <summary>Links whose tracking parameters the Hub removed (AccountSettings.stripLinkTracking).</summary>

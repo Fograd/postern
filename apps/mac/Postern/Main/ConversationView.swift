@@ -80,6 +80,9 @@ struct ConversationView: View {
         }
     }
 
+    /// The subject shown whole (the user asked); any other one is cut after three lines.
+    @State private var fullSubject: String?
+
     @ViewBuilder
     private var parts: some View {
         if stays == .scrolls { header }
@@ -98,13 +101,15 @@ struct ConversationView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
+            // A very long subject must not push the message away: three lines, all of it on a click.
             Text(subject)
                 .font(.system(size: 20, weight: .semibold))
                 .textSelection(.enabled)
-                // What stays must leave the message its room.
-                .lineLimit(stays == .scrolls ? nil : 2)
-                .help(stays == .scrolls ? "" : subject)
+                // What stays above the message must leave it its room.
+                .lineLimit(fullSubject == subject ? nil : stays == .scrolls ? 3 : 2)
                 .fixedSize(horizontal: false, vertical: true)
+                .help(subject)
+                .onTapGesture { fullSubject = fullSubject == subject ? nil : subject }
             FlowLayout(spacing: 6) {
                 ForEach(mailboxes) { mb in
                     MailChip(text: mb.title, color: mb.swiftColor, symbol: "tray.fill")
@@ -646,10 +651,17 @@ struct MessageView: View {
             if let source = foreignLanguage {
                 TranslationBanner(source: source, translate: translate) { translationDismissed = true }
             }
+            if let notice = b.encryptedNotice {
+                Label(notice, systemImage: "lock")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("encryptedNotice")
+            }
             if b.html != nil || b.text != nil {
                 let content = EmailDocument.content(for: b, plainText: plain)
                 webBody(content.html, appearance: content.appearance)
-            } else {
+            } else if b.encrypted == nil {
                 Text("This message has no text.")
                     .foregroundStyle(.secondary)
             }
