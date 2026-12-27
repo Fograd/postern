@@ -248,7 +248,7 @@ public sealed partial class ComposeWindow
                 // no icon in a bare build
             }
             var scale = Scale();
-            win.AppWindow.Resize(new SizeInt32((int)(780 * scale), (int)(680 * scale)));
+            WindowFit.Size(win.AppWindow, 780, 680, scale);
             if (win.AppWindow.Presenter is OverlappedPresenter p)
             {
                 p.PreferredMinimumWidth = (int)(520 * scale);

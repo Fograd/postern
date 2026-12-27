@@ -148,4 +148,39 @@ public partial class MailActionTests
         }
         Assert.True(wrong.Count == 0, string.Join("\n", wrong));
     }
+
+    /// <summary>
+    /// A symbol button the pointer is on has a fill that can be seen. Compared on the screen: Windows' own
+    /// (white on white) and an override that never took effect both looked right in the code.
+    /// </summary>
+    [Theory]
+    [InlineData("light")]
+    [InlineData("dark")]
+    public void Buttons_ShowThePointer(string theme)
+    {
+        Skip();
+        using var app = new App(theme);
+        _current = app;
+        _useEngine = false;
+        List(app);
+        Resize(app, 1400, 900);
+        foreach (var id in new[] { "RefreshButton", "FilterButton" })
+        {
+            var r = app.Find(id).BoundingRectangle;
+            // Inside the button, beside its symbol.
+            double Light()
+            {
+                using var shot = FlaUI.Core.Capturing.Capture.Rectangle(new System.Drawing.Rectangle(r.Left + 4, r.Top + r.Height / 2 - 2, 3, 3));
+                var c = shot.Bitmap.GetPixel(1, 1);
+                return (c.R + c.G + c.B) / 3.0;
+            }
+            Mouse.MoveTo(new System.Drawing.Point(r.Left - 300, r.Bottom + 300));
+            App.Wait(500);
+            var before = Light();
+            Mouse.MoveTo(new System.Drawing.Point(r.Left + r.Width / 2, r.Top + r.Height / 2));
+            App.Wait(500);
+            var after = Light();
+            Assert.True(Math.Abs(after - before) >= 12, $"{id} ({theme}): {before:0} without the pointer, {after:0} with it");
+        }
+    }
 }

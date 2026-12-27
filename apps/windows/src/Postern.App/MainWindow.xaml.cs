@@ -58,7 +58,7 @@ public sealed partial class MainWindow : Window
         var dpi = GetDpiForWindow(Hwnd);
         var scale = dpi > 0 ? dpi / 96.0 : 1;
         var work = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
-        AppWindow.Resize(new SizeInt32(Math.Min((int)(1360 * scale), work.Width), Math.Min((int)(860 * scale), work.Height)));
+        WindowFit.Size(AppWindow, 1360, 860, scale);
         if (AppWindow.Presenter is OverlappedPresenter p)
         {
             p.PreferredMinimumWidth = Math.Min((int)(760 * scale), work.Width);

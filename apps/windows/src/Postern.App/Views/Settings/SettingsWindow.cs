@@ -88,7 +88,7 @@ public sealed class SettingsWindow : Window
         // Window sizes are in pixels: unscaled, at 150 % the window opens and shrinks a third too small.
         var dpi = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
         var scale = dpi > 0 ? dpi / 96.0 : 1;
-        AppWindow.Resize(new SizeInt32((int)(1180 * scale), (int)(820 * scale)));
+        WindowFit.Size(AppWindow, 1180, 820, scale);
         if (AppWindow.Presenter is OverlappedPresenter p)
         {
             p.PreferredMinimumWidth = (int)(720 * scale);

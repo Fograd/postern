@@ -7,6 +7,33 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+                <!-- What the pointer is on shows (docs/dev/DESIGN.md): Windows' own hover fill is lost on these light
+                     surfaces. Merged after its resources: next to them, in the dictionaries below, it has no effect. -->
+                <ResourceDictionary>
+                    <ResourceDictionary.ThemeDictionaries>
+                        <ResourceDictionary x:Key="Default">
+                            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#24FFFFFF" />
+                            <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#17FFFFFF" />
+                            <SolidColorBrush x:Key="AppBarButtonBackgroundPointerOver" Color="#24FFFFFF" />
+                            <SolidColorBrush x:Key="AppBarButtonBackgroundPressed" Color="#17FFFFFF" />
+                            <SolidColorBrush x:Key="AppBarToggleButtonBackgroundPointerOver" Color="#24FFFFFF" />
+                            <SolidColorBrush x:Key="AppBarToggleButtonBackgroundPressed" Color="#17FFFFFF" />
+                            <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="#24FFFFFF" />
+                            <SolidColorBrush x:Key="ToggleButtonBackgroundPressed" Color="#17FFFFFF" />
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="Light">
+                            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#17000000" />
+                            <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#24000000" />
+                            <SolidColorBrush x:Key="AppBarButtonBackgroundPointerOver" Color="#17000000" />
+                            <SolidColorBrush x:Key="AppBarButtonBackgroundPressed" Color="#24000000" />
+                            <SolidColorBrush x:Key="AppBarToggleButtonBackgroundPointerOver" Color="#17000000" />
+                            <SolidColorBrush x:Key="AppBarToggleButtonBackgroundPressed" Color="#24000000" />
+                            <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="#17000000" />
+                            <SolidColorBrush x:Key="ToggleButtonBackgroundPressed" Color="#24000000" />
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="HighContrast" />
+                    </ResourceDictionary.ThemeDictionaries>
+                </ResourceDictionary>
             </ResourceDictionary.MergedDictionaries>
 
             <!-- Brand accent #2f5fe8 instead of the user's Windows accent, in both themes. -->
@@ -19,6 +46,9 @@
             <Color x:Key="SystemAccentColorDark3">#163282</Color>
 
             <SolidColorBrush x:Key="PosternAccentBrush" Color="#2F5FE8" />
+
+            <!-- Controls and their hover fill: softly rounded (Windows' 4 reads as a box on a small button). -->
+            <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
 
             <!-- The yellow "+" of the Postern+ wordmark (Views/PlusWordmark.cs). -->
             <ResourceDictionary.ThemeDictionaries>

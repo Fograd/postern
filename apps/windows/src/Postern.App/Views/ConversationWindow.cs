@@ -117,7 +117,7 @@ public sealed class ConversationWindow : Window
         }
         var dpi = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
         var scale = dpi > 0 ? dpi / 96.0 : 1;
-        AppWindow.Resize(new SizeInt32((int)(900 * scale), (int)(760 * scale)));
+        WindowFit.Size(AppWindow, 900, 760, scale);
         if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter p)
         {
             // Narrower than this and the Print and PDF buttons leave the title no room.

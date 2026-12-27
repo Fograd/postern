@@ -57,7 +57,7 @@ public sealed class ShellPreviewWindow : Window
         }
         _hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
         var scale = Scale;
-        AppWindow.Resize(new SizeInt32((int)(980 * scale), (int)(760 * scale)));
+        WindowFit.Size(AppWindow, 980, 760, scale);
 
         var root = new Grid();
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(BarHeight) });

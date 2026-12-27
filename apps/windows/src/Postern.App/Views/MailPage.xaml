@@ -160,9 +160,6 @@
                         Padding="2" CornerRadius="6" BorderThickness="1" Canvas.ZIndex="5"
                         Background="{ThemeResource SolidBackgroundFillColorTertiaryBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
                     <StackPanel Orientation="Horizontal" Spacing="1">
-                        <StackPanel.Resources>
-                            <ResourceDictionary Source="ms-appx:///Views/QuietButtons.xaml" />
-                        </StackPanel.Resources>
                         <Button Tag="archive" Click="OnRowQuickAction" Style="{StaticResource RowActionButton}" x:Uid="MailPage_RowArchive" AutomationProperties.AutomationId="RowArchive">
                             <FontIcon Glyph="&#xE7B8;" FontSize="13" />
                         </Button>
@@ -230,9 +227,6 @@
                         Padding="2" CornerRadius="6" BorderThickness="1" Canvas.ZIndex="5"
                         Background="{ThemeResource SolidBackgroundFillColorTertiaryBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
                     <StackPanel Orientation="Horizontal" Spacing="1">
-                        <StackPanel.Resources>
-                            <ResourceDictionary Source="ms-appx:///Views/QuietButtons.xaml" />
-                        </StackPanel.Resources>
                         <Button Tag="archive" Click="OnRowQuickAction" Style="{StaticResource RowActionButton}" x:Uid="MailPage_RowArchive" AutomationProperties.AutomationId="RowArchive">
                             <FontIcon Glyph="&#xE7B8;" FontSize="13" />
                         </Button>
@@ -311,9 +305,6 @@
                         Padding="1,0" CornerRadius="6" BorderThickness="1" Canvas.ZIndex="5"
                         Background="{ThemeResource SolidBackgroundFillColorTertiaryBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
                     <StackPanel Orientation="Horizontal" Spacing="1">
-                        <StackPanel.Resources>
-                            <ResourceDictionary Source="ms-appx:///Views/QuietButtons.xaml" />
-                        </StackPanel.Resources>
                         <Button Tag="archive" Click="OnRowQuickAction" Style="{StaticResource ColumnRowActionButton}" x:Uid="MailPage_RowArchive" AutomationProperties.AutomationId="RowArchive">
                             <FontIcon Glyph="&#xE7B8;" FontSize="13" />
                         </Button>
@@ -969,9 +960,6 @@
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AutomationId="MsgAiQuiet" />
                         </StackPanel>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
-                            <StackPanel.Resources>
-                                <ResourceDictionary Source="ms-appx:///Views/QuietButtons.xaml" />
-                            </StackPanel.Resources>
                             <TextBlock x:Name="MsgDate" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                             <Button x:Name="MsgReply" Click="OnReplyMessage" Background="Transparent" BorderThickness="0" Padding="6"
                                     x:Uid="MailPage_MsgReply" AutomationProperties.AutomationId="MsgReply">
