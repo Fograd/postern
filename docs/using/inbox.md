@@ -53,7 +53,9 @@ If you prefer one line per conversation in a table, like in a classic mail progr
 
 - Click a column's title to sort by it, and again to turn the order round. **From**, **Subject**,
   **Date** and **Size** can be sorted.
-- Drag a title to move the column, and drag its edge to change the width.
+- Drag a title to move the column, and drag its edge to change the width. In the web app the held
+  title lifts, the other titles make room and the place it will take is tinted; `Esc` puts it back.
+- The small circle before the first column is the unread column.
 - Right-click the titles to choose the columns: flag, attachment, from, subject, tags, date, mailbox
   and size. **Reset columns** brings back the standard set.
 
@@ -63,10 +65,25 @@ menu, in the web and Windows apps in the list's sort menu, on the iPad (column l
 **Layout** in the list's menu. It is the same setting as **Settings → Appearance → Reading pane**.
 
 When the list gets narrow, **Mailbox**, then **Size** and **Tags** step aside so the subject stays
-readable. They come back with more room.
+readable. They come back with more room. In the web app the **Attachment** and **Flag** columns step
+aside last and their signs stand behind the subject; the list stays a table at every width, and only
+phones show rows.
 
-The columns you choose and their order apply to all your devices, the widths only to this one. Phones
-and narrow windows show the usual rows.
+In the web app, with the message beside the table, drag the line between them to divide the room (or
+focus it and press the arrow keys); a double click brings back the usual division, and this device
+remembers yours. Neither side gets narrower than 380 pixels. In a window too small for both, the
+message takes the list's place and the arrow at its top goes back. The same happens with the message
+below the list when the window is too low for five conversations and the message.
+
+The columns you choose and their order apply to all your devices, the widths only to this one.
+
+## What stays above a message
+
+In the web app, **Settings → Appearance → Above the message** says what stays in view while you
+scroll: **Scrolls with the message** (the default), **Subject stays** (the subject and its mailbox
+labels) or **Subject and sender stay** (also who wrote it, when, to whom and the tracker line; in a
+conversation each message's header stays until the next one pushes it away). The choice is for this
+device only.
 
 ## Unified folders
 
@@ -174,6 +191,9 @@ Copies of the same message in several folders are shown once.
 A conversation row shows the sender (and how many messages it holds), the subject, the first
 words, up to two tags and small icons: crown for a VIP sender, pin, muted, follow-up set,
 attachment, star. Snoozed conversations show the time they come back instead of the date.
+
+In the web app, a right click on a conversation (or the menu key, or `Shift+F10`) opens its actions.
+On a link, a picture or selected text you get the browser's own menu.
 
 You can color a conversation's whole row: open its context menu (right-click, or press and hold;
 in the web app the **More** menu), choose **Color** and pick one of seven colors. **No color** takes it off again. A
@@ -305,7 +325,7 @@ the provider, so other mail programs do not see them.
 | Click the checkbox at the left of a row (it appears on hover), or press `X` | Selects that conversation. |
 | Shift-click a checkbox | Selects the range from the last one you clicked. |
 | The select menu above the list (the box with an arrow) | **Select** the first **10**, **25**, **50** or **100**, **Select visible** (the rows on screen) or **Select all**, which loads the rest of the list first. |
-| `⌘A` / `Ctrl+A` | Selects every loaded conversation. |
+| `⌘A` / `Ctrl+A` | Selects every loaded conversation. If the list has more, the web app offers **Select all 61 in Inbox** under the selection bar. |
 | **All 50** in the selection bar | Selects every conversation loaded so far. |
 | The **X** at the right of the selection bar, or `Esc` | Clears the selection. |
 

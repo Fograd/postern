@@ -100,7 +100,11 @@ und dem Grund (**Dein Mail-Anbieter hat sie nicht angenommen.**). Die Mailliste 
 **1 Nachricht konnte nicht gesendet werden.** mit **Prüfen**, und der Hub sendet eine
 Benachrichtigung **Nachricht nicht gesendet** mit dem Betreff (auf Handys mit ausgeschalteten
 Vorschauen: **Eine Nachricht konnte nicht gesendet werden**). Wähle **Jetzt senden**, um es erneut
-zu versuchen, oder **Anhalten und bearbeiten**, um sie zu ändern.
+zu versuchen, oder **Stoppen und bearbeiten**, um sie zu ändern.
+
+Wartet eine Nachricht nach einem vergeblichen Versuch noch, steht dort **Noch nicht gesendet** mit
+dem Grund und dem Zeitpunkt des nächsten Versuchs. Ist eine Nachricht vielleicht schon angekommen,
+fragt **Erneut versuchen** nach, bevor sie ein zweites Mal gesendet wird.
 
 Stoppt der Hub, während eine Nachricht an den Anbieter übergeben wird, kann er nicht wissen, ob
 der Anbieter sie angenommen hat. Eine solche Nachricht wird als nicht gesendet markiert und nie

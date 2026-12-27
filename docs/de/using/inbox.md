@@ -58,7 +58,10 @@ Spaltenlayout verwenden**.
 
 - Ein Klick auf einen Spaltentitel sortiert danach, ein zweiter dreht die Reihenfolge um. Sortieren
   lässt sich nach **Von**, **Betreff**, **Datum** und **Größe**.
-- Ziehe einen Titel, um die Spalte zu verschieben, und ihren Rand, um die Breite zu ändern.
+- Ziehe einen Titel, um die Spalte zu verschieben, und ihren Rand, um die Breite zu ändern. In der
+  Web-App hebt sich der gehaltene Titel ab, die anderen machen Platz und sein künftiger Platz ist
+  eingefärbt; `Esc` legt ihn zurück.
+- Der kleine Kreis vor der ersten Spalte steht für die Spalte „Ungelesen“.
 - Mit einem Rechtsklick auf die Titel wählst du die Spalten: Markierung, Anhang, Von, Betreff, Tags,
   Datum, Postfach und Größe. **Spalten zurücksetzen** bringt die Standardauswahl zurück.
 
@@ -69,10 +72,27 @@ oder im Sortiermenü der Liste, in der Web- und der Windows-App im Sortiermenü 
 **Einstellungen → Darstellung → Lesebereich**.
 
 Wird die Liste schmal, machen erst **Postfach**, dann **Größe** und **Tags** Platz, damit der Betreff
-lesbar bleibt. Mit mehr Platz kommen sie zurück.
+lesbar bleibt. Mit mehr Platz kommen sie zurück. In der Web-App weichen zuletzt auch die Spalten
+**Anhang** und **Markierung**, ihre Zeichen stehen dann hinter dem Betreff; die Liste bleibt bei jeder
+Breite eine Tabelle, nur Handys zeigen Zeilen.
+
+In der Web-App kannst du, wenn die Nachricht neben der Tabelle steht, die Linie dazwischen ziehen
+(oder sie anwählen und die Pfeiltasten drücken); ein Doppelklick stellt die übliche Aufteilung wieder
+her, und dieses Gerät merkt sich deine. Keine Seite wird schmaler als 380 Pixel. Ist das Fenster für
+beides zu klein, nimmt die Nachricht den Platz der Liste ein, und der Pfeil oben führt zurück. Ebenso
+bei der Nachricht unter der Liste, wenn das Fenster für fünf Unterhaltungen und die Nachricht zu
+niedrig ist.
 
 Welche Spalten du wählst und ihre Reihenfolge gelten für alle deine Geräte, die
-Breiten nur für dieses. Handys und schmale Fenster zeigen die gewohnten Zeilen.
+Breiten nur für dieses.
+
+## Was über einer Nachricht stehen bleibt
+
+In der Web-App legt **Einstellungen → Darstellung → Über der Nachricht** fest, was beim Scrollen
+sichtbar bleibt: **Scrollt mit** (Standard), **Betreff bleibt stehen** (Betreff und
+Postfach-Etiketten) oder **Betreff und Absender bleiben stehen** (auch Absender, Datum, Empfänger und
+die Tracker-Zeile; in einer Unterhaltung bleibt jeder Nachrichtenkopf stehen, bis der nächste ihn
+wegschiebt). Die Wahl gilt nur für dieses Gerät.
 
 ## Gemeinsame Ordner
 
@@ -190,6 +210,10 @@ Eine Unterhaltungszeile zeigt den Absender (und wie viele Nachrichten sie enthä
 die ersten Wörter, bis zu zwei Tags und kleine Symbole: Krone für einen VIP-Absender, Pin,
 stummgeschaltet, Nachfassen gesetzt, Anhang, Stern. Zurückgestellte Unterhaltungen zeigen statt
 des Datums die Zeit, zu der sie zurückkommen.
+
+In der Web-App öffnet ein Rechtsklick auf eine Unterhaltung (oder die Menütaste, oder
+`Umschalt+F10`) ihre Aktionen. Auf einem Link, einem Bild oder markiertem Text bekommst du das Menü
+des Browsers.
 
 Du kannst die ganze Zeile einer Unterhaltung einfärben: Öffne ihr Kontextmenü (Rechtsklick oder
 gedrückt halten), wähle **Farbe** (in der Web-App im Menü **Mehr** unter **Einfärben**) und eine der sieben Farben. **Keine Farbe** entfernt sie wieder.
@@ -332,7 +356,7 @@ synchronisiert, nicht beim Anbieter gespeichert, andere Mailprogramme sehen sie 
 | Klicke auf das Kästchen links in einer Zeile (es erscheint beim Darüberfahren) oder drücke `X` | Wählt diese Unterhaltung aus. |
 | Shift-Klick auf ein Kästchen | Wählt den Bereich ab dem zuletzt angeklickten aus. |
 | Das Auswahlmenü über der Liste (das Kästchen mit Pfeil) | **Auswählen**: die ersten **10**, **25**, **50** oder **100**, **Sichtbare auswählen** (die Zeilen auf dem Bildschirm) oder **Alle auswählen**, das vorher den Rest der Liste lädt. |
-| `⌘A` / `Ctrl+A` | Wählt jede geladene Unterhaltung aus. |
+| `⌘A` / `Ctrl+A` | Wählt jede geladene Unterhaltung aus. Hat die Liste mehr, bietet die Web-App unter der Auswahlleiste **Alle 61 in Posteingang auswählen** an. |
 | **Alle 50** in der Auswahlleiste | Wählt jede bisher geladene Unterhaltung aus. |
 | Das **X** rechts in der Auswahlleiste oder `Esc` | Hebt die Auswahl auf. |
 
