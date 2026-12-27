@@ -2861,4 +2861,6 @@ export const de: Record<string, string> = {
   "Set up and save an AI service above first.": "Richte zuerst oben einen KI-Dienst ein und speichere ihn.",
   "Show a rating": "Bewertung anzeigen",
   "Show a rating and move scams to Spam": "Bewertung anzeigen und Betrug in Spam verschieben",
+  "It may already have been delivered. Send it again?": "Sie ist vielleicht schon angekommen. Noch einmal senden?",
+  "Not sent yet: {reason} Trying again {time}.": "Noch nicht gesendet: {reason} Nächster Versuch {time}.",
 };

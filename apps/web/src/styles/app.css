@@ -183,10 +183,12 @@
 }
 
 .nav-heading-action {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
+  margin: -2px 0;
   border-radius: 5px;
   color: var(--faint);
 }
@@ -194,6 +196,18 @@
 .nav-heading-action:hover {
   background: var(--hover);
   color: var(--ink);
+}
+
+/* The picture stays small; the area that can be hit does not. */
+.nav-heading-action::after,
+.mb-toggle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--hit);
+  height: var(--hit);
+  transform: translate(-50%, -50%);
 }
 
 .nav-heading-action svg {
@@ -297,10 +311,12 @@
 }
 
 .mb-toggle {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
+  margin: 0 -2px;
   border-radius: 5px;
   color: var(--faint);
   flex: none;
@@ -1459,6 +1475,35 @@ mark.hl {
   align-items: center;
 }
 
+/* The row's own words wrap; recipient, subject and reason are never squeezed out by the buttons. */
+.list-pane.is-wide .list-scroll {
+  container-type: inline-size;
+}
+
+@container (max-width: 560px) {
+  .local-row {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .local-row > .row-main {
+    flex: 1 1 100%;
+  }
+  .local-row > .row-actions-static {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+}
+
+.row-line3.outbox-tried {
+  color: color-mix(in oklab, var(--warn) 82%, var(--ink));
+  white-space: normal;
+}
+
+.local-row .row-line3.error-text {
+  white-space: normal;
+}
+
 .local-wrap + .local-wrap {
   margin-top: 0;
 }
@@ -1976,7 +2021,7 @@ mark.hl {
 
 .chip-info {
   --chip-bg: var(--warn-soft);
-  --chip-fg: var(--warn);
+  --chip-fg: color-mix(in oklab, var(--warn) 82%, var(--ink));
 }
 
 .chip-action {
@@ -1995,7 +2040,7 @@ mark.hl {
 
 .chip-ok {
   --chip-bg: var(--ok-soft);
-  --chip-fg: var(--ok);
+  --chip-fg: color-mix(in oklab, var(--ok) 82%, var(--ink));
 }
 
 .ai-btn {

@@ -1900,6 +1900,7 @@ export interface OutboxItem {
   createdAt: ISODate;
   /** The conversation is archived once this is sent (SendRequest.archive). */
   archive?: boolean;
+  maybeSent?: boolean; // it may have been delivered: "Try again" asks first
 }
 
 /**
