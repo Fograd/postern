@@ -220,6 +220,10 @@ func (s *Service) Run(ctx context.Context) error {
 			s.clientTimersLoop(ctx)
 		}()
 	} else {
+		if err := s.adoptAllSignatures(ctx); err != nil {
+			// Not fatal: each person's move is tried again when they are next read.
+			s.log.Error("move signatures into the library", "err", err)
+		}
 		wg.Add(1)
 		go func() {
 			defer wg.Done()

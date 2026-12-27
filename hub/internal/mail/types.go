@@ -347,5 +347,6 @@ const (
 	entMessage    = "message"
 	entSplit      = "split"
 	entContact    = "contact"
+	entSignature  = "signature"
 	entInvalidate = "invalidate"
 )

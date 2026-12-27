@@ -61,6 +61,16 @@ type Signature struct {
 	HTML string `json:"html"`
 }
 
+// LibrarySignature is protocol LibrarySignature: one entry of a person's
+// signature library.
+type LibrarySignature struct {
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	HTML      string `json:"html"`
+	SortOrder int    `json:"sortOrder"`
+	UpdatedAt string `json:"updatedAt"`
+}
+
 // Placement values.
 const (
 	SignatureAbove = "above"
