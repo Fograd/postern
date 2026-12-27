@@ -560,6 +560,7 @@ func (s *Service) deleteMailbox(ctx context.Context, m *mailboxRow) error {
 			`DELETE FROM mail_folders WHERE mailbox_id = ?`,
 			`DELETE FROM mail_identities WHERE mailbox_id = ?`,
 			`DELETE FROM mail_ops WHERE mailbox_id = ?`,
+			`DELETE FROM mail_moves WHERE mailbox_id = ?`,
 			`DELETE FROM mail_unsettled WHERE mailbox_id = ?`,
 			`DELETE FROM mail_tag_remotes WHERE mailbox_id = ?`,
 			`DELETE FROM mail_thread_keys WHERE key LIKE 'p:' || ? || ':%'`,

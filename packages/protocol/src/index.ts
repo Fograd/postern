@@ -113,6 +113,9 @@ export type Capability =
   | "mailboxSets"
   /** Command "view.markAllRead": mark everything in a list read, the unified Inbox included. */
   | "viewMarkAllRead"
+  /** Command "command.restore": undo that puts every message a command moved back where it was.
+   *  A server without it is undone with inverse commands. */
+  | "commandRestore"
   /** GET /threads takes sort, order, filter and unit (message lists); thread.flag takes color and
    *  dueAt; the commands view.empty and message.archive / moveToInbox / move / spam exist. */
   | "listPower"
@@ -1691,7 +1694,8 @@ export interface AttachmentPage {
  * entries), then performs the provider operation in the background. If the provider
  * permanently rejects it, the Hub reverts and emits the corrected state.
  * `id` is client-generated (UUID) and makes retries idempotent.
- * Clients implement undo by sending the inverse command.
+ * Clients implement undo of a command that moves mail with "command.restore" (capability
+ * "commandRestore"), else by sending the inverse command.
  */
 export type Command =
   | { id: string; type: "thread.markRead"; threadIds: ID[]; read: boolean }
@@ -1703,12 +1707,17 @@ export type Command =
    *  conversation's messages; safe: false brings it back (Undo). */
   | { id: string; type: "thread.markSafe"; threadIds: ID[]; safe: boolean }
   | { id: string; type: "thread.archive"; threadIds: ID[] }
-  | { id: string; type: "thread.moveToInbox"; threadIds: ID[] }
+  /** view: the list the command came from ("trash", "spam"). Without it, messages of a conversation
+   *  that are in Trash or Spam stay there as long as something else moves. */
+  | { id: string; type: "thread.moveToInbox"; threadIds: ID[]; view?: string }
   | { id: string; type: "thread.trash"; threadIds: ID[] }
   | { id: string; type: "thread.spam"; threadIds: ID[]; spam: boolean }
-  | { id: string; type: "thread.delete"; threadIds: ID[] } // permanent; only for threads in trash/spam
+  | { id: string; type: "thread.delete"; threadIds: ID[] } // permanent; only what is in trash/spam
+  /** Takes back the command with that id (kept 30 days): each message it moved, or marked read, is put
+   *  back as it was, unless it has been moved since. data: {restored: number}. */
+  | { id: string; type: "command.restore"; commandId: string }
   /** A folder of another mailbox: each message is copied there and the original goes to its trash (async). */
-  | { id: string; type: "thread.move"; threadIds: ID[]; folderId: ID }
+  | { id: string; type: "thread.move"; threadIds: ID[]; folderId: ID; view?: string }
   | { id: string; type: "thread.tag"; threadIds: ID[]; tagId: ID; add: boolean }
   | { id: string; type: "thread.snooze"; threadIds: ID[]; until: ISODate | null }
   | { id: string; type: "thread.pin"; threadIds: ID[]; pinned: boolean }

@@ -85,6 +85,8 @@ var mailCapabilities = []string{
 	"templates", "imageProxy", "calendarInvites", "sendWithDraft", "mailboxSets", "ai", "viewMarkAllRead",
 	"searchTop", "searchServer", "savedSearches", "attachmentList", "listPower", "threadColor", "localizedText",
 	"scamCheck", "aiScreening", "listColumns",
+	// command.restore: undo that puts every message back (mail/restore.go).
+	"commandRestore",
 	"sendAndArchive", "readReceipts", "templateAttachments", "nudges", "threadCleanup", "reactions",
 	// Provider extras (mail/grants.go, provcontacts.go, shared.go, cloudlinks.go).
 	"providerContacts", "sharedMailboxes", "aliasDiscovery", "cloudLinks",

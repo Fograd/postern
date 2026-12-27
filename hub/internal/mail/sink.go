@@ -880,7 +880,7 @@ func (w *worker) upsertOne(ctx context.Context, tx *store.Tx, env *mbxEnv, pm *p
 	// again) is not new: not counted, ruled, screened or notified again.
 	known := false
 	if live {
-		if known, err = s.knownMessage(ctx, tx, w.userID, w.id, env.mbx.Email, row.MessageIDHeader); err != nil {
+		if known, err = s.knownMessage(ctx, tx, w.userID, w.id, env.mbx.Email, row.MessageIDHeader, row.FromEmail, row.Subject); err != nil {
 			return nil, err
 		}
 	}

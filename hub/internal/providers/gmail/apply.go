@@ -86,6 +86,12 @@ func (a *Adapter) Apply(ctx context.Context, op provider.Operation) (provider.Op
 		case labelInbox:
 			remove = []string{labelTrash, labelSpam}
 		}
+		if op.SourceFolderRemoteID == "" && t != labelTrash && t != labelSpam && t != labelInbox {
+			// A move into a user label: out of the Inbox, and out of Trash
+			// and Spam (Gmail empties those after 30 days). Other user
+			// labels stay.
+			remove = []string{labelInbox, labelTrash, labelSpam}
+		}
 		if s := op.SourceFolderRemoteID; s != "" && s != t && !hasLabel(remove, s) {
 			remove = append(remove, s)
 		}
