@@ -55,6 +55,7 @@ import { useResolvedTheme } from "../../lib/theme";
 import { ComposerView } from "../compose/LazyComposer";
 import { compose, openCompose } from "../compose/store";
 import { useThreadActions } from "./actions";
+import { useCleanUp } from "./cleanUp";
 import { AttachmentList } from "./Attachments";
 import { refocusMail } from "./focus";
 import { InviteCard } from "./InviteCard";
@@ -696,6 +697,7 @@ function ThreadToolbar({ thread }: { thread: ThreadSummary }) {
   const counts = useSingleton("counts");
   const [confirm, confirmDialog] = useConfirm();
   const [reportPhishing, reportDialog] = useReportPhishing();
+  const [cleanUp, cleanUpDialog] = useCleanUp();
   const k = {
     back: useShortcutKeys("nav.back"),
     archive: useShortcutKeys("thread.archive"),
@@ -743,31 +745,6 @@ function ThreadToolbar({ thread }: { thread: ThreadSummary }) {
     });
   };
   const snoozed = !!thread.snoozedUntil && Date.parse(thread.snoozedUntil) > Date.now();
-  /** Conversation clean up: messages whose text is quoted later go to Trash, after a look and a yes. */
-  const cleanUp = async () => {
-    let found: ID[];
-    try {
-      found = (await mc.api.threads.cleanup(thread.id, true)).messageIds;
-    } catch (e) {
-      toast.error(t("Couldn't clean up the conversation. {reason}", { reason: errorText(e) }));
-      return;
-    }
-    if (!found.length) {
-      toast(t("Nothing to clean up — every message has text that isn't quoted later."));
-      return;
-    }
-    confirm({
-      title: plural(found.length, "Move {n} message to Trash?", "Move {n} messages to Trash?"),
-      description: t("Their text is quoted in later messages."),
-      confirmLabel: t("Move to Trash"),
-      done: plural(found.length, "{n} message moved to Trash.", "{n} messages moved to Trash."),
-      run: async () => {
-        await mc.api.threads.cleanup(thread.id);
-        for (const id of found) mc.store.remove("message", id);
-        await mc.loadThread(thread.id).catch(() => undefined);
-      },
-    });
-  };
   const deleteForever = () =>
     confirm({
       title: t("Delete this conversation forever?"),
@@ -837,7 +814,7 @@ function ThreadToolbar({ thread }: { thread: ThreadSummary }) {
             {thread.muted ? t("Unmute") : t("Mute conversation")}
           </MenuItem>
           {canCleanUp && thread.messageCount >= 3 && !inTrash && (
-            <MenuItem icon={<WandSparkles />} onSelect={() => void cleanUp()}>
+            <MenuItem icon={<WandSparkles />} onSelect={() => void cleanUp(thread.id)}>
               {t("Clean up conversation")}
             </MenuItem>
           )}
@@ -887,6 +864,7 @@ function ThreadToolbar({ thread }: { thread: ThreadSummary }) {
       </IconButton>
       {confirmDialog}
       {reportDialog}
+      {cleanUpDialog}
     </div>
   );
 }

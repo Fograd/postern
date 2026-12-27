@@ -23,6 +23,7 @@ import { ColumnHeader } from "./ColumnHeader";
 import { behindSubject, fitWidths, gridTemplate, isPhone, loadWidths, normalizeColumns, saveWidths, shownColumns } from "./columns";
 import { anchoredScrollTop, buildItems, emptyKind, extendSelection, HEADER_HEIGHT, TABLE_HEAD_HEIGHT, TABLE_ROW_HEIGHT, TABLE_SECTION_HEIGHT, itemIndexOf, pinnedPrefix, revealTarget, rowHeight, rowPositions, rowRange, setSize, toggleSelection, viewTotal, withSearchSections, type ListItem, type ScrollAnchor } from "./listModel";
 import { openRow, openRowKey, rowSummary } from "./rows";
+import { useRowMenu } from "./RowMenu";
 import { inboxSplitsOf, SaveSearchButton } from "./SavedSearches";
 import { SearchBar } from "./SearchBar";
 import { SearchChips } from "./SearchChips";
@@ -739,6 +740,7 @@ export function ThreadList() {
       setSelectingAll(false);
     }
   };
+  const rowMenu = useRowMenu(parentRef);
   const activeDescendant = cursor && itemIndexOf(items, cursor) >= 0 ? `row-${cursor}` : undefined;
   // The row standing for the open conversation (in message lists: the message that opened it).
   const activeKey = messageMode ? openRowKey(mc.store, route.threadId, focusedId) : route.threadId;
@@ -851,6 +853,7 @@ export function ThreadList() {
         aria-multiselectable="true"
         aria-busy={loadingList}
         aria-activedescendant={activeDescendant}
+        onContextMenu={rowMenu.onContextMenu}
         onFocus={(e) => {
           // Reached with Tab: put the cursor on a row so J / K / Enter have something to work on.
           if (e.target !== e.currentTarget || ui.get().focusedId || !e.currentTarget.matches(":focus-visible")) return;
@@ -930,6 +933,7 @@ export function ThreadList() {
           </div>
         )}
       </div>
+      {rowMenu.menu}
     </section>
   );
 }
