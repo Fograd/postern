@@ -532,7 +532,7 @@ struct ColumnTable: NSViewRepresentable {
                 if t.snoozedUntil != nil { marks.append(("clock.fill", .systemPurple)) }
                 // In a list too narrow for their columns.
                 if t.flagged, view.columns.contains(.flag), !view.shown.contains(.flag) {
-                    if let c = t.flagColor { marks.append(("flag.fill", NSColor(Color(hex: FlagColors.hex(c))))) } else { marks.append(("star.fill", .systemOrange)) }
+                    if let c = t.flagColor { marks.append(("flag.fill", Color(hex: FlagColors.hex(c)).map { NSColor($0) } ?? .systemOrange)) } else { marks.append(("star.fill", .systemOrange)) }
                 }
                 if t.hasAttachments, view.columns.contains(.attachment), !view.shown.contains(.attachment) { marks.append(("paperclip", .secondaryLabelColor)) }
                 cell.show(text, marks: marks, swatch: view.selection.contains(t.rowKey) ? t.color.flatMap { Color(hex: FlagColors.hex($0)) }.map { NSColor($0) } : nil)
