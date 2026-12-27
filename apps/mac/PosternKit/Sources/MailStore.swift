@@ -18,7 +18,7 @@ public final class MailStore {
     }
 
     public let api: APIClient
-    public private(set) var hub: HubInfo?
+    public internal(set) var hub: HubInfo?
     public private(set) var user: User?
     public private(set) var device: Device?
     public private(set) var settings: AccountSettings = .defaults {
@@ -404,11 +404,22 @@ public final class MailStore {
 
     /// Sends commands; the engine applies them at once and the feed brings the new state.
     @discardableResult
-    public func run(_ commands: [MailCommand]) async throws -> CommandBatchResult {
-        let result = try await api.run(commands)
+    public func run(_ commands: [MailCommand], ids: [String]? = nil, view: String? = nil) async throws -> CommandBatchResult {
+        let result = try await api.run(commands, ids: ids, view: view)
         if let c = result.cursor, c > cursor { await pull() }
         scheduleCounts()
         return result
+    }
+
+    /// "trash" or "spam" when a list is one of them: commands from it move what is there.
+    public func discardedRole(ofView view: String) -> String? {
+        if view == "trash" || view == "spam" { return view }
+        guard view.hasPrefix("folder:") else { return nil }
+        switch folderIndex.role(String(view.dropFirst(7))) {
+        case .trash: return "trash"
+        case .spam: return "spam"
+        default: return nil
+        }
     }
 
     /// Keeps the latest summaries a list or conversation has seen (the "before" for undo).
@@ -423,10 +434,11 @@ public final class MailStore {
     /// lists reload and the error is thrown.
     @discardableResult
     public func perform(_ commands: [MailCommand]) async throws -> [MailCommand]? {
-        let inverse = inverse(for: commands)
+        let ids = APIClient.commandIds(commands.count)
+        let inverse = inverse(for: commands, ids: ids)
         applyOptimistic(commands)
         do {
-            try await run(commands)
+            try await run(commands, ids: ids)
         } catch {
             emit(.invalidate)
             throw error
@@ -436,14 +448,45 @@ public final class MailStore {
 
     /// The commands that undo `commands`, from the current known state (nil: not undoable).
     /// Later commands are undone first.
-    public func inverse(for commands: [MailCommand]) -> [MailCommand]? {
+    /// `ids`: the ids the commands will be sent with. A Hub with "commandRestore" takes them
+    /// back exactly; an older one (or no ids) gets the inverse commands.
+    public func inverse(for commands: [MailCommand], ids: [String] = []) -> [MailCommand]? {
         let before = Array(threadCache.values)
         var out: [[MailCommand]] = []
-        for c in commands {
+        for (i, c) in commands.enumerated() {
+            // Redo of a restore: the command it took back.
+            if case .restore(let id, _, _) = c {
+                guard let original = restored[id] else { return nil }
+                out.append([original])
+                continue
+            }
+            if has("commandRestore"), i < ids.count, let inv = restoring(c, id: ids[i]) {
+                out.append(inv)
+                continue
+            }
             guard let inv = Inverse.of(c, before: before, folders: folderIndex) else { return nil }
             out.append(inv)
         }
         return out.reversed().flatMap { $0 }
+    }
+
+    /// The commands each restore on an undo stack takes back.
+    @ObservationIgnored private var restored: [String: MailCommand] = [:]
+
+    private func restoring(_ c: MailCommand, id: String) -> [MailCommand]? {
+        var screenedOut = false
+        if case .senderScreen(_, "block") = c { screenedOut = true }
+        guard c.isRestorable || screenedOut else { return nil }
+        var read = false
+        if case .markRead = c { read = true }
+        if case .messageMarkRead = c { read = true }
+        restored[id] = c
+        let restore = MailCommand.restore(commandId: id, before: c.threadIds.compactMap { threadCache[$0] }, read: read)
+        switch c {
+        case .mute(let t, true): return [.mute(threadIds: t, muted: false), restore]
+        case .senderScreen(let e, _): return [.senderScreen(email: e, decision: "allow"), .senderBlock(email: e, blocked: false), restore]
+        default: return [restore]
+        }
     }
 
     // MARK: VIP senders

@@ -76,6 +76,7 @@ type Service struct {
 	bgCtx    context.Context
 	bgCancel context.CancelFunc
 	bgWG     bgGroup
+	movesMu  sync.Mutex // one runner of the queued moves (crossmove.go)
 	// BIMI lookups in progress by domain (brand.go).
 	brandMu      sync.Mutex
 	brandFlights map[string]bool
@@ -268,6 +269,14 @@ func (s *Service) Run(ctx context.Context) error {
 	go func() {
 		defer wg.Done()
 		s.reindexLoop(ctx) // attachment text of older mail (reindex.go)
+	}()
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		if err := s.healCopies(ctx); err != nil && ctx.Err() == nil {
+			s.log.Warn("show mails that share a Message-ID", "err", err)
+		}
+		s.movesLoop(ctx) // moves into another mailbox (crossmove.go)
 	}()
 	wg.Add(1)
 	go func() {

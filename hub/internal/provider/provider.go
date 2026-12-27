@@ -373,6 +373,9 @@ type Operation struct {
 	TargetFolderRemoteID string
 	SourceFolderRemoteID string
 	Keyword              string
+	// Retry: this operation was begun before and its outcome is unknown. An
+	// adapter whose move is a copy and a delete looks in the target first.
+	Retry bool
 }
 
 // OperationResult reports identity changes caused by an operation.

@@ -129,6 +129,17 @@ the protocol mirrors in `packages/protocol` (owned elsewhere).
 - `ThreadSummary.sortKey` (ISO time): `max(lastMessageAt, bumpedAt)`, the key
   every thread list is ordered by (`pinned` first in the inbox). Clients merge a
   changed thread into a list by it.
+- Command `command.restore {commandId}` (capability `commandRestore`, mail/restore.go):
+  takes back an earlier command of the same engine. Each command that moves messages or
+  changes their read state journals folders and seen state before and after (`mail_undo`,
+  30 days); restore puts back the messages that are still where the command put them.
+  It may be queued behind the command it takes back.
+- `thread.moveToInbox` / `thread.move` leave messages that are in Trash or Spam there
+  (unless `view` says the command came from that list, or nothing else would move).
+- Provider queue (`mail_ops`): in order per message. An operation the server refuses
+  (`provider.RefusedError`) or that waits for its messages is passed by operations on other
+  messages; an outage holds the whole queue. A refused one is undone after about an hour.
+- Moves into another mailbox are rows in `mail_moves` (mail/crossmove.go).
 - `CommandBatchResult.cursor` (number): the user's change-feed position right
   after the batch. A client that has pulled up to it holds every change the
   batch caused.

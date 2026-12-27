@@ -261,12 +261,12 @@ on every selected conversation. Each is sent to the mailbox the messages live in
 |---|---|---|
 | **Archive** | toolbar, row (hover), `E` | Leaves the Inbox. Gmail removes the Inbox label; IMAP moves the messages to the Archive folder (created if the server has none); Microsoft and JMAP move them to the archive folder. |
 | **Move to Trash** | toolbar, row, `#` | Moves to the mailbox's Trash. |
-| **Delete forever** | toolbar in Trash and Spam | Deletes at the provider after you confirm. **They are removed from your mail provider too. This can't be undone.** |
+| **Delete forever** | toolbar in Trash and Spam | Deletes at the provider after you confirm; only what is in Trash or Spam, so a reply that arrived since stays. **They are removed from your mail provider too. This can't be undone.** |
 | **Move to Inbox** | toolbar in Trash and Spam | Moves back to the Inbox. |
 | **Report spam** / **Not spam** | **More actions**, `!` | Moves to Spam or back to the Inbox. |
 | **Mark as read** / **Mark as unread** | row, **More actions**, `Shift+I`, `Shift+U` | Sets or clears the read flag. |
 | **Star** / **Remove star** | toolbar, row, `S` | Sets or clears the flag (Gmail: Starred). |
-| **Move to folder** | toolbar, `V` | Opens a folder picker; type to filter. Moves within the same mailbox. |
+| **Move to folder** | toolbar, `V` | Opens a folder picker; type to filter. A folder of another mailbox copies the mail there and puts the originals in Trash. |
 | **Tag** | toolbar, `L` | Opens the tag picker; see [Tags](tags.md). |
 | **Snooze** | toolbar, row, `H` | See [Snooze](later.md#snooze). |
 
@@ -300,6 +300,16 @@ conversation**, **Open the previous (newer) conversation**, or **Go back to the 
 Most actions show a short notice with **Undo**. You can also press `Z` (or `⌘Z` / `Ctrl+Z`) to
 undo the last action, up to 60 seconds after it, and up to 20 steps back. On iPhone and iPad,
 **Undo** in the notice undoes that one action; there is no list of earlier steps.
+
+Undo puts every message back where it was, your own replies included. A message you or another
+device moved in the meantime stays where it is now.
+
+Messages of a conversation that are already in Trash or Spam stay there when you archive, move or
+snooze the rest of it.
+
+If your mail server refuses a change, Postern keeps trying for about an hour, then takes the change
+back and tells you. Changes to other messages are not held up. A move to another mailbox that fails
+(for example because that mailbox is full) leaves the mail where it was, and you get one notice.
 
 ### Pin, mute and VIP
 

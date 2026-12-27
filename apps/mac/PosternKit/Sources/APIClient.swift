@@ -201,14 +201,25 @@ public final class APIClient: Sendable {
     }
 
     @discardableResult
-    public func run(_ commands: [MailCommand]) async throws -> CommandBatchResult {
+    public func run(_ commands: [MailCommand], ids: [String]? = nil, view: String? = nil) async throws -> CommandBatchResult {
         struct Batch: Encodable { var commands: [[String: JSONValue]] }
-        let batch = Batch(commands: commands.map { $0.json(id: UUID().uuidString.lowercased()) })
+        let ids = ids ?? Self.commandIds(commands.count)
+        let batch = Batch(commands: zip(commands, ids).map { command, id in
+            var o = command.json(id: id)
+            // Moving out of the Trash or Spam list moves what is there.
+            if let view, command.type == "thread.moveToInbox" || command.type == "thread.move" { o["view"] = .string(view) }
+            return o
+        })
         let result: CommandBatchResult = try await send("POST", "/api/v1/commands", json: batch)
         if let failed = result.results.first(where: { !$0.ok }) {
             throw APIError.server(status: 200, code: failed.error?.code ?? "internal", message: failed.error?.message ?? String(localized: "The change couldn't be made."))
         }
         return result
+    }
+
+    /// Ids for a batch, for a caller that wants to take a command back later.
+    public static func commandIds(_ count: Int) -> [String] {
+        (0..<count).map { _ in UUID().uuidString.lowercased() }
     }
 
     /// Revokes this device's session (POST /api/v1/auth/logout → 204).

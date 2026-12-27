@@ -657,7 +657,9 @@ final class WindowModel {
         let before = selection
         let ids = list.threads.map(\.rowKey)
         let firstIndex = ids.firstIndex { before.contains($0) } ?? 0
-        let inverse = undoable ? store.inverse(for: commands) : nil
+        let commandIds = APIClient.commandIds(commands.count)
+        let inverse = undoable ? store.inverse(for: commands, ids: commandIds) : nil
+        let from = store.discardedRole(ofView: view)
         Motion.animate(.snappy(duration: 0.25)) {
             store.applyOptimistic(commands)
             applyToMessageRows(commands)
@@ -676,7 +678,7 @@ final class WindowModel {
         let refetch = commands.contains { !$0.isThreadCommand } && messageMode
         Task {
             do {
-                let result = try await store.run(commands)
+                let result = try await store.run(commands, ids: commandIds, view: from)
                 onResult?(result)
             } catch {
                 ToastCenter.shared.show(String(localized: "Couldn't change the conversation: \(error.localizedDescription)"))

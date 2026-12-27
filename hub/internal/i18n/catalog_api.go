@@ -730,3 +730,16 @@ var germanAPI = map[string]string{
 	"The mail provider rejected the mailbox credentials. Reconnect the mailbox and send again.":                                "Der Anbieter hat die Zugangsdaten des Postfachs abgelehnt. Verbinde das Postfach neu und sende noch einmal.",
 	"The mailbox or identity no longer exists.":                                                                                "Das Postfach oder den Absender gibt es nicht mehr.",
 }
+
+// Actions, undo and moves (mail/ops.go, restore.go, crossmove.go).
+func init() {
+	for en, de := range map[string]string{
+		"The provider kept refusing %s, so your messages are back as they were.": "Der Anbieter hat %s immer wieder abgelehnt. Deine Nachrichten sind wieder wie vorher.",
+		"This can no longer be undone":                                           "Das lässt sich nicht mehr rückgängig machen.",
+		"Couldn't move mail":                                                     "E-Mails nicht verschoben",
+		"1 conversation could not be moved to %s. It is still in %s.":            "1 Konversation ließ sich nicht nach %s verschieben. Sie ist noch in %s.",
+		"%d conversations could not be moved to %s. They are still in %s.":       "%d Konversationen ließen sich nicht nach %s verschieben. Sie sind noch in %s.",
+	} {
+		catalogs[DE][en] = de
+	}
+}
