@@ -760,8 +760,26 @@
                                 Background="{ThemeResource SubtleFillColorSecondaryBrush}" AutomationProperties.AutomationId="Nudges" />
                 </ListView.Header>
                 <ListView.Resources>
-                    <!-- The only disabled items here are the section headers: full strength, not greyed. -->
-                    <x:Double x:Key="ListViewItemDisabledThemeOpacity">1</x:Double>
+                    <ResourceDictionary>
+                        <!-- The only disabled items here are the section headers: full strength, not greyed. -->
+                        <x:Double x:Key="ListViewItemDisabledThemeOpacity">1</x:Double>
+                        <!-- One bar per row, and it is the mailbox's colour. The open conversation has a tinted
+                             background instead of WinUI's own bar beside it (docs/dev/DESIGN.md). High contrast keeps WinUI's look. -->
+                        <ResourceDictionary.ThemeDictionaries>
+                            <ResourceDictionary x:Key="Light">
+                                <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
+                                <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="{ThemeResource SystemAccentColor}" Opacity="0.13" />
+                                <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{ThemeResource SystemAccentColor}" Opacity="0.17" />
+                                <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="{ThemeResource SystemAccentColor}" Opacity="0.10" />
+                            </ResourceDictionary>
+                            <ResourceDictionary x:Key="Dark">
+                                <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
+                                <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="{ThemeResource SystemAccentColor}" Opacity="0.26" />
+                                <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{ThemeResource SystemAccentColor}" Opacity="0.32" />
+                                <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="{ThemeResource SystemAccentColor}" Opacity="0.20" />
+                            </ResourceDictionary>
+                        </ResourceDictionary.ThemeDictionaries>
+                    </ResourceDictionary>
                 </ListView.Resources>
                 <!-- The next page on its way, or why it didn't come (web ThreadList list-more). -->
                 <ListView.Footer>
