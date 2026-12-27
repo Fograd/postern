@@ -44,7 +44,7 @@ public enum SettingsErrorText {
     /// same list as in packages/core api.ts and SettingsText.cs, tested with
     /// packages/protocol/testdata/error-text-cases.json.
     private static let marks = [
-        "imap:", "smtp:", "smtp error ", "permanent failure:", "dial tcp", "dial udp", "read tcp ", "write tcp ", "x509:", "tls:",
+        "imap:", "smtp:", "smtp error ", "dial tcp", "dial udp", "read tcp ", "write tcp ", "x509:", "tls:",
         "i/o timeout", "no such host", "context deadline exceeded", "connection reset by peer", "econnrefused", "econnreset",
         "sql:", "json:", "get \"http", "post \"http", "failed to fetch", "load failed", "networkerror", "network request failed",
         "request failed (", "unexpected token", "is not a function", "cannot read properties", "[object ",

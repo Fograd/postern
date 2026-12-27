@@ -1,5 +1,6 @@
 {
   "readable": [
+    "permanent failure: the connection to the mail server was lost after the whole message was sent, so it may already have been delivered. Check your Sent folder (or ask a recipient) before sending it again (EOF)",
     "The mail provider rejected the mailbox credentials. Reconnect the mailbox and send again.",
     "The mail provider no longer accepts the sign-in for this mailbox. Reconnect it to keep receiving mail.",
     "Reconnect this mailbox by signing in with the provider again.",
