@@ -254,7 +254,8 @@ struct ColumnTable: NSViewRepresentable {
             dot.maxWidth = 10
             dot.resizingMask = []
             // The unread dots have a column too: a hollow one names it.
-            dot.headerCell.attributedStringValue = Self.header("circle", String(localized: "Unread"), size: 8)
+            dot.headerCell = UnreadHeaderCell(textCell: "")
+            dot.headerCell.setAccessibilityLabel(String(localized: "Unread"))
             dot.headerToolTip = String(localized: "Unread")
             table.addTableColumn(dot)
             let widths = storedWidths
@@ -1000,5 +1001,17 @@ final class ThreadPromise: NSFilePromiseProvider {
 
     override func pasteboardPropertyList(forType type: NSPasteboard.PasteboardType) -> Any? {
         type == .string ? ThreadDrag.encode(key) : super.pasteboardPropertyList(forType: type)
+    }
+}
+
+/// The unread column is as narrow as its dots, narrower than a header cell's own margins allow for a symbol (it was
+/// cut in half): this one draws a ring of the dots' size, right above them.
+private final class UnreadHeaderCell: NSTableHeaderCell {
+    override func drawInterior(withFrame frame: NSRect, in controlView: NSView) {
+        let size: CGFloat = 7
+        let ring = NSBezierPath(ovalIn: NSRect(x: frame.midX - size / 2, y: frame.midY - size / 2, width: size, height: size))
+        ring.lineWidth = 1.2
+        NSColor.headerTextColor.setStroke()
+        ring.stroke()
     }
 }
